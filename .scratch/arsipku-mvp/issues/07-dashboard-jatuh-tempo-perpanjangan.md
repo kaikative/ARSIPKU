@@ -4,9 +4,9 @@
 
 **Blocked by:** 04: Arsip Dokumen Inti, Multi-Lampiran & Kompresi Kamera HP
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Pengguna dapat menetapkan tanggal jatuh tempo dan pilihan siklus perpanjangan (sekali, tahunan, 5 tahunan, atau kustom) pada entri dokumen.
-- [ ] Dashboard utama menampilkan daftar "Akan Jatuh Tempo" dan "Sudah Lewat Jatuh Tempo" yang terurut dari yang paling mendesak pada Desktop dan Mobile.
-- [ ] Aksi "Sudah Diperpanjang" memperbarui tanggal jatuh tempo ke periode berikutnya dan mengatur ulang status pengingat untuk siklus baru.
-- [ ] Perhitungan status jatuh tempo dan pembaruan siklus perpanjangan terverifikasi lewat tes batas aplikasi.
+- [x] Pengguna dapat menetapkan tanggal jatuh tempo dan pilihan siklus perpanjangan (sekali, tahunan, 5 tahunan, atau kustom) pada entri dokumen.
+- [x] Dashboard utama menampilkan daftar "Akan Jatuh Tempo" dan "Sudah Lewat Jatuh Tempo" yang terurut dari yang paling mendesak pada Desktop dan Mobile.
+- [x] Aksi "Sudah Diperpanjang" memperbarui tanggal jatuh tempo ke periode berikutnya dan mengatur ulang status pengingat untuk siklus baru.
+- [x] Perhitungan status jatuh tempo dan pembaruan siklus perpanjangan terverifikasi lewat tes batas aplikasi.
