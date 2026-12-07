@@ -1,6 +1,6 @@
 # ARSIPKU — Spesifikasi Sistem Arsip Dokumen Rumah Tangga
 
-Status: ready-for-agent
+Status: resolved
 
 ## Problem Statement
 
