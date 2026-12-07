@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build/
+next-env.d.ts
+
+# Local env & private data
+.env
+.env*.local
+.arsipku-data/
+coverage/
+*.tsbuildinfo
