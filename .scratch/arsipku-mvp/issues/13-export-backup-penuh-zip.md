@@ -4,9 +4,9 @@
 
 **Blocked by:** 04: Arsip Dokumen Inti, Multi-Lampiran & Kompresi Kamera HP, 06: Brankas PIN untuk Dokumen Sangat Sensitif
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Admin Keluarga dapat memicu unduhan Backup Penuh yang menghasilkan file ZIP berisi folder per kategori Bantex, seluruh lampiran dari private storage, serta file metadata JSON/CSV.
-- [ ] Dokumen berstatus Brankas hanya ikut diekspor apabila sesi Brankas PIN Admin sedang terbuka (atau dilewati/ditolak sesuai opsi keamanan bila Brankas terkunci).
-- [ ] Pengguna dengan peran Anggota ditolak oleh server ketika mencoba memicu ekspor backup penuh keluarga.
-- [ ] Isi arsip ZIP (struktur folder, kelengkapan lampiran, dan metadata) serta pembatasan peran terverifikasi lewat tes batas aplikasi.
+- [x] Admin Keluarga dapat memicu unduhan Backup Penuh yang menghasilkan file ZIP berisi folder per kategori Bantex, seluruh lampiran dari private storage, serta file metadata JSON/CSV.
+- [x] Dokumen berstatus Brankas hanya ikut diekspor apabila sesi Brankas PIN Admin sedang terbuka (ditolak jika `includeVault=true` saat Brankas terkunci).
+- [x] Pengguna dengan peran Anggota ditolak oleh server ketika mencoba memicu ekspor backup penuh keluarga.
+- [x] Isi arsip ZIP (struktur folder, kelengkapan lampiran, dan metadata) serta pembatasan peran terverifikasi lewat tes batas aplikasi.

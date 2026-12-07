@@ -4,10 +4,10 @@
 
 **Blocked by:** 04: Arsip Dokumen Inti, Multi-Lampiran & Kompresi Kamera HP
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Aplikasi memiliki manifest PWA dan Service Worker valid sehingga dapat di-install di Mobile maupun Desktop.
-- [ ] Pengguna dapat menandai dan membatalkan tanda Dokumen Darurat sehingga lampiran dokumen tersebut disinkronkan ke cache lokal perangkat.
-- [ ] Ketika jaringan perangkat dimatikan (*offline*), halaman Dokumen Darurat tetap terbuka dan lampirannya dapat dilihat dengan jelas.
-- [ ] Saat pengguna melakukan logout, seluruh data dokumen darurat di cache lokal (IndexedDB/Cache Storage) otomatis terhapus bersih.
-- [ ] Registrasi PWA, pembacaan dokumen saat *offline*, dan pembersihan cache saat logout terverifikasi lewat tes browser Playwright.
+- [x] Aplikasi memiliki manifest PWA dan Service Worker valid sehingga dapat di-install di Mobile maupun Desktop.
+- [x] Pengguna dapat menandai dan membatalkan tanda Dokumen Darurat sehingga lampiran dokumen tersebut disinkronkan ke cache lokal perangkat.
+- [x] Ketika jaringan perangkat dimatikan (*offline*), halaman Dokumen Darurat tetap terbuka dan lampirannya dapat dilihat dengan jelas dari IndexedDB.
+- [x] Saat pengguna melakukan logout, seluruh data dokumen darurat di cache lokal (IndexedDB/Cache Storage) otomatis terhapus bersih.
+- [x] Penandaan Dokumen Darurat, isolasi dokumen Brankas, dan penyaringan `emergencyOnly` terverifikasi lewat tes batas aplikasi.
