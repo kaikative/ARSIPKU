@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { CameraScanIcon, ShieldAlertIcon, VaultIcon } from "@/components/Icons";
 import type { Asset, Category, DocumentRecord, PublicFamilyMember } from "@/lib/types";
+import type { VehicleMaintenanceAlert } from "@/lib/vehicles/logbook";
 
 interface DashboardDoc extends DocumentRecord {
   attachmentCount: number;
@@ -16,6 +17,7 @@ export default function DashboardPage() {
   const [docs, setDocs] = useState<DashboardDoc[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [vehicleAlerts, setVehicleAlerts] = useState<VehicleMaintenanceAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [renewingId, setRenewingId] = useState<string | null>(null);
@@ -24,23 +26,26 @@ export default function DashboardPage() {
     setLoading(true);
     setError("");
     try {
-      const [meRes, docRes, catRes, assetRes] = await Promise.all([
+      const [meRes, docRes, catRes, assetRes, alertRes] = await Promise.all([
         fetch("/api/auth/me", { cache: "no-store" }),
         fetch("/api/documents", { cache: "no-store" }),
         fetch("/api/categories", { cache: "no-store" }),
         fetch("/api/assets", { cache: "no-store" }),
+        fetch("/api/vehicles/alerts", { cache: "no-store" }),
       ]);
       if (!docRes.ok) throw new Error("Gagal memuat ringkasan ARSIPKU.");
-      const [meData, docData, catData, assetData] = await Promise.all([
+      const [meData, docData, catData, assetData, alertData] = await Promise.all([
         meRes.json(),
         docRes.json(),
         catRes.json(),
         assetRes.json(),
+        alertRes.ok ? alertRes.json() : Promise.resolve({ alerts: [] }),
       ]);
       setMe(meData.member || null);
       setDocs(docData.documents || []);
       setCategories(catData.categories || []);
       setAssets(assetData.assets || []);
+      setVehicleAlerts(alertData.alerts || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal memuat data.");
     } finally {
@@ -132,13 +137,50 @@ export default function DashboardPage() {
                 <div className="text-2xl font-bold font-mono-code text-[#1F2937]">{assets.length}</div>
               </div>
               <div>
-                <div className="text-xs text-[#4B5563]">Perlu Perpanjangan</div>
+                <div className="text-xs text-[#4B5563]">Perlu Perpanjangan / Servis</div>
                 <div className="text-2xl font-bold font-mono-code text-[#B45309]">
-                  {overdueDocs.length + dueSoonDocs.length}
+                  {overdueDocs.length + dueSoonDocs.length + vehicleAlerts.length}
                 </div>
               </div>
             </div>
           </div>
+
+          {vehicleAlerts.length > 0 && (
+            <section className="p-5 bg-amber-50 rounded-xl border border-amber-200 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold text-[#92400E]">
+                  Jadwal Servis & Ganti Oli Kendaraan ({vehicleAlerts.length})
+                </h2>
+                <Link href="/aset" className="text-xs font-semibold text-[#1E3A5F] hover:underline">
+                  Kelola Kendaraan
+                </Link>
+              </div>
+              <ul className="divide-y divide-amber-200">
+                {vehicleAlerts.map((alert) => (
+                  <li key={alert.serviceLogId} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-[#1F2937]">
+                        {alert.assetName}{alert.plateNumber ? ` (${alert.plateNumber})` : ""} - {alert.categoryLabel}
+                      </div>
+                      <div className="text-xs font-mono-code text-[#92400E]">
+                        Tanggal Target: {alert.nextServiceDate || "-"} | Target KM:{" "}
+                        {alert.nextServiceKm != null ? `${alert.nextServiceKm.toLocaleString("id-ID")} km` : "-"}
+                        {alert.latestOdometerKm != null
+                          ? ` (Saat ini: ${alert.latestOdometerKm.toLocaleString("id-ID")} km)`
+                          : ""}
+                      </div>
+                    </div>
+                    <Link
+                      href={`/aset/${alert.assetId}`}
+                      className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-white border border-amber-300 text-xs font-semibold text-[#1E3A5F]"
+                    >
+                      Buka Logbook
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Seksi Jatuh Tempo */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

@@ -116,6 +116,58 @@ export interface NotificationSettings {
   updatedAt: string;
 }
 
+export type VehicleServiceCategory =
+  | "routine_service"
+  | "oil_change"
+  | "sparepart"
+  | "tire_battery"
+  | "repair";
+
+export interface VehicleServiceItem {
+  name: string;
+  itemType: "oil" | "sparepart" | "labor" | "other";
+  cost: number;
+}
+
+export interface VehicleServiceLog {
+  id: string;
+  assetId: string;
+  serviceDate: string;
+  odometerKm: number | null;
+  workshopName: string;
+  category: VehicleServiceCategory;
+  items: VehicleServiceItem[];
+  totalCost: number;
+  notes: string;
+  receiptStorageKey: string | null;
+  receiptFileName: string | null;
+  receiptMimeType: string | null;
+  nextServiceDate: string | null;
+  nextServiceKm: number | null;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VehicleFuelLog {
+  id: string;
+  assetId: string;
+  fuelDate: string;
+  stationName: string;
+  fuelType: string;
+  totalCost: number;
+  liters: number | null;
+  odometerKm: number | null;
+  isFullTank: boolean;
+  notes: string;
+  receiptStorageKey: string | null;
+  receiptFileName: string | null;
+  receiptMimeType: string | null;
+  createdBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ReminderLog {
   id: string;
   documentId: string;
@@ -137,4 +189,6 @@ export interface DatabaseState {
   shareBundles: ShareBundle[];
   notificationSettings: NotificationSettings;
   reminderLogs: ReminderLog[];
+  vehicleServiceLogs: VehicleServiceLog[];
+  vehicleFuelLogs: VehicleFuelLog[];
 }

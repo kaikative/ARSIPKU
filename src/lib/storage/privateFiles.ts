@@ -40,6 +40,7 @@ export interface SignedFileTokenPayload extends SignedPayload {
   attachmentId: string;
   memberId: string;
   purpose: "preview" | "download";
+  kind?: "document" | "service_receipt" | "fuel_receipt";
 }
 
 export function createSignedFileUrl(
@@ -48,7 +49,24 @@ export function createSignedFileUrl(
   purpose: "preview" | "download" = "preview",
   ttlSeconds = SIGNED_URL_TTL_SECONDS
 ): string {
-  const token = signPayload({ attachmentId, memberId, purpose }, ttlSeconds);
+  const token = signPayload(
+    { attachmentId, memberId, purpose, kind: "document" },
+    ttlSeconds
+  );
+  return `/api/files/${token}`;
+}
+
+export function createSignedReceiptUrl(
+  logId: string,
+  memberId: string,
+  kind: "service_receipt" | "fuel_receipt",
+  purpose: "preview" | "download" = "preview",
+  ttlSeconds = SIGNED_URL_TTL_SECONDS
+): string {
+  const token = signPayload(
+    { attachmentId: logId, memberId, purpose, kind },
+    ttlSeconds
+  );
   return `/api/files/${token}`;
 }
 

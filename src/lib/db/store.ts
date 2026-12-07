@@ -41,6 +41,8 @@ function createInitialState(): DatabaseState {
       updatedAt: now,
     },
     reminderLogs: [],
+    vehicleServiceLogs: [],
+    vehicleFuelLogs: [],
   };
 }
 
@@ -80,7 +82,16 @@ export function readDatabase(): DatabaseState {
   }
   const raw = fs.readFileSync(dbPath, "utf8");
   const state = JSON.parse(raw) as DatabaseState;
-  if (ensureDefaultCategories(state)) {
+  let dirty = ensureDefaultCategories(state);
+  if (!Array.isArray(state.vehicleServiceLogs)) {
+    state.vehicleServiceLogs = [];
+    dirty = true;
+  }
+  if (!Array.isArray(state.vehicleFuelLogs)) {
+    state.vehicleFuelLogs = [];
+    dirty = true;
+  }
+  if (dirty) {
     writeDatabase(state);
   }
   return state;

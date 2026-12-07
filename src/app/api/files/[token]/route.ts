@@ -21,6 +21,47 @@ export async function GET(
   }
 
   const db = readDatabase();
+  const kind = verified.kind || "document";
+  const dispositionType = verified.purpose === "download" ? "attachment" : "inline";
+
+  if (kind === "service_receipt") {
+    const log = db.vehicleServiceLogs.find((s) => s.id === verified.attachmentId);
+    if (!log || !log.receiptStorageKey || !log.receiptMimeType || !log.receiptFileName) {
+      return jsonError("Foto nota servis tidak ditemukan.", 404);
+    }
+    const bytes = readPrivateFile(log.receiptStorageKey);
+    if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
+    const safeName = log.receiptFileName.replace(/["\r\n]/g, "_");
+    return new NextResponse(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": log.receiptMimeType,
+        "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+  if (kind === "fuel_receipt") {
+    const log = db.vehicleFuelLogs.find((f) => f.id === verified.attachmentId);
+    if (!log || !log.receiptStorageKey || !log.receiptMimeType || !log.receiptFileName) {
+      return jsonError("Foto struk BBM tidak ditemukan.", 404);
+    }
+    const bytes = readPrivateFile(log.receiptStorageKey);
+    if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
+    const safeName = log.receiptFileName.replace(/["\r\n]/g, "_");
+    return new NextResponse(new Uint8Array(bytes), {
+      status: 200,
+      headers: {
+        "Content-Type": log.receiptMimeType,
+        "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
   const attachment = db.attachments.find((a) => a.id === verified.attachmentId);
   if (!attachment) return jsonError("Lampiran tidak ditemukan.", 404);
 
@@ -32,7 +73,6 @@ export async function GET(
   const bytes = readPrivateFile(attachment.storageKey);
   if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
 
-  const dispositionType = verified.purpose === "download" ? "attachment" : "inline";
   const safeName = attachment.fileName.replace(/["\r\n]/g, "_");
 
   return new NextResponse(new Uint8Array(bytes), {

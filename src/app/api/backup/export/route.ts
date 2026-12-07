@@ -49,6 +49,8 @@ export async function GET(req: NextRequest) {
     familyMembers: db.familyMembers.map(sanitizeMember),
     assets: db.assets,
     documents: exportedDocs,
+    vehicleServiceLogs: db.vehicleServiceLogs,
+    vehicleFuelLogs: db.vehicleFuelLogs,
   };
   zip.file("metadata.json", JSON.stringify(metadataJson, null, 2));
 
@@ -85,6 +87,68 @@ export async function GET(req: NextRequest) {
   );
   zip.file("metadata.csv", [csvHeader, ...csvRows].join("\n"));
 
+  const serviceCsvHeader = [
+    "id",
+    "asset",
+    "serviceDate",
+    "odometerKm",
+    "workshopName",
+    "category",
+    "items",
+    "totalCost",
+    "nextServiceDate",
+    "nextServiceKm",
+    "notes",
+  ].join(",");
+  const serviceCsvRows = db.vehicleServiceLogs.map((s) =>
+    [
+      s.id,
+      assetById.get(s.assetId)?.name || "",
+      s.serviceDate,
+      s.odometerKm != null ? String(s.odometerKm) : "",
+      s.workshopName,
+      s.category,
+      s.items.map((i) => `${i.name} (${i.cost})`).join("; "),
+      String(s.totalCost),
+      s.nextServiceDate || "",
+      s.nextServiceKm != null ? String(s.nextServiceKm) : "",
+      s.notes,
+    ]
+      .map(escapeCsv)
+      .join(",")
+  );
+  zip.file("vehicle_services.csv", [serviceCsvHeader, ...serviceCsvRows].join("\n"));
+
+  const fuelCsvHeader = [
+    "id",
+    "asset",
+    "fuelDate",
+    "stationName",
+    "fuelType",
+    "totalCost",
+    "liters",
+    "odometerKm",
+    "isFullTank",
+    "notes",
+  ].join(",");
+  const fuelCsvRows = db.vehicleFuelLogs.map((f) =>
+    [
+      f.id,
+      assetById.get(f.assetId)?.name || "",
+      f.fuelDate,
+      f.stationName,
+      f.fuelType,
+      String(f.totalCost),
+      f.liters != null ? String(f.liters) : "",
+      f.odometerKm != null ? String(f.odometerKm) : "",
+      String(f.isFullTank),
+      f.notes,
+    ]
+      .map(escapeCsv)
+      .join(",")
+  );
+  zip.file("vehicle_fuel.csv", [fuelCsvHeader, ...fuelCsvRows].join("\n"));
+
   for (const doc of exportedDocs) {
     const catSlug = safeSegment(categoryById.get(doc.categoryId)?.slug || "lainnya");
     const docFolder = safeSegment(doc.title);
@@ -99,6 +163,28 @@ export async function GET(req: NextRequest) {
         zip.file(`dokumen/${catSlug}/${docFolder}/${fileName}`, bytes);
       }
     }
+  }
+
+  for (const s of db.vehicleServiceLogs) {
+    if (!s.receiptStorageKey || !s.receiptFileName) continue;
+    const bytes = readPrivateFile(s.receiptStorageKey);
+    if (!bytes) continue;
+    const assetFolder = safeSegment(assetById.get(s.assetId)?.name || "kendaraan");
+    zip.file(
+      `kendaraan/${assetFolder}/servis/${s.serviceDate}-${safeSegment(s.receiptFileName)}`,
+      bytes
+    );
+  }
+
+  for (const f of db.vehicleFuelLogs) {
+    if (!f.receiptStorageKey || !f.receiptFileName) continue;
+    const bytes = readPrivateFile(f.receiptStorageKey);
+    if (!bytes) continue;
+    const assetFolder = safeSegment(assetById.get(f.assetId)?.name || "kendaraan");
+    zip.file(
+      `kendaraan/${assetFolder}/bbm/${f.fuelDate}-${safeSegment(f.receiptFileName)}`,
+      bytes
+    );
   }
 
   const zipBuffer = await zip.generateAsync({ type: "uint8array" });
