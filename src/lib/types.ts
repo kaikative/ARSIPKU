@@ -50,6 +50,7 @@ export interface Asset {
   address: string | null;
   nopPbb: string | null;
   notes: string;
+  qrToken: string | null;
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;

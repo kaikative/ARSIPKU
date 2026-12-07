@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { getActorFromRequest } from "@/lib/auth/session";
+import { generateToken } from "@/lib/crypto";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 
@@ -44,6 +45,7 @@ export async function POST(req: NextRequest) {
       address: parsed.data.address?.trim() || null,
       nopPbb: parsed.data.nopPbb?.trim() || null,
       notes: parsed.data.notes.trim(),
+      qrToken: parsed.data.type === "vehicle" ? generateToken(16) : null,
       createdBy: actor.id,
       createdAt: now,
       updatedAt: now,

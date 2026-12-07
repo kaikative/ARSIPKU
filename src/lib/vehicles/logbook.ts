@@ -264,3 +264,36 @@ export function computeVehicleCostSummary(
     totalFuelFills: fuelLogs.length,
   };
 }
+
+export type NextSchedulePreset = "2000km_2m" | "5000km_6m" | "10000km_6m";
+
+export const NEXT_SCHEDULE_PRESETS: Array<{
+  key: NextSchedulePreset;
+  label: string;
+  kmDelta: number;
+  monthsDelta: number;
+}> = [
+  { key: "2000km_2m", label: "+2.000 km / 2 bln", kmDelta: 2000, monthsDelta: 2 },
+  { key: "5000km_6m", label: "+5.000 km / 6 bln", kmDelta: 5000, monthsDelta: 6 },
+  { key: "10000km_6m", label: "+10.000 km / 6 bln", kmDelta: 10000, monthsDelta: 6 },
+];
+
+/** Menghitung otomatis target tanggal dan target KM servis berikutnya dari preset interval. */
+export function computeSmartNextSchedule(
+  baseDateIso: string,
+  currentOdometerKm: number | null,
+  preset: NextSchedulePreset
+): { nextServiceDate: string; nextServiceKm: number | null } {
+  const config = NEXT_SCHEDULE_PRESETS.find((p) => p.key === preset)!;
+  const cleanDate = baseDateIso.slice(0, 10);
+  const dateObj = new Date(`${cleanDate}T00:00:00Z`);
+  dateObj.setUTCMonth(dateObj.getUTCMonth() + config.monthsDelta);
+
+  return {
+    nextServiceDate: dateObj.toISOString().slice(0, 10),
+    nextServiceKm:
+      currentOdometerKm != null && Number.isFinite(currentOdometerKm)
+        ? Math.round(currentOdometerKm + config.kmDelta)
+        : null,
+  };
+}

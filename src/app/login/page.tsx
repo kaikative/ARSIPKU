@@ -4,10 +4,17 @@ import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BinderIcon } from "@/components/Icons";
 
+function getSafeNextPath(rawNext: string | null): string {
+  if (!rawNext) return "/";
+  if (!rawNext.startsWith("/") || rawNext.startsWith("//")) return "/";
+  return rawNext;
+}
+
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const inviteParam = searchParams.get("invite") || "";
+  const safeNext = getSafeNextPath(searchParams.get("next"));
 
   const [initialized, setInitialized] = useState<boolean | null>(null);
   const [mode, setMode] = useState<"login" | "bootstrap" | "invite">(
@@ -26,7 +33,7 @@ function LoginContent() {
       .then((res) => res.json())
       .then((data) => {
         if (data.authenticated) {
-          router.replace("/");
+          router.replace(safeNext);
           return;
         }
         setInitialized(Boolean(data.initialized));
@@ -37,7 +44,7 @@ function LoginContent() {
       .catch(() => {
         setInitialized(true);
       });
-  }, [inviteParam, router]);
+  }, [inviteParam, router, safeNext]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,7 +73,7 @@ function LoginContent() {
         setError(data.error || "Gagal memproses permintaan.");
         return;
       }
-      router.replace("/");
+      router.replace(safeNext);
     } catch {
       setError("Koneksi ke server gagal. Coba lagi.");
     } finally {

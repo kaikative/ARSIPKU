@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { DEFAULT_INDONESIAN_CATEGORIES } from "@/lib/constants";
+import { generateToken } from "@/lib/crypto";
 import type { Category, DatabaseState, FamilyMember, PublicFamilyMember } from "@/lib/types";
 
 export function getDataDir(): string {
@@ -90,6 +91,15 @@ export function readDatabase(): DatabaseState {
   if (!Array.isArray(state.vehicleFuelLogs)) {
     state.vehicleFuelLogs = [];
     dirty = true;
+  }
+  for (const asset of state.assets) {
+    if (asset.type === "vehicle" && !asset.qrToken) {
+      asset.qrToken = generateToken(16);
+      dirty = true;
+    } else if (asset.type !== "vehicle" && asset.qrToken === undefined) {
+      asset.qrToken = null;
+      dirty = true;
+    }
   }
   if (dirty) {
     writeDatabase(state);
