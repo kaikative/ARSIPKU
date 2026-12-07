@@ -6,6 +6,8 @@ export type NavIconKey =
   | "scan"
   | "emergency"
   | "assets"
+  | "calendar"
+  | "checklist"
   | "family"
   | "categories"
   | "share"
@@ -63,6 +65,22 @@ const ALL_NAV_ITEMS: NavItem[] = [
     label: "Aset & Kendaraan",
     shortLabel: "Aset",
     icon: "assets",
+    tone: "navy",
+  },
+  {
+    id: "calendar",
+    href: "/kalender",
+    label: "Kalender Jatuh Tempo",
+    shortLabel: "Kalender",
+    icon: "calendar",
+    tone: "amber",
+  },
+  {
+    id: "checklist",
+    href: "/ceklis",
+    label: "Ceklis Administrasi",
+    shortLabel: "Ceklis",
+    icon: "checklist",
     tone: "navy",
   },
   {

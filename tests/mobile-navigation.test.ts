@@ -12,6 +12,8 @@ const VALID_ROUTE_PATHS = new Set([
   "/dokumen?new=1",
   "/darurat",
   "/aset",
+  "/kalender",
+  "/ceklis",
   "/keluarga",
   "/kategori",
   "/berbagi",
@@ -32,8 +34,8 @@ describe("mobile-navigation config", () => {
     const memberLauncher = getMobileLauncherItems("member");
     const adminLauncher = getMobileLauncherItems("admin");
 
-    expect(memberLauncher).toHaveLength(7);
-    expect(adminLauncher).toHaveLength(9);
+    expect(memberLauncher).toHaveLength(9);
+    expect(adminLauncher).toHaveLength(11);
     expect(memberLauncher.some((i) => i.id === "scan")).toBe(true);
     expect(memberLauncher.some((i) => i.id === "dashboard")).toBe(false);
   });
@@ -48,12 +50,16 @@ describe("mobile-navigation config", () => {
 
     expect(memberSheet.map((i) => i.id)).toEqual([
       "emergency",
+      "calendar",
+      "checklist",
       "family",
       "categories",
       "share",
     ]);
     expect(adminSheet.map((i) => i.id)).toEqual([
       "emergency",
+      "calendar",
+      "checklist",
       "family",
       "categories",
       "share",

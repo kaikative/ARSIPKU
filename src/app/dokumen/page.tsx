@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { CameraScanIcon } from "@/components/Icons";
+import { MergePdfModal, type MergeCandidateDoc } from "@/components/MergePdfModal";
 import { PdfViewer } from "@/components/PdfViewer";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import type {
@@ -115,6 +116,28 @@ function DokumenContent() {
   const [watermarkTargetAtt, setWatermarkTargetAtt] = useState<AttachmentWithUrls | null>(null);
   const [watermarkText, setWatermarkText] = useState("");
   const [watermarkPreviewUrl, setWatermarkPreviewUrl] = useState<string | null>(null);
+
+  // Mode Pilih Multi-Dokumen untuk Gabung PDF
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
+  const [showMergeModal, setShowMergeModal] = useState(false);
+
+  function toggleSelectDoc(docId: string) {
+    setSelectedDocIds((prev) =>
+      prev.includes(docId) ? prev.filter((id) => id !== docId) : [...prev, docId]
+    );
+  }
+
+  const docLookupMap = new Map(documents.map((d) => [d.id, d]));
+  const selectedMergeDocs: MergeCandidateDoc[] = selectedDocIds
+    .map((id) => docLookupMap.get(id))
+    .filter((d): d is DocumentListItem => Boolean(d))
+    .map((d) => ({
+      id: d.id,
+      title: d.title,
+      documentNumber: d.documentNumber,
+      attachmentCount: d.attachmentCount,
+    }));
 
   useEffect(() => {
     const today = new Date().toLocaleDateString("id-ID");
@@ -588,6 +611,35 @@ function DokumenContent() {
         {/* Split-view Desktop & Daftar Mobile */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5 space-y-2.5">
+            {documents.length > 0 && (
+              <div className="p-3 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectMode((prev) => !prev);
+                    setSelectedDocIds([]);
+                  }}
+                  className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                    selectMode
+                      ? "bg-[#F2EFE9] border-[#1E3A5F] text-[#1E3A5F]"
+                      : "bg-[#FAF8F5] border-[#E5E0D8] text-[#1F2937] hover:bg-[#F2EFE9]"
+                  }`}
+                >
+                  {selectMode ? "Batal Pilih" : "Pilih & Gabung PDF"}
+                </button>
+                {selectMode && (
+                  <button
+                    type="button"
+                    disabled={selectedMergeDocs.length === 0}
+                    onClick={() => setShowMergeModal(true)}
+                    className="min-h-[44px] px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+                  >
+                    Gabung ({selectedMergeDocs.length}) jadi 1 PDF
+                  </button>
+                )}
+              </div>
+            )}
+
             {loading ? (
               <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
                 Memuat dokumen keluarga...
@@ -602,19 +654,36 @@ function DokumenContent() {
             ) : (
               documents.map((doc) => {
                 const active = selectedId === doc.id;
+                const pickIndex = selectedDocIds.indexOf(doc.id);
+                const isPicked = pickIndex !== -1;
                 return (
                   <button
                     key={doc.id}
                     type="button"
-                    onClick={() => setSelectedId(doc.id)}
+                    onClick={() => (selectMode ? toggleSelectDoc(doc.id) : setSelectedId(doc.id))}
                     className={`w-full text-left p-4 rounded-xl border transition-colors ${
-                      active
-                        ? "bg-white border-[#1E3A5F] ring-1 ring-[#1E3A5F]"
-                        : "bg-white border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                      selectMode && isPicked
+                        ? "bg-amber-50/50 border-[#B45309] ring-1 ring-[#B45309]"
+                        : active
+                          ? "bg-white border-[#1E3A5F] ring-1 ring-[#1E3A5F]"
+                          : "bg-white border-[#E5E0D8] hover:bg-[#FAF8F5]"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="font-bold text-sm text-[#1F2937]">{doc.title}</div>
+                      <div className="flex items-center gap-2 min-w-0">
+                        {selectMode && (
+                          <span
+                            className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 border ${
+                              isPicked
+                                ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
+                                : "bg-white text-[#4B5563] border-[#E5E0D8]"
+                            }`}
+                          >
+                            {isPicked ? pickIndex + 1 : "+"}
+                          </span>
+                        )}
+                        <div className="font-bold text-sm text-[#1F2937]">{doc.title}</div>
+                      </div>
                       {doc.isVault && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-[#92400E] shrink-0">
                           BRANKAS
@@ -1235,6 +1304,12 @@ function DokumenContent() {
           </div>
         </div>
       )}
+
+      <MergePdfModal
+        open={showMergeModal}
+        initialDocs={selectedMergeDocs}
+        onClose={() => setShowMergeModal(false)}
+      />
     </AppShell>
   );
 }

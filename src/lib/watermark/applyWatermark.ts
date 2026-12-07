@@ -6,7 +6,7 @@ export interface WatermarkResult {
   extension: string;
 }
 
-function drawWatermarkOnPage(
+export function drawWatermarkOnPage(
   page: ReturnType<PDFDocument["getPages"]>[number],
   font: Awaited<ReturnType<PDFDocument["embedFont"]>>,
   text: string

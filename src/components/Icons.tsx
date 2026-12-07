@@ -141,12 +141,36 @@ export function CategoryTagIcon({ className = "w-5 h-5" }: IconProps) {
   );
 }
 
+export function CalendarIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3v4M16 3v4M3.5 9.5h17" strokeLinecap="round" />
+      <circle cx="8.5" cy="13.5" r="0.9" fill="currentColor" />
+      <circle cx="12" cy="13.5" r="0.9" fill="currentColor" />
+      <circle cx="15.5" cy="13.5" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ChecklistIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="4" y="3.5" width="16" height="17" rx="2" />
+      <path d="M8 9.5l1.5 1.5 2.5-2.5M14 9.5h3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8 15l1.5 1.5 2.5-2.5M14 15h3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 const NAV_ICON_MAP: Record<NavIconKey, React.ComponentType<IconProps>> = {
   dashboard: DashboardIcon,
   documents: BinderIcon,
   scan: CameraScanIcon,
   emergency: ShieldAlertIcon,
   assets: AssetIcon,
+  calendar: CalendarIcon,
+  checklist: ChecklistIcon,
   family: FamilyIcon,
   categories: CategoryTagIcon,
   share: ShareIcon,
