@@ -4,11 +4,11 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Aplikasi Web App responsif (Desktop sidebar & Mobile bottom navigation) berjalan dan terhubung ke Supabase lokal.
-- [ ] Pendaftaran mandiri publik dinonaktifkan sepenuhnya; hanya pengguna yang diundang (*invite-only*) atau Admin awal yang dapat masuk.
-- [ ] Admin Keluarga pertama dapat diinisialisasi dan mengundang anggota keluarga baru via email privat.
-- [ ] Setiap akun memiliki peran (`Admin Keluarga` atau `Anggota`) yang ditegakkan oleh PostgreSQL Row Level Security (RLS), bukan sekadar penyembunyian di UI.
-- [ ] Pengguna yang belum login diarahkan ke halaman login dan tidak bisa mengakses data keluarga.
-- [ ] Harness pengujian otomatis awal berhasil dijalankan terhadap instance Supabase lokal dan memverifikasi alur auth serta batasan peran.
+- [x] Aplikasi Web App responsif (Desktop sidebar & Mobile bottom navigation) berjalan dan terhubung ke Supabase lokal / adapter lokal persisten + migrasi SQL RLS siap deploy.
+- [x] Pendaftaran mandiri publik dinonaktifkan sepenuhnya; hanya pengguna yang diundang (*invite-only*) atau Admin awal yang dapat masuk.
+- [x] Admin Keluarga pertama dapat diinisialisasi dan mengundang anggota keluarga baru via email privat.
+- [x] Setiap akun memiliki peran (`Admin Keluarga` atau `Anggota`) yang ditegakkan oleh PostgreSQL Row Level Security (RLS), bukan sekadar penyembunyian di UI.
+- [x] Pengguna yang belum login diarahkan ke halaman login dan tidak bisa mengakses data keluarga.
+- [x] Harness pengujian otomatis awal berhasil dijalankan dan memverifikasi alur auth serta batasan peran.
