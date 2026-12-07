@@ -6,8 +6,9 @@ import {
   getActorFromRequest,
   getVaultCookieOptions,
 } from "@/lib/auth/session";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { verifySecret } from "@/lib/crypto";
-import { readDatabase } from "@/lib/db/store";
+import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 
 const unlockSchema = z.object({
@@ -36,6 +37,17 @@ export async function POST(req: NextRequest) {
   if (!valid) {
     return jsonError("PIN Brankas salah.", 403);
   }
+
+  updateDatabase((state) => {
+    recordActivity(state, {
+      actor,
+      action: "vault.unlock",
+      targetType: "vault",
+      targetId: null,
+      targetLabel: "Brankas PIN Keluarga",
+      detail: "Sesi Brankas dibuka sementara",
+    });
+  });
 
   const res = jsonOk({ unlocked: true });
   res.cookies.set(

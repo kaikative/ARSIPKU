@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { canDeleteAsset, canListDocumentMetadata } from "@/lib/db/rls";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
@@ -11,6 +12,12 @@ const updateAssetSchema = z.object({
   year: z.number().int().min(1900).max(2100).nullable().optional(),
   address: z.string().nullable().optional(),
   nopPbb: z.string().nullable().optional(),
+  brandModel: z.string().nullable().optional(),
+  serialNumber: z.string().nullable().optional(),
+  purchaseDate: z.string().nullable().optional(),
+  warrantyExpiryDate: z.string().nullable().optional(),
+  maintenanceIntervalMonths: z.number().int().min(1).max(60).nullable().optional(),
+  nextMaintenanceDate: z.string().nullable().optional(),
   notes: z.string().optional(),
 });
 
@@ -61,6 +68,24 @@ export async function PATCH(
     if (parsed.data.nopPbb !== undefined) {
       asset.nopPbb = parsed.data.nopPbb?.trim() || null;
     }
+    if (parsed.data.brandModel !== undefined) {
+      asset.brandModel = parsed.data.brandModel?.trim() || null;
+    }
+    if (parsed.data.serialNumber !== undefined) {
+      asset.serialNumber = parsed.data.serialNumber?.trim() || null;
+    }
+    if (parsed.data.purchaseDate !== undefined) {
+      asset.purchaseDate = parsed.data.purchaseDate?.trim() || null;
+    }
+    if (parsed.data.warrantyExpiryDate !== undefined) {
+      asset.warrantyExpiryDate = parsed.data.warrantyExpiryDate?.trim() || null;
+    }
+    if (parsed.data.maintenanceIntervalMonths !== undefined) {
+      asset.maintenanceIntervalMonths = parsed.data.maintenanceIntervalMonths ?? null;
+    }
+    if (parsed.data.nextMaintenanceDate !== undefined) {
+      asset.nextMaintenanceDate = parsed.data.nextMaintenanceDate?.trim() || null;
+    }
     if (parsed.data.notes !== undefined) asset.notes = parsed.data.notes.trim();
     asset.updatedAt = new Date().toISOString();
     return asset;
@@ -84,10 +109,18 @@ export async function DELETE(
   const removed = updateDatabase((state) => {
     const idx = state.assets.findIndex((a) => a.id === id);
     if (idx === -1) return false;
-    state.assets.splice(idx, 1);
+    const [target] = state.assets.splice(idx, 1);
     for (const doc of state.documents) {
       if (doc.assetId === id) doc.assetId = null;
     }
+    recordActivity(state, {
+      actor,
+      action: "asset.delete",
+      targetType: "asset",
+      targetId: id,
+      targetLabel: target.name,
+      detail: `Jenis aset: ${target.type}`,
+    });
     return true;
   });
 

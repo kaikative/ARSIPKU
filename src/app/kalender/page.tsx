@@ -163,6 +163,7 @@ export default function KalenderPage() {
                 { id: "all", label: "Semua Agenda" },
                 { id: "document_expiry", label: "Jatuh Tempo Dokumen" },
                 { id: "vehicle_service", label: "Servis Kendaraan" },
+                { id: "electronics_warranty", label: "Garansi & Elektronik" },
               ] as const
             ).map((opt) => (
               <button
@@ -348,7 +349,9 @@ export default function KalenderPage() {
                       <span className="text-[11px] font-medium text-[#4B5563]">
                         {ev.source === "document_expiry"
                           ? "Jatuh Tempo Dokumen"
-                          : "Jadwal Servis Kendaraan"}
+                          : ev.source === "vehicle_service"
+                            ? "Jadwal Servis Kendaraan"
+                            : "Garansi & Elektronik"}
                       </span>
                       <Link
                         href={ev.href}

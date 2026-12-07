@@ -1,7 +1,8 @@
 import JSZip from "jszip";
 import { NextRequest, NextResponse } from "next/server";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
-import { readDatabase, sanitizeMember } from "@/lib/db/store";
+import { readDatabase, sanitizeMember, updateDatabase } from "@/lib/db/store";
 import { readPrivateFile } from "@/lib/storage/privateFiles";
 import { jsonError } from "@/lib/http";
 
@@ -189,6 +190,17 @@ export async function GET(req: NextRequest) {
 
   const zipBuffer = await zip.generateAsync({ type: "uint8array" });
   const dateTag = new Date().toISOString().slice(0, 10);
+
+  updateDatabase((state) => {
+    recordActivity(state, {
+      actor,
+      action: "backup.export",
+      targetType: "backup",
+      targetId: null,
+      targetLabel: `arsipku-backup-${dateTag}.zip`,
+      detail: `${exportedDocs.length} dokumen${includeVault ? " (termasuk Brankas)" : ""}`,
+    });
+  });
 
   return new NextResponse(Buffer.from(zipBuffer), {
     status: 200,

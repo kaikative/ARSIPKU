@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
@@ -18,6 +19,14 @@ export async function POST(
       return { error: "Anda tidak memiliki izin mencabut tautan ini.", status: 403 as const };
     }
     bundle.revokedAt = new Date().toISOString();
+    recordActivity(state, {
+      actor,
+      action: "bundle.revoke",
+      targetType: "share_bundle",
+      targetId: bundle.id,
+      targetLabel: bundle.title,
+      detail: "Tautan berbagi dicabut",
+    });
     return { bundle };
   });
 

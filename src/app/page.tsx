@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import {
   BinderIcon,
   CameraScanIcon,
@@ -191,6 +192,8 @@ export default function DashboardPage() {
                 </Link>
               </div>
             </section>
+
+            <PwaInstallBanner />
 
             {/* Gojek-Style 4-Column Icon Menu Launcher */}
             <section className="px-4 mt-5 space-y-2.5">

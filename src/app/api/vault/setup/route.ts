@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { hashSecret, verifySecret } from "@/lib/crypto";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
@@ -36,11 +37,20 @@ export async function POST(req: NextRequest) {
 
   const pinHash = await hashSecret(parsed.data.pin);
   updateDatabase((state) => {
+    const isChange = Boolean(state.vaultConfig);
     state.vaultConfig = {
       pinHash,
       updatedBy: actor.id,
       updatedAt: new Date().toISOString(),
     };
+    recordActivity(state, {
+      actor,
+      action: "vault.setup",
+      targetType: "vault",
+      targetId: null,
+      targetLabel: "Brankas PIN Keluarga",
+      detail: isChange ? "PIN Brankas diperbarui" : "PIN Brankas baru diaktifkan",
+    });
   });
 
   return jsonOk({ ok: true, vaultConfigured: true });

@@ -1,18 +1,25 @@
 import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { generateToken } from "@/lib/crypto";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 
 const assetSchema = z.object({
-  type: z.enum(["vehicle", "property"]),
+  type: z.enum(["vehicle", "property", "electronics"]),
   name: z.string().min(2, "Nama aset minimal 2 karakter"),
   plateNumber: z.string().nullable().optional(),
   year: z.number().int().min(1900).max(2100).nullable().optional(),
   address: z.string().nullable().optional(),
   nopPbb: z.string().nullable().optional(),
+  brandModel: z.string().nullable().optional(),
+  serialNumber: z.string().nullable().optional(),
+  purchaseDate: z.string().nullable().optional(),
+  warrantyExpiryDate: z.string().nullable().optional(),
+  maintenanceIntervalMonths: z.number().int().min(1).max(60).nullable().optional(),
+  nextMaintenanceDate: z.string().nullable().optional(),
   notes: z.string().default(""),
 });
 
@@ -44,6 +51,12 @@ export async function POST(req: NextRequest) {
       year: parsed.data.year ?? null,
       address: parsed.data.address?.trim() || null,
       nopPbb: parsed.data.nopPbb?.trim() || null,
+      brandModel: parsed.data.brandModel?.trim() || null,
+      serialNumber: parsed.data.serialNumber?.trim() || null,
+      purchaseDate: parsed.data.purchaseDate?.trim() || null,
+      warrantyExpiryDate: parsed.data.warrantyExpiryDate?.trim() || null,
+      maintenanceIntervalMonths: parsed.data.maintenanceIntervalMonths ?? null,
+      nextMaintenanceDate: parsed.data.nextMaintenanceDate?.trim() || null,
       notes: parsed.data.notes.trim(),
       qrToken: parsed.data.type === "vehicle" ? generateToken(16) : null,
       createdBy: actor.id,
@@ -51,6 +64,14 @@ export async function POST(req: NextRequest) {
       updatedAt: now,
     };
     state.assets.push(item);
+    recordActivity(state, {
+      actor,
+      action: "asset.create",
+      targetType: "asset",
+      targetId: item.id,
+      targetLabel: item.name,
+      detail: `Jenis aset: ${item.type}`,
+    });
     return item;
   });
 

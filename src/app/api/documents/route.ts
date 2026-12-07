@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { DEFAULT_REMINDER_OFFSETS } from "@/lib/constants";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { canCreateDocument, canListDocumentMetadata } from "@/lib/db/rls";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
@@ -127,6 +128,14 @@ export async function POST(req: NextRequest) {
     };
 
     state.documents.push(doc);
+    recordActivity(state, {
+      actor,
+      action: "document.create",
+      targetType: "document",
+      targetId: doc.id,
+      targetLabel: doc.title,
+      detail: doc.isVault ? "Disimpan di Brankas PIN" : `Visibilitas: ${doc.visibility}`,
+    });
     return { doc };
   });
 

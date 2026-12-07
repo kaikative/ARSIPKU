@@ -1,5 +1,5 @@
 export type FamilyRole = "admin" | "member";
-export type AssetType = "vehicle" | "property";
+export type AssetType = "vehicle" | "property" | "electronics";
 export type DocumentVisibility = "family_shared" | "owner_only" | "vault_only";
 export type RenewalCycle = "none" | "annual" | "five_year" | "custom_months";
 
@@ -49,6 +49,12 @@ export interface Asset {
   year: number | null;
   address: string | null;
   nopPbb: string | null;
+  brandModel?: string | null;
+  serialNumber?: string | null;
+  purchaseDate?: string | null;
+  warrantyExpiryDate?: string | null;
+  maintenanceIntervalMonths?: number | null;
+  nextMaintenanceDate?: string | null;
   notes: string;
   qrToken: string | null;
   createdBy: string | null;
@@ -179,6 +185,43 @@ export interface ReminderLog {
   createdAt: string;
 }
 
+export type ActivityAction =
+  | "document.create"
+  | "document.update"
+  | "document.delete"
+  | "document.merge_pdf"
+  | "vault.setup"
+  | "vault.unlock"
+  | "vault.lock"
+  | "bundle.create"
+  | "bundle.revoke"
+  | "asset.create"
+  | "asset.delete"
+  | "backup.export";
+
+export interface ActivityLogEntry {
+  id: string;
+  actorId: string;
+  actorName: string;
+  action: ActivityAction;
+  targetType: string;
+  targetId: string | null;
+  targetLabel: string;
+  detail: string;
+  createdAt: string;
+}
+
+export interface PushSubscriptionRecord {
+  id: string;
+  memberId: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  userAgent: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DatabaseState {
   familyMembers: FamilyMember[];
   invites: Invite[];
@@ -192,4 +235,6 @@ export interface DatabaseState {
   reminderLogs: ReminderLog[];
   vehicleServiceLogs: VehicleServiceLog[];
   vehicleFuelLogs: VehicleFuelLog[];
+  activityLogs: ActivityLogEntry[];
+  pushSubscriptions: PushSubscriptionRecord[];
 }

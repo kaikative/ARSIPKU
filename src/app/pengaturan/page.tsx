@@ -1,8 +1,21 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { ACTIVITY_ACTION_LABELS } from "@/lib/audit/activityLog";
+import type { ActivityLogEntry } from "@/lib/types";
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i++) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 export default function PengaturanPage() {
   const [emailEnabled, setEmailEnabled] = useState(true);
@@ -16,12 +29,44 @@ export default function PengaturanPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Push Notification State
+  const [notifPermission, setNotifPermission] = useState<string>("default");
+  const [pushSubscribed, setPushSubscribed] = useState(false);
+  const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+
+  // Audit Log State
+  const [auditLogs, setAuditLogs] = useState<ActivityLogEntry[]>([]);
+  const [auditPrefix, setAuditPrefix] = useState("");
+  const [auditLoading, setAuditLoading] = useState(false);
+
+  const loadAuditLogs = useCallback(async (prefix: string) => {
+    setAuditLoading(true);
+    try {
+      const qs = prefix ? `?prefix=${encodeURIComponent(prefix)}&limit=50` : "?limit=50";
+      const res = await fetch(`/api/audit${qs}`, { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setAuditLogs(data.logs || []);
+      }
+    } finally {
+      setAuditLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window) {
+      setNotifPermission(Notification.permission);
+    } else {
+      setNotifPermission("unsupported");
+    }
+
     Promise.all([
       fetch("/api/settings/notifications", { cache: "no-store" }),
       fetch("/api/auth/me", { cache: "no-store" }),
+      fetch("/api/notifications/push", { cache: "no-store" }),
     ])
-      .then(async ([setRes, meRes]) => {
+      .then(async ([setRes, meRes, pushRes]) => {
         if (setRes.status === 403) {
           setForbidden(true);
           return;
@@ -35,10 +80,17 @@ export default function PengaturanPage() {
           setTelegramChatId(setData.settings.telegramChatId || "");
         }
         setVaultUnlocked(Boolean(meData.vaultUnlocked));
+
+        if (pushRes.ok) {
+          const pushData = await pushRes.json();
+          setPushSubscribed(Boolean(pushData.subscribed));
+          setVapidPublicKey(pushData.vapidPublicKey || null);
+        }
+        await loadAuditLogs("");
       })
       .catch(() => setError("Gagal memuat pengaturan."))
       .finally(() => setLoading(false));
-  }, []);
+  }, [loadAuditLogs]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -67,16 +119,105 @@ export default function PengaturanPage() {
     setNotice("Pengaturan pengingat H-30, H-7, dan H-1 berhasil disimpan.");
   }
 
+  async function handleEnableDeviceNotifications() {
+    setError("");
+    setNotice("");
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setError("Browser ini belum mendukung notifikasi desktop/mobile.");
+      return;
+    }
+
+    setPushBusy(true);
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm !== "granted") {
+        setError("Izin notifikasi ditolak di browser Anda.");
+        return;
+      }
+
+      if (vapidPublicKey && "serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        const appKey = urlBase64ToUint8Array(vapidPublicKey);
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: appKey.buffer as ArrayBuffer,
+        });
+        const subJson = sub.toJSON();
+        if (subJson.endpoint && subJson.keys?.p256dh && subJson.keys?.auth) {
+          const res = await fetch("/api/notifications/push", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              endpoint: subJson.endpoint,
+              keys: { p256dh: subJson.keys.p256dh, auth: subJson.keys.auth },
+            }),
+          });
+          if (res.ok) {
+            setPushSubscribed(true);
+          }
+        }
+      }
+
+      setNotice("Izin notifikasi perangkat aktif. Silakan coba tombol Kirim Tes Notifikasi.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal mengaktifkan notifikasi.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function handleTestDeviceNotification() {
+    setError("");
+    setNotice("");
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setError("Browser tidak mendukung API Notifikasi.");
+      return;
+    }
+    if (Notification.permission !== "granted") {
+      setError("Aktifkan izin notifikasi perangkat terlebih dahulu.");
+      return;
+    }
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification("Tes Pengingat ARSIPKU", {
+          body: "Notifikasi jatuh tempo STNK, dokumen, & garansi sudah aktif di perangkat ini.",
+          tag: "arsipku-test",
+          data: { url: "/kalender" },
+        });
+      } else {
+        new Notification("Tes Pengingat ARSIPKU", {
+          body: "Notifikasi pengingat ARSIPKU aktif.",
+        });
+      }
+      setNotice("Notifikasi tes dikirim ke perangkat ini.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Gagal menampilkan notifikasi tes.");
+    }
+  }
+
+  async function handleUnsubscribePush() {
+    setPushBusy(true);
+    try {
+      await fetch("/api/notifications/push", { method: "DELETE" });
+      setPushSubscribed(false);
+      setNotice("Langganan push server pada perangkat ini telah dihapus.");
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
   return (
     <AppShell title="Pengaturan & Backup Keluarga">
       {loading ? (
         <p className="text-sm text-[#4B5563]">Memuat pengaturan...</p>
       ) : forbidden ? (
         <div role="alert" className="p-4 bg-white rounded-xl border border-red-200 text-sm text-[#B91C1C]">
-          Hanya Admin Keluarga yang dapat mengakses pengaturan notifikasi dan backup penuh.
+          Hanya Admin Keluarga yang dapat mengakses pengaturan notifikasi, audit log, dan backup penuh.
         </div>
       ) : (
-        <div className="space-y-6 max-w-2xl">
+        <div className="space-y-6 max-w-3xl">
           {error && (
             <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
               {error}
@@ -146,6 +287,124 @@ export default function PengaturanPage() {
               Simpan Pengaturan Pengingat
             </button>
           </form>
+
+          {/* PWA & Notifikasi Push Perangkat */}
+          <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+            <div>
+              <h2 className="text-sm font-bold text-[#1F2937]">
+                Aplikasi HP (PWA) & Notifikasi Push Perangkat
+              </h2>
+              <p className="text-xs text-[#4B5563] mt-1">
+                Aktifkan notifikasi browser/HP agar pengingat dokumen tampil langsung sebagai notifikasi.
+              </p>
+            </div>
+            <div className="text-xs font-mono-code text-[#4B5563]">
+              Status izin perangkat:{" "}
+              <span className="font-bold text-[#1F2937]">{notifPermission}</span> | Langganan Push Server:{" "}
+              <span className="font-bold text-[#1F2937]">{pushSubscribed ? "Terdaftar" : "Belum terdaftar"}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={pushBusy}
+                onClick={handleEnableDeviceNotifications}
+                className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+              >
+                Aktifkan Notifikasi Perangkat
+              </button>
+              <button
+                type="button"
+                onClick={handleTestDeviceNotification}
+                className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1F2937] hover:bg-[#F2EFE9]"
+              >
+                Kirim Tes Notifikasi
+              </button>
+              {pushSubscribed && (
+                <button
+                  type="button"
+                  disabled={pushBusy}
+                  onClick={handleUnsubscribePush}
+                  className="min-h-[44px] px-4 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                >
+                  Putuskan Push
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Riwayat Aktivitas & Audit Keamanan Keluarga */}
+          <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-[#1F2937]">
+                  Riwayat Aktivitas & Audit Keamanan Keluarga
+                </h2>
+                <p className="text-xs text-[#4B5563]">
+                  Catatan aksi penting anggota keluarga tanpa menyimpan PIN atau kata sandi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => loadAuditLogs(auditPrefix)}
+                className="min-h-[44px] px-3.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#FAF8F5]"
+              >
+                Muat Ulang
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { id: "", label: "Semua" },
+                { id: "document", label: "Dokumen" },
+                { id: "vault", label: "Brankas" },
+                { id: "bundle", label: "Berbagi" },
+                { id: "asset", label: "Aset" },
+                { id: "backup", label: "Backup" },
+              ].map((opt) => (
+                <button
+                  key={opt.id || "all"}
+                  type="button"
+                  onClick={() => {
+                    setAuditPrefix(opt.id);
+                    loadAuditLogs(opt.id);
+                  }}
+                  className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border ${
+                    auditPrefix === opt.id
+                      ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
+                      : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            {auditLoading ? (
+              <p className="text-xs text-[#4B5563]">Memuat riwayat aktivitas...</p>
+            ) : auditLogs.length === 0 ? (
+              <p className="text-xs text-[#4B5563]">Belum ada catatan aktivitas pada filter ini.</p>
+            ) : (
+              <ul className="divide-y divide-[#E5E0D8] max-h-96 overflow-y-auto">
+                {auditLogs.map((log) => (
+                  <li key={log.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-[#1F2937]">
+                        {ACTIVITY_ACTION_LABELS[log.action] || log.action}:{" "}
+                        <span className="text-[#1E3A5F]">{log.targetLabel}</span>
+                      </div>
+                      <div className="text-[11px] text-[#4B5563]">
+                        Oleh <span className="font-semibold">{log.actorName}</span>
+                        {log.detail ? ` | ${log.detail}` : ""}
+                      </div>
+                    </div>
+                    <time className="text-[11px] font-mono-code text-[#4B5563] shrink-0">
+                      {new Date(log.createdAt).toLocaleString("id-ID")}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           {/* Export Backup Penuh ZIP */}
           <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">

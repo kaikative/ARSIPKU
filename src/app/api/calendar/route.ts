@@ -12,7 +12,11 @@ export async function GET(req: NextRequest) {
   const db = readDatabase();
   let events = buildCalendarEvents({ db, actor, vaultUnlocked });
 
-  if (sourceParam === "document_expiry" || sourceParam === "vehicle_service") {
+  if (
+    sourceParam === "document_expiry" ||
+    sourceParam === "vehicle_service" ||
+    sourceParam === "electronics_warranty"
+  ) {
     events = events.filter((e) => e.source === sourceParam);
   }
 

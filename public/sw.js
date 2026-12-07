@@ -1,5 +1,12 @@
-const CACHE_NAME = "arsipku-shell-v1";
-const SHELL_URLS = ["/", "/darurat", "/dokumen", "/manifest.webmanifest"];
+const CACHE_NAME = "arsipku-shell-v2";
+const SHELL_URLS = [
+  "/",
+  "/darurat",
+  "/dokumen",
+  "/kalender",
+  "/ceklis",
+  "/manifest.webmanifest",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -42,5 +49,53 @@ self.addEventListener("fetch", (event) => {
         const fallback = await caches.match("/darurat");
         return fallback || Response.error();
       })
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "Pengingat ARSIPKU",
+    body: "Periksa jadwal jatuh tempo dokumen atau garansi keluarga.",
+    url: "/kalender",
+  };
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || payload.body,
+        url: parsed.url || payload.url,
+      };
+    } catch {
+      const text = event.data.text();
+      if (text) payload.body = text;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      tag: "arsipku-reminder",
+      data: { url: payload.url },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/kalender";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientsList) => {
+      for (const client of clientsList) {
+        if ("focus" in client) {
+          client.navigate(targetUrl);
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
   );
 });

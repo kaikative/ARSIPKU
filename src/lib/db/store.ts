@@ -44,6 +44,8 @@ function createInitialState(): DatabaseState {
     reminderLogs: [],
     vehicleServiceLogs: [],
     vehicleFuelLogs: [],
+    activityLogs: [],
+    pushSubscriptions: [],
   };
 }
 
@@ -90,6 +92,14 @@ export function readDatabase(): DatabaseState {
   }
   if (!Array.isArray(state.vehicleFuelLogs)) {
     state.vehicleFuelLogs = [];
+    dirty = true;
+  }
+  if (!Array.isArray(state.activityLogs)) {
+    state.activityLogs = [];
+    dirty = true;
+  }
+  if (!Array.isArray(state.pushSubscriptions)) {
+    state.pushSubscriptions = [];
     dirty = true;
   }
   for (const asset of state.assets) {

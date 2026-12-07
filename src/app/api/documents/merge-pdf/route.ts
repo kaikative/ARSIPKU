@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { canReadDocument } from "@/lib/db/rls";
-import { readDatabase } from "@/lib/db/store";
+import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError } from "@/lib/http";
 import { mergeAttachmentsToPdf, type MergeAttachmentInput } from "@/lib/pdf/mergeDocuments";
 import { readPrivateFile } from "@/lib/storage/privateFiles";
@@ -92,6 +93,17 @@ export async function POST(req: NextRequest) {
 
   const outName = sanitizeOutputFileName(parsed.data.fileName);
   const disposition = parsed.data.inline ? "inline" : "attachment";
+
+  updateDatabase((state) => {
+    recordActivity(state, {
+      actor,
+      action: "document.merge_pdf",
+      targetType: "document_bundle",
+      targetId: null,
+      targetLabel: outName,
+      detail: `${orderedUniqueIds.length} dokumen digabung (${result.pageCount} halaman)${parsed.data.watermarkText?.trim() ? " dengan watermark" : ""}`,
+    });
+  });
 
   return new NextResponse(new Uint8Array(result.bytes), {
     status: 200,

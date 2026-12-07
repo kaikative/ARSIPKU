@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { generateToken, hashSecret } from "@/lib/crypto";
 import { canListDocumentMetadata } from "@/lib/db/rls";
@@ -79,6 +80,14 @@ export async function POST(req: NextRequest) {
       documentIds: Array.from(new Set(parsed.data.documentIds)),
     };
     state.shareBundles.push(bundle);
+    recordActivity(state, {
+      actor,
+      action: "bundle.create",
+      targetType: "share_bundle",
+      targetId: bundle.id,
+      targetLabel: bundle.title,
+      detail: `${bundle.documentIds.length} dokumen${passwordHash ? " (ber-password)" : ""}`,
+    });
     return { bundle };
   });
 

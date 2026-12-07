@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import {
   canDeleteDocument,
@@ -139,6 +140,14 @@ export async function PATCH(
     }
 
     doc.updatedAt = new Date().toISOString();
+    recordActivity(state, {
+      actor,
+      action: "document.update",
+      targetType: "document",
+      targetId: doc.id,
+      targetLabel: doc.title,
+      detail: doc.isVault ? "Dokumen Brankas diperbarui" : "Metadata diperbarui",
+    });
     return { doc };
   });
 
@@ -164,13 +173,21 @@ export async function DELETE(
     const idx = state.documents.findIndex((d) => d.id === id);
     if (idx === -1) return null;
 
-    state.documents.splice(idx, 1);
+    const [removedDoc] = state.documents.splice(idx, 1);
     const removedAttachments = state.attachments.filter((a) => a.documentId === id);
     state.attachments = state.attachments.filter((a) => a.documentId !== id);
     state.reminderLogs = state.reminderLogs.filter((r) => r.documentId !== id);
     for (const bundle of state.shareBundles) {
       bundle.documentIds = bundle.documentIds.filter((docId) => docId !== id);
     }
+    recordActivity(state, {
+      actor,
+      action: "document.delete",
+      targetType: "document",
+      targetId: id,
+      targetLabel: removedDoc.title,
+      detail: `${removedAttachments.length} lampiran dihapus`,
+    });
     return removedAttachments;
   });
 

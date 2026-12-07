@@ -3,7 +3,10 @@ import { diffCalendarDays } from "@/lib/documents/query";
 import type { DatabaseState, FamilyMember } from "@/lib/types";
 import { computeVehicleMaintenanceAlerts } from "@/lib/vehicles/logbook";
 
-export type CalendarEventSource = "document_expiry" | "vehicle_service";
+export type CalendarEventSource =
+  | "document_expiry"
+  | "vehicle_service"
+  | "electronics_warranty";
 export type CalendarUrgency = "overdue" | "due_soon" | "upcoming";
 
 export interface CalendarEventItem {
@@ -79,6 +82,38 @@ export function buildCalendarEvents(params: {
     }
   }
 
+  for (const asset of db.assets) {
+    if (asset.type !== "electronics") continue;
+    const brandInfo = asset.brandModel ? ` (${asset.brandModel})` : "";
+    const serialInfo = asset.serialNumber ? `SN: ${asset.serialNumber}` : "Elektronik Rumah";
+
+    if (asset.warrantyExpiryDate) {
+      const date = asset.warrantyExpiryDate.slice(0, 10);
+      events.push({
+        id: `war-${asset.id}`,
+        date,
+        title: `Akhir Garansi: ${asset.name}${brandInfo}`,
+        subtitle: serialInfo,
+        source: "electronics_warranty",
+        urgency: resolveUrgency(date, today),
+        href: "/aset",
+      });
+    }
+
+    if (asset.nextMaintenanceDate) {
+      const date = asset.nextMaintenanceDate.slice(0, 10);
+      events.push({
+        id: `mnt-${asset.id}`,
+        date,
+        title: `Perawatan Rutin: ${asset.name}${brandInfo}`,
+        subtitle: serialInfo,
+        source: "electronics_warranty",
+        urgency: resolveUrgency(date, today),
+        href: "/aset",
+      });
+    }
+  }
+
   events.sort((a, b) => {
     const cmp = a.date.localeCompare(b.date);
     if (cmp !== 0) return cmp;
@@ -125,7 +160,11 @@ export function generateIcsCalendar(
     const dtStart = ev.date.slice(0, 10).replace(/-/g, "");
     const dtEnd = addOneDayCompact(ev.date);
     const sourceLabel =
-      ev.source === "document_expiry" ? "Jatuh Tempo Dokumen" : "Jadwal Servis Kendaraan";
+      ev.source === "document_expiry"
+        ? "Jatuh Tempo Dokumen"
+        : ev.source === "vehicle_service"
+          ? "Jadwal Servis Kendaraan"
+          : "Garansi & Perawatan Elektronik";
 
     lines.push("BEGIN:VEVENT");
     lines.push(`UID:${escapeIcsText(ev.id)}@arsipku.local`);
