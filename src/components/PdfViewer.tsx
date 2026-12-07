@@ -57,17 +57,42 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
       setPageNumber(1);
 
       try {
-        const res = await fetch(url, { credentials: "same-origin" });
-        if (!res.ok) {
-          throw new Error("Berkas PDF gagal dimuat atau sesi sudah kedaluwarsa.");
+        let pdfBytes: Uint8Array;
+        if (url.startsWith("/api/files/")) {
+          const jsonUrl = `${url}${url.includes("?") ? "&" : "?"}encoding=base64`;
+          const res = await fetch(jsonUrl, {
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+          if (!res.ok) {
+            throw new Error("Berkas PDF gagal dimuat atau sesi sudah kedaluwarsa.");
+          }
+          const payload = (await res.json()) as { data?: string };
+          if (!payload.data) {
+            throw new Error("Data PDF kosong atau tidak valid.");
+          }
+          const binaryStr = atob(payload.data);
+          pdfBytes = new Uint8Array(binaryStr.length);
+          for (let i = 0; i < binaryStr.length; i++) {
+            pdfBytes[i] = binaryStr.charCodeAt(i);
+          }
+        } else {
+          const res = await fetch(url, { credentials: "same-origin" });
+          if (!res.ok) {
+            throw new Error("Berkas PDF gagal dimuat atau sesi sudah kedaluwarsa.");
+          }
+          pdfBytes = new Uint8Array(await res.arrayBuffer());
         }
-        const bytes = await res.arrayBuffer();
+
+        if (pdfBytes.byteLength === 0) {
+          throw new Error("Berkas PDF kosong (0 byte).");
+        }
         if (cancelled) return;
 
         const pdfjs = await import("pdfjs-dist");
         pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
-        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+        const loadingTask = pdfjs.getDocument({ data: pdfBytes });
         const loaded = (await loadingTask.promise) as unknown as PdfDocHandle;
         if (cancelled) {
           await loaded.destroy?.();

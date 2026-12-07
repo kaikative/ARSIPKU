@@ -5,6 +5,42 @@ import { readDatabase } from "@/lib/db/store";
 import { readPrivateFile, verifySignedFileToken } from "@/lib/storage/privateFiles";
 import { jsonError } from "@/lib/http";
 
+function buildFileResponse(
+  bytes: Buffer,
+  mimeType: string,
+  fileName: string,
+  dispositionType: "inline" | "attachment",
+  asBase64Json: boolean
+) {
+  if (asBase64Json) {
+    return NextResponse.json(
+      {
+        mimeType,
+        fileName,
+        data: bytes.toString("base64"),
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "private, no-store, max-age=0",
+          "X-Content-Type-Options": "nosniff",
+        },
+      }
+    );
+  }
+
+  const safeName = fileName.replace(/["\r\n]/g, "_");
+  return new NextResponse(new Uint8Array(bytes), {
+    status: 200,
+    headers: {
+      "Content-Type": mimeType,
+      "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
+      "Cache-Control": "private, no-store, max-age=0",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
 export async function GET(
   req: NextRequest,
   context: { params: Promise<{ token: string }> }
@@ -23,6 +59,7 @@ export async function GET(
   const db = readDatabase();
   const kind = verified.kind || "document";
   const dispositionType = verified.purpose === "download" ? "attachment" : "inline";
+  const asBase64Json = req.nextUrl.searchParams.get("encoding") === "base64";
 
   if (kind === "service_receipt") {
     const log = db.vehicleServiceLogs.find((s) => s.id === verified.attachmentId);
@@ -31,16 +68,13 @@ export async function GET(
     }
     const bytes = readPrivateFile(log.receiptStorageKey);
     if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
-    const safeName = log.receiptFileName.replace(/["\r\n]/g, "_");
-    return new NextResponse(new Uint8Array(bytes), {
-      status: 200,
-      headers: {
-        "Content-Type": log.receiptMimeType,
-        "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
-        "Cache-Control": "private, no-store, max-age=0",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return buildFileResponse(
+      bytes,
+      log.receiptMimeType,
+      log.receiptFileName,
+      dispositionType,
+      asBase64Json
+    );
   }
 
   if (kind === "fuel_receipt") {
@@ -50,16 +84,13 @@ export async function GET(
     }
     const bytes = readPrivateFile(log.receiptStorageKey);
     if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
-    const safeName = log.receiptFileName.replace(/["\r\n]/g, "_");
-    return new NextResponse(new Uint8Array(bytes), {
-      status: 200,
-      headers: {
-        "Content-Type": log.receiptMimeType,
-        "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
-        "Cache-Control": "private, no-store, max-age=0",
-        "X-Content-Type-Options": "nosniff",
-      },
-    });
+    return buildFileResponse(
+      bytes,
+      log.receiptMimeType,
+      log.receiptFileName,
+      dispositionType,
+      asBase64Json
+    );
   }
 
   const attachment = db.attachments.find((a) => a.id === verified.attachmentId);
@@ -73,15 +104,11 @@ export async function GET(
   const bytes = readPrivateFile(attachment.storageKey);
   if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
 
-  const safeName = attachment.fileName.replace(/["\r\n]/g, "_");
-
-  return new NextResponse(new Uint8Array(bytes), {
-    status: 200,
-    headers: {
-      "Content-Type": attachment.mimeType,
-      "Content-Disposition": `${dispositionType}; filename="${safeName}"`,
-      "Cache-Control": "private, no-store, max-age=0",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return buildFileResponse(
+    bytes,
+    attachment.mimeType,
+    attachment.fileName,
+    dispositionType,
+    asBase64Json
+  );
 }

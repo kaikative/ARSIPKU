@@ -139,6 +139,18 @@ describe("Bantex Dokumen: Edit Metadata, Hapus Lampiran & PDF Viewer Signed URL"
     const fetchedBuf = Buffer.from(await pdfFetch.arrayBuffer());
     expect(fetchedBuf.toString("latin1").startsWith("%PDF-")).toBe(true);
 
+    // Transport JSON base64 (?encoding=base64) agar tidak dicegat IDM di browser
+    const pdfBase64Res = await fetchPrivateFile(
+      buildGetRequest(`http://localhost/api/files/${token1}?encoding=base64`, ownerCookies),
+      { params: Promise.resolve({ token: token1 }) }
+    );
+    expect(pdfBase64Res.status).toBe(200);
+    expect(pdfBase64Res.headers.get("content-type")).toContain("application/json");
+    const pdfBase64Json = await pdfBase64Res.json();
+    expect(Buffer.from(pdfBase64Json.data, "base64").toString("latin1").startsWith("%PDF-")).toBe(
+      true
+    );
+
     // Pemilik dapat edit metadata; anggota lain ditolak; member tidak boleh ubah jadi Brankas
     const ownerPatch = await patchDoc(
       buildJsonRequest(
