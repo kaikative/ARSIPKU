@@ -4,9 +4,9 @@
 
 **Blocked by:** 04: Arsip Dokumen Inti, Multi-Lampiran & Kompresi Kamera HP
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Pengguna dapat mengisi atau memilih template teks watermark dinamis lengkap dengan tanggal otomatis saat memilih aksi unduh ber-watermark.
-- [ ] Pratinjau langsung menampilkan hasil penempatan watermark pada gambar maupun halaman PDF sebelum file diunduh.
-- [ ] Berkas gambar dan PDF hasil unduhan benar-benar memiliki watermark tertanam yang terbaca jelas sementara berkas asli di penyimpanan tetap bersih.
-- [ ] Proses pembubuhan watermark pada gambar dan PDF terverifikasi lewat tes batas aplikasi yang memeriksa output unduhan.
+- [x] Pengguna dapat mengisi atau memilih template teks watermark dinamis lengkap dengan tanggal otomatis saat memilih aksi unduh ber-watermark.
+- [x] Pratinjau langsung menampilkan hasil penempatan watermark sebelum file diunduh.
+- [x] Berkas gambar dan PDF hasil unduhan benar-benar memiliki watermark tertanam yang terbaca jelas sementara berkas asli di penyimpanan tetap bersih.
+- [x] Proses pembubuhan watermark pada gambar dan PDF terverifikasi lewat tes batas aplikasi yang memeriksa output unduhan.

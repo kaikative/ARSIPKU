@@ -4,10 +4,10 @@
 
 **Blocked by:** 09: Watermark Dinamis untuk Unduh & Berbagi Aman
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Admin Keluarga atau Pemilik Dokumen dapat membuat Paket Berkas berisi banyak dokumen/lampiran dan menerbitkan Share Link dengan waktu kedaluwarsa, watermark wajib, dan password opsional.
-- [ ] Penerima eksternal tanpa login dapat membuka tautan, memverifikasi password bila aktif, dan melihat/mengunduh berkas yang otomatis sudah ter-watermark.
-- [ ] Permintaan terhadap tautan yang sudah kedaluwarsa, dicabut (*revoked*), atau memakai password salah ditolak dengan pesan yang jelas tanpa membocorkan file atau *signed URL*.
-- [ ] Admin Keluarga dapat melihat daftar tautan aktif dan mencabut aksesnya seketika.
-- [ ] Seluruh alur pembuatan paket, akses eksternal, validasi password/kedaluwarsa, dan pencabutan terverifikasi lewat tes batas aplikasi.
+- [x] Admin Keluarga atau Pemilik Dokumen dapat membuat Paket Berkas berisi banyak dokumen/lampiran dan menerbitkan Share Link dengan waktu kedaluwarsa, watermark wajib, dan password opsional.
+- [x] Penerima eksternal tanpa login dapat membuka tautan, memverifikasi password bila aktif, dan melihat/mengunduh berkas yang otomatis sudah ter-watermark.
+- [x] Permintaan terhadap tautan yang sudah kedaluwarsa, dicabut (*revoked*), atau memakai password salah ditolak dengan pesan yang jelas tanpa membocorkan file atau *signed URL*.
+- [x] Admin Keluarga dapat melihat daftar tautan aktif dan mencabut aksesnya seketika.
+- [x] Seluruh alur pembuatan paket, akses eksternal, validasi password/kedaluwarsa, dan pencabutan terverifikasi lewat tes batas aplikasi.

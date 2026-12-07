@@ -1077,23 +1077,13 @@ function DokumenContent() {
             </div>
             {watermarkPreviewUrl && (
               <div className="border border-[#E5E0D8] rounded-lg p-2 bg-[#FAF8F5]">
-                {watermarkTargetAtt.mimeType.startsWith("image/") ? (
-                  <img
-                    src={watermarkPreviewUrl}
-                    alt="Pratinjau dokumen ber-watermark"
-                    width={600}
-                    height={400}
-                    className="max-h-72 mx-auto object-contain"
-                  />
-                ) : (
-                  <iframe
-                    src={watermarkPreviewUrl}
-                    title="Pratinjau PDF ber-watermark"
-                    width="100%"
-                    height="300"
-                    className="w-full h-72 bg-white"
-                  />
-                )}
+                <iframe
+                  src={watermarkPreviewUrl}
+                  title="Pratinjau berkas ber-watermark"
+                  width="100%"
+                  height="320"
+                  className="w-full h-80 bg-white"
+                />
               </div>
             )}
           </div>
