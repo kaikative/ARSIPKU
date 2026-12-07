@@ -1,4 +1,5 @@
 import React from "react";
+import type { NavIconKey } from "@/lib/navigation";
 
 interface IconProps {
   className?: string;
@@ -93,4 +94,67 @@ export function CameraScanIcon({ className = "w-5 h-5" }: IconProps) {
       <circle cx="12" cy="13.5" r="3.2" />
     </svg>
   );
+}
+
+export function PlusIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function GridMenuIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+    </svg>
+  );
+}
+
+export function ArrowLeftIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function SearchIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.2 4.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CategoryTagIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H11l7.5 7.5a2 2 0 0 1 0 2.8l-3.2 3.2a2 2 0 0 1-2.8 0L5 11V7.5z" strokeLinejoin="round" />
+      <circle cx="8.5" cy="9" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
+const NAV_ICON_MAP: Record<NavIconKey, React.ComponentType<IconProps>> = {
+  dashboard: DashboardIcon,
+  documents: BinderIcon,
+  scan: CameraScanIcon,
+  emergency: ShieldAlertIcon,
+  assets: AssetIcon,
+  family: FamilyIcon,
+  categories: CategoryTagIcon,
+  share: ShareIcon,
+  vault: VaultIcon,
+  settings: SettingsIcon,
+};
+
+export function renderNavIcon(icon: NavIconKey, className = "w-5 h-5") {
+  const IconComponent = NAV_ICON_MAP[icon] || BinderIcon;
+  return <IconComponent className={className} />;
 }

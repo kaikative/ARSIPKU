@@ -56,6 +56,7 @@ function DokumenContent() {
   const initialOwner = searchParams.get("ownerId") || "";
   const initialAsset = searchParams.get("assetId") || "";
   const initialSelected = searchParams.get("selected") || "";
+  const initialQuery = searchParams.get("q") || "";
   const openNewParam = searchParams.get("new") === "1";
 
   const [me, setMe] = useState<PublicFamilyMember | null>(null);
@@ -67,11 +68,15 @@ function DokumenContent() {
   const [error, setError] = useState("");
 
   // Pencarian & Filter
-  const [searchQ, setSearchQ] = useState("");
+  const [searchQ, setSearchQ] = useState(initialQuery);
   const [filterCategory, setFilterCategory] = useState(initialCategory);
   const [filterOwner, setFilterOwner] = useState(initialOwner);
   const [filterAsset, setFilterAsset] = useState(initialAsset);
   const [filterExpiry, setFilterExpiry] = useState("all");
+
+  useEffect(() => {
+    setSearchQ(initialQuery);
+  }, [initialQuery]);
 
   // Detail & Pratinjau (Split-view Desktop)
   const [selectedId, setSelectedId] = useState<string>(initialSelected);
