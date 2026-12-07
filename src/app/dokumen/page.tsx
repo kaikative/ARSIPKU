@@ -4,6 +4,7 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { CameraScanIcon } from "@/components/Icons";
+import { PdfViewer } from "@/components/PdfViewer";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import type {
   Asset,
@@ -78,8 +79,10 @@ function DokumenContent() {
   const [detailError, setDetailError] = useState("");
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  // Modal Tambah Dokumen
-  const [showCreate, setShowCreate] = useState(openNewParam);
+  // Modal Tambah / Edit Dokumen
+  const [docModalMode, setDocModalMode] = useState<"create" | "edit" | null>(
+    openNewParam ? "create" : null
+  );
   const [title, setTitle] = useState("");
   const [documentNumber, setDocumentNumber] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -100,6 +103,10 @@ function DokumenContent() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiNotice, setAiNotice] = useState("");
 
+  // Konfirmasi Hapus Lampiran
+  const [confirmDeleteAtt, setConfirmDeleteAtt] = useState<AttachmentWithUrls | null>(null);
+  const [deletingAtt, setDeletingAtt] = useState(false);
+
   // Modal Watermark
   const [watermarkTargetAtt, setWatermarkTargetAtt] = useState<AttachmentWithUrls | null>(null);
   const [watermarkText, setWatermarkText] = useState("");
@@ -113,7 +120,8 @@ function DokumenContent() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setShowCreate(false);
+        setDocModalMode(null);
+        setConfirmDeleteAtt(null);
         setWatermarkTargetAtt(null);
       }
     }
@@ -250,7 +258,49 @@ function DokumenContent() {
     }
   }
 
-  async function handleCreateSubmit(e: React.FormEvent) {
+  function openCreateModal() {
+    setFormError("");
+    setAiNotice("");
+    setTitle("");
+    setDocumentNumber("");
+    setCategoryId(categories[0]?.id || "");
+    setOwnerId(me?.id || members[0]?.id || "");
+    setAssetId(initialAsset);
+    setPhysicalLocation("");
+    setIssueDate("");
+    setExpiryDate("");
+    setRenewalCycle("none");
+    setTagsText("");
+    setNotes("");
+    setVisibility("family_shared");
+    setIsVault(false);
+    setIsEmergencyOffline(false);
+    setPendingFiles([]);
+    setDocModalMode("create");
+  }
+
+  function openEditModal(doc: DocumentListItem) {
+    setFormError("");
+    setAiNotice("");
+    setTitle(doc.title);
+    setDocumentNumber(doc.documentNumber);
+    setCategoryId(doc.categoryId);
+    setOwnerId(doc.ownerId);
+    setAssetId(doc.assetId || "");
+    setPhysicalLocation(doc.physicalLocation);
+    setIssueDate(doc.issueDate || "");
+    setExpiryDate(doc.expiryDate || "");
+    setRenewalCycle(doc.renewalCycle);
+    setTagsText(doc.tags.join(", "));
+    setNotes(doc.notes);
+    setVisibility(doc.visibility === "vault_only" ? "family_shared" : doc.visibility);
+    setIsVault(doc.isVault);
+    setIsEmergencyOffline(doc.isEmergencyOffline);
+    setPendingFiles([]);
+    setDocModalMode("edit");
+  }
+
+  async function handleDocModalSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFormError("");
     setSaving(true);
@@ -260,8 +310,14 @@ function DokumenContent() {
         .map((t) => t.trim())
         .filter(Boolean);
 
-      const res = await fetch("/api/documents", {
-        method: "POST",
+      const isEdit = docModalMode === "edit" && detailDoc;
+      const endpoint = isEdit
+        ? `/api/documents/${detailDoc.id}`
+        : "/api/documents";
+      const method = isEdit ? "PATCH" : "POST";
+
+      const res = await fetch(endpoint, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
@@ -286,11 +342,11 @@ function DokumenContent() {
         return;
       }
 
-      const createdDocId = data.document.id as string;
+      const targetDocId = (isEdit ? detailDoc.id : data.document.id) as string;
       if (pendingFiles.length > 0) {
         const fd = new FormData();
         pendingFiles.forEach((f) => fd.append("files", f));
-        const upRes = await fetch(`/api/documents/${createdDocId}/attachments`, {
+        const upRes = await fetch(`/api/documents/${targetDocId}/attachments`, {
           method: "POST",
           body: fd,
         });
@@ -300,22 +356,42 @@ function DokumenContent() {
         }
       }
 
-      setTitle("");
-      setDocumentNumber("");
-      setPhysicalLocation("");
-      setIssueDate("");
-      setExpiryDate("");
-      setTagsText("");
-      setNotes("");
       setPendingFiles([]);
-      setIsVault(false);
-      setIsEmergencyOffline(false);
       setAiNotice("");
-      setShowCreate(false);
+      setDocModalMode(null);
       await loadReferenceAndDocs();
-      setSelectedId(createdDocId);
+      if (isEdit) {
+        await loadDetail(targetDocId);
+      } else {
+        setSelectedId(targetDocId);
+      }
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleConfirmDeleteAttachment() {
+    if (!detailDoc || !confirmDeleteAtt) return;
+    setDeletingAtt(true);
+    setDetailError("");
+    try {
+      const res = await fetch(
+        `/api/documents/${detailDoc.id}/attachments?attachmentId=${encodeURIComponent(
+          confirmDeleteAtt.id
+        )}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok) {
+        setDetailError(data.error || "Gagal menghapus lampiran.");
+        setConfirmDeleteAtt(null);
+        return;
+      }
+      setConfirmDeleteAtt(null);
+      await loadDetail(detailDoc.id);
+      await loadReferenceAndDocs();
+    } finally {
+      setDeletingAtt(false);
     }
   }
 
@@ -400,6 +476,9 @@ function DokumenContent() {
   const memberNameById = new Map(members.map((m) => [m.id, m.fullName]));
   const assetNameById = new Map(assets.map((a) => [a.id, a.name]));
   const isAdmin = me?.role === "admin";
+  const canEditDetail = Boolean(
+    detailDoc && (isAdmin || (!detailDoc.isVault && detailDoc.ownerId === me?.id))
+  );
 
   return (
     <AppShell title="Bantex Dokumen Keluarga">
@@ -422,7 +501,7 @@ function DokumenContent() {
             </div>
             <button
               type="button"
-              onClick={() => setShowCreate(true)}
+              onClick={openCreateModal}
               className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] inline-flex items-center justify-center gap-2"
             >
               <CameraScanIcon className="w-4 h-4" />
@@ -581,6 +660,15 @@ function DokumenContent() {
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    {canEditDetail && (
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(detailDoc)}
+                        className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                      >
+                        Edit Dokumen
+                      </button>
+                    )}
                     {!detailDoc.isVault && (
                       <button
                         type="button"
@@ -713,6 +801,15 @@ function DokumenContent() {
                               >
                                 Unduh Asli
                               </a>
+                              {canEditDetail && (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteAtt(att)}
+                                  className="min-h-[44px] px-3 rounded border border-red-200 bg-white text-xs font-semibold text-[#B91C1C]"
+                                >
+                                  Hapus
+                                </button>
+                              )}
                             </div>
                           </div>
                           <div className="bg-[#FAF8F5] p-3 flex justify-center">
@@ -725,12 +822,9 @@ function DokumenContent() {
                                 className="max-h-96 w-auto object-contain rounded border border-[#E5E0D8]"
                               />
                             ) : (
-                              <iframe
-                                src={att.previewUrl}
+                              <PdfViewer
+                                url={att.previewUrl}
                                 title={`${detailDoc.title} halaman ${idx + 1}`}
-                                width="100%"
-                                height="420"
-                                className="w-full h-96 rounded border border-[#E5E0D8] bg-white"
                               />
                             )}
                           </div>
@@ -745,8 +839,8 @@ function DokumenContent() {
         </div>
       </div>
 
-      {/* Modal Tambah Dokumen */}
-      {showCreate && (
+      {/* Modal Tambah / Edit Dokumen */}
+      {docModalMode && (
         <div
           role="dialog"
           aria-modal="true"
@@ -756,18 +850,18 @@ function DokumenContent() {
           <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-2xl p-5 md:p-6 space-y-4 my-8">
             <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3">
               <h2 id="create-doc-title" className="text-base font-bold text-[#1F2937]">
-                Arsipkan Dokumen Baru
+                {docModalMode === "edit" ? "Edit Metadata Dokumen" : "Arsipkan Dokumen Baru"}
               </h2>
               <button
                 type="button"
-                onClick={() => setShowCreate(false)}
+                onClick={() => setDocModalMode(null)}
                 className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
               >
                 Tutup
               </button>
             </div>
 
-            <form onSubmit={handleCreateSubmit} className="space-y-4">
+            <form onSubmit={handleDocModalSubmit} className="space-y-4">
               {/* Input Kamera HP & Multi-File */}
               <div className="p-4 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1007,7 +1101,7 @@ function DokumenContent() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowCreate(false)}
+                  onClick={() => setDocModalMode(null)}
                   className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
                 >
                   Batal
@@ -1017,10 +1111,52 @@ function DokumenContent() {
                   disabled={saving}
                   className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
                 >
-                  {saving ? "Menyimpan..." : "Simpan Dokumen"}
+                  {saving
+                    ? "Menyimpan..."
+                    : docModalMode === "edit"
+                      ? "Simpan Perubahan"
+                      : "Simpan Dokumen"}
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus Lampiran */}
+      {confirmDeleteAtt && detailDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="del-att-title"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-md p-5 space-y-4">
+            <h2 id="del-att-title" className="text-sm font-bold text-[#1F2937]">
+              Hapus Lampiran Halaman?
+            </h2>
+            <p className="text-xs text-[#4B5563]">
+              File <span className="font-semibold text-[#1F2937]">{confirmDeleteAtt.fileName}</span> akan dihapus permanen dari dokumen{" "}
+              <span className="font-semibold text-[#1F2937]">{detailDoc.title}</span>. Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deletingAtt}
+                onClick={() => setConfirmDeleteAtt(null)}
+                className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deletingAtt}
+                onClick={handleConfirmDeleteAttachment}
+                className="min-h-[44px] px-4 rounded-lg bg-[#B91C1C] text-white text-xs font-semibold"
+              >
+                {deletingAtt ? "Menghapus..." : "Ya, Hapus Lampiran"}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -1076,15 +1212,10 @@ function DokumenContent() {
               )}
             </div>
             {watermarkPreviewUrl && (
-              <div className="border border-[#E5E0D8] rounded-lg p-2 bg-[#FAF8F5]">
-                <iframe
-                  src={watermarkPreviewUrl}
-                  title="Pratinjau berkas ber-watermark"
-                  width="100%"
-                  height="320"
-                  className="w-full h-80 bg-white"
-                />
-              </div>
+              <PdfViewer
+                url={watermarkPreviewUrl}
+                title={`Watermark ${watermarkTargetAtt.fileName}`}
+              />
             )}
           </div>
         </div>

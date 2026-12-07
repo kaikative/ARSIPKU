@@ -163,24 +163,33 @@ export async function DELETE(
 ) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
-  if (actor.role !== "admin") {
-    return jsonError("Hanya Admin Keluarga yang dapat menghapus lampiran.", 403);
-  }
 
   const { id } = await context.params;
   const attachmentId = req.nextUrl.searchParams.get("attachmentId");
   if (!attachmentId) return jsonError("attachmentId wajib disertakan.", 400);
 
-  const removed = updateDatabase((state) => {
+  const result = updateDatabase((state) => {
+    const doc = state.documents.find((d) => d.id === id);
+    if (!doc) return { error: "Dokumen tidak ditemukan.", status: 404 as const };
+    if (!canUpdateDocument(actor, doc)) {
+      return {
+        error: "Anda tidak memiliki izin menghapus lampiran dokumen ini.",
+        status: 403 as const,
+      };
+    }
+
     const idx = state.attachments.findIndex(
       (a) => a.id === attachmentId && a.documentId === id
     );
-    if (idx === -1) return null;
+    if (idx === -1) return { error: "Lampiran tidak ditemukan.", status: 404 as const };
     const [target] = state.attachments.splice(idx, 1);
-    return target;
+    doc.updatedAt = new Date().toISOString();
+    return { removed: target };
   });
 
-  if (!removed) return jsonError("Lampiran tidak ditemukan.", 404);
-  deletePrivateFile(removed.storageKey);
+  if ("error" in result) {
+    return jsonError(result.error || "Gagal menghapus lampiran", result.status);
+  }
+  deletePrivateFile(result.removed.storageKey);
   return jsonOk({ ok: true });
 }
