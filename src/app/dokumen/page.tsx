@@ -858,10 +858,10 @@ function DokumenContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-doc-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-2xl p-5 md:p-6 space-y-4 my-8">
-            <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3">
+          <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[#E5E0D8] px-5 py-4 shrink-0">
               <h2 id="create-doc-title" className="text-base font-bold text-[#1F2937]">
                 {docModalMode === "edit" ? "Edit Metadata Dokumen" : "Arsipkan Dokumen Baru"}
               </h2>
@@ -874,7 +874,7 @@ function DokumenContent() {
               </button>
             </div>
 
-            <form onSubmit={handleDocModalSubmit} className="space-y-4">
+            <form onSubmit={handleDocModalSubmit} className="overflow-y-auto flex-1 p-5 md:p-6 space-y-4">
               {/* Input Kamera HP & Multi-File */}
               <div className="p-4 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1180,56 +1180,58 @@ function DokumenContent() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="wm-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-lg p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 id="wm-modal-title" className="text-sm font-bold text-[#1F2937]">
+          <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-[#E5E0D8] px-5 py-4 shrink-0">
+              <h2 id="wm-modal-title" className="text-sm font-bold text-[#1F2937] truncate">
                 Watermark Dinamis: {watermarkTargetAtt.fileName}
               </h2>
               <button
                 type="button"
                 onClick={() => setWatermarkTargetAtt(null)}
-                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold shrink-0"
               >
                 Tutup
               </button>
             </div>
-            <div>
-              <label htmlFor="wm-text" className="block text-xs font-semibold mb-1">
-                Teks Watermark
-              </label>
-              <input
-                id="wm-text"
-                value={watermarkText}
-                onChange={(e) => setWatermarkText(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={handleGenerateWatermarkPreview}
-                className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
-              >
-                Buat Pratinjau Watermark
-              </button>
-              {watermarkPreviewUrl && (
-                <a
-                  href={watermarkPreviewUrl}
-                  download={`watermark-${watermarkTargetAtt.fileName}`}
-                  className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+            <div className="overflow-y-auto flex-1 p-5 space-y-4">
+              <div>
+                <label htmlFor="wm-text" className="block text-xs font-semibold mb-1">
+                  Teks Watermark
+                </label>
+                <input
+                  id="wm-text"
+                  value={watermarkText}
+                  onChange={(e) => setWatermarkText(e.target.value)}
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleGenerateWatermarkPreview}
+                  className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
                 >
-                  Unduh Hasil Watermark
-                </a>
+                  Buat Pratinjau Watermark
+                </button>
+                {watermarkPreviewUrl && (
+                  <a
+                    href={watermarkPreviewUrl}
+                    download={`watermark-${watermarkTargetAtt.fileName}`}
+                    className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+                  >
+                    Unduh Hasil Watermark
+                  </a>
+                )}
+              </div>
+              {watermarkPreviewUrl && (
+                <PdfViewer
+                  url={watermarkPreviewUrl}
+                  title={`Watermark ${watermarkTargetAtt.fileName}`}
+                />
               )}
             </div>
-            {watermarkPreviewUrl && (
-              <PdfViewer
-                url={watermarkPreviewUrl}
-                title={`Watermark ${watermarkTargetAtt.fileName}`}
-              />
-            )}
           </div>
         </div>
       )}
