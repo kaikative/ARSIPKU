@@ -4,10 +4,10 @@
 
 **Blocked by:** 01: Fondasi Proyek, Auth Invite-Only & Peran Keluarga
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] 8 kategori bawaan rumah tangga Indonesia tersedia otomatis sejak ruang keluarga dibuat dan tidak terduplikasi saat seed dijalankan ulang.
-- [ ] Admin Keluarga dapat menambah kategori kustom baru, mengubah nama, serta mengatur urutan tampil kategori.
-- [ ] Admin Keluarga dapat membuat dan memperbarui profil anggota keluarga dengan atau tanpa tautan akun login (misalnya profil anak atau lansia).
-- [ ] Anggota Keluarga dapat melihat daftar kategori dan profil keluarga, namun ditolak oleh RLS ketika mencoba menghapus kategori atau mengubah peran anggota lain.
-- [ ] Seluruh alur CRUD kategori, profil anggota, dan batasan RLS terverifikasi lewat tes batas aplikasi terhadap Supabase lokal.
+- [x] 8 kategori bawaan rumah tangga Indonesia tersedia otomatis sejak ruang keluarga dibuat dan tidak terduplikasi saat seed dijalankan ulang.
+- [x] Admin Keluarga dapat menambah kategori kustom baru, mengubah nama, serta mengatur urutan tampil kategori.
+- [x] Admin Keluarga dapat membuat dan memperbarui profil anggota keluarga dengan atau tanpa tautan akun login (misalnya profil anak atau lansia).
+- [x] Anggota Keluarga dapat melihat daftar kategori dan profil keluarga, namun ditolak oleh RLS ketika mencoba menghapus kategori atau mengubah peran anggota lain.
+- [x] Seluruh alur CRUD kategori, profil anggota, dan batasan RLS terverifikasi lewat tes batas aplikasi.
