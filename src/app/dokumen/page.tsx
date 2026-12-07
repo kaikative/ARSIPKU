@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { CameraScanIcon } from "@/components/Icons";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -50,6 +50,7 @@ function formatExpiryBadge(status: DocumentListItem["expiryStatus"], expiryDate:
 }
 
 function DokumenContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("categoryId") || "";
   const initialOwner = searchParams.get("ownerId") || "";
@@ -80,9 +81,7 @@ function DokumenContent() {
   const [loadingDetail, setLoadingDetail] = useState(false);
 
   // Modal Tambah / Edit Dokumen
-  const [docModalMode, setDocModalMode] = useState<"create" | "edit" | null>(
-    openNewParam ? "create" : null
-  );
+  const [docModalMode, setDocModalMode] = useState<"create" | "edit" | null>(null);
   const [title, setTitle] = useState("");
   const [documentNumber, setDocumentNumber] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -258,13 +257,13 @@ function DokumenContent() {
     }
   }
 
-  function openCreateModal() {
+  const openCreateModal = useCallback(() => {
     setFormError("");
     setAiNotice("");
     setTitle("");
     setDocumentNumber("");
-    setCategoryId(categories[0]?.id || "");
-    setOwnerId(me?.id || members[0]?.id || "");
+    setCategoryId((prev) => categories[0]?.id || prev);
+    setOwnerId((prev) => me?.id || members[0]?.id || prev);
     setAssetId(initialAsset);
     setPhysicalLocation("");
     setIssueDate("");
@@ -277,7 +276,16 @@ function DokumenContent() {
     setIsEmergencyOffline(false);
     setPendingFiles([]);
     setDocModalMode("create");
-  }
+  }, [categories, initialAsset, me?.id, members]);
+
+  useEffect(() => {
+    if (!openNewParam) return;
+    openCreateModal();
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete("new");
+    const nextQs = nextParams.toString();
+    router.replace(nextQs ? `/dokumen?${nextQs}` : "/dokumen", { scroll: false });
+  }, [openNewParam, openCreateModal, router, searchParams]);
 
   function openEditModal(doc: DocumentListItem) {
     setFormError("");
