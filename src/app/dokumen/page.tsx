@@ -1,0 +1,1118 @@
+"use client";
+
+import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { CameraScanIcon } from "@/components/Icons";
+import { compressImageIfNeeded } from "@/lib/client/compressImage";
+import type {
+  Asset,
+  Category,
+  DocumentAttachment,
+  DocumentRecord,
+  DocumentVisibility,
+  PublicFamilyMember,
+  RenewalCycle,
+} from "@/lib/types";
+
+interface DocumentListItem extends DocumentRecord {
+  attachmentCount: number;
+  expiryStatus: "none" | "overdue" | "due_soon" | "active";
+}
+
+interface AttachmentWithUrls extends DocumentAttachment {
+  previewUrl: string;
+  downloadUrl: string;
+}
+
+function formatExpiryBadge(status: DocumentListItem["expiryStatus"], expiryDate: string | null) {
+  if (!expiryDate) return null;
+  if (status === "overdue") {
+    return (
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-100 text-[#B91C1C]">
+        Lewat Jatuh Tempo ({expiryDate})
+      </span>
+    );
+  }
+  if (status === "due_soon") {
+    return (
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-[#92400E]">
+        Segera Jatuh Tempo ({expiryDate})
+      </span>
+    );
+  }
+  return (
+    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F2EFE9] text-[#4B5563]">
+      Berlaku s.d. {expiryDate}
+    </span>
+  );
+}
+
+function DokumenContent() {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("categoryId") || "";
+  const initialOwner = searchParams.get("ownerId") || "";
+  const initialAsset = searchParams.get("assetId") || "";
+  const initialSelected = searchParams.get("selected") || "";
+  const openNewParam = searchParams.get("new") === "1";
+
+  const [me, setMe] = useState<PublicFamilyMember | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [members, setMembers] = useState<PublicFamilyMember[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [documents, setDocuments] = useState<DocumentListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Pencarian & Filter
+  const [searchQ, setSearchQ] = useState("");
+  const [filterCategory, setFilterCategory] = useState(initialCategory);
+  const [filterOwner, setFilterOwner] = useState(initialOwner);
+  const [filterAsset, setFilterAsset] = useState(initialAsset);
+  const [filterExpiry, setFilterExpiry] = useState("all");
+
+  // Detail & Pratinjau (Split-view Desktop)
+  const [selectedId, setSelectedId] = useState<string>(initialSelected);
+  const [detailDoc, setDetailDoc] = useState<DocumentListItem | null>(null);
+  const [detailAttachments, setDetailAttachments] = useState<AttachmentWithUrls[]>([]);
+  const [detailError, setDetailError] = useState("");
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  // Modal Tambah Dokumen
+  const [showCreate, setShowCreate] = useState(openNewParam);
+  const [title, setTitle] = useState("");
+  const [documentNumber, setDocumentNumber] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [ownerId, setOwnerId] = useState("");
+  const [assetId, setAssetId] = useState(initialAsset);
+  const [physicalLocation, setPhysicalLocation] = useState("");
+  const [issueDate, setIssueDate] = useState("");
+  const [expiryDate, setExpiryDate] = useState("");
+  const [renewalCycle, setRenewalCycle] = useState<RenewalCycle>("none");
+  const [tagsText, setTagsText] = useState("");
+  const [notes, setNotes] = useState("");
+  const [visibility, setVisibility] = useState<DocumentVisibility>("family_shared");
+  const [isVault, setIsVault] = useState(false);
+  const [isEmergencyOffline, setIsEmergencyOffline] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiNotice, setAiNotice] = useState("");
+
+  // Modal Watermark
+  const [watermarkTargetAtt, setWatermarkTargetAtt] = useState<AttachmentWithUrls | null>(null);
+  const [watermarkText, setWatermarkText] = useState("");
+  const [watermarkPreviewUrl, setWatermarkPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const today = new Date().toLocaleDateString("id-ID");
+    setWatermarkText(`KHUSUS UNTUK KEPERLUAN ADMINISTRASI - ${today}`);
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setShowCreate(false);
+        setWatermarkTargetAtt(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const loadReferenceAndDocs = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const qs = new URLSearchParams();
+      if (searchQ.trim()) qs.set("q", searchQ.trim());
+      if (filterCategory) qs.set("categoryId", filterCategory);
+      if (filterOwner) qs.set("ownerId", filterOwner);
+      if (filterAsset) qs.set("assetId", filterAsset);
+      if (filterExpiry !== "all") qs.set("expiryStatus", filterExpiry);
+
+      const [meRes, catRes, memRes, assetRes, docRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/categories", { cache: "no-store" }),
+        fetch("/api/members", { cache: "no-store" }),
+        fetch("/api/assets", { cache: "no-store" }),
+        fetch(`/api/documents?${qs.toString()}`, { cache: "no-store" }),
+      ]);
+
+      if (!docRes.ok) throw new Error("Gagal memuat daftar dokumen.");
+      const [meData, catData, memData, assetData, docData] = await Promise.all([
+        meRes.json(),
+        catRes.json(),
+        memRes.json(),
+        assetRes.json(),
+        docRes.json(),
+      ]);
+
+      setMe(meData.member || null);
+      const cats: Category[] = catData.categories || [];
+      const mems: PublicFamilyMember[] = memData.members || [];
+      setCategories(cats);
+      setMembers(mems);
+      setAssets(assetData.assets || []);
+      setDocuments(docData.documents || []);
+
+      if (!categoryId && cats.length > 0) setCategoryId(cats[0].id);
+      if (!ownerId && meData.member?.id) setOwnerId(meData.member.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Terjadi kesalahan saat memuat arsip.");
+    } finally {
+      setLoading(false);
+    }
+  }, [searchQ, filterCategory, filterOwner, filterAsset, filterExpiry, categoryId, ownerId]);
+
+  useEffect(() => {
+    loadReferenceAndDocs();
+  }, [loadReferenceAndDocs]);
+
+  const loadDetail = useCallback(async (id: string) => {
+    if (!id) {
+      setDetailDoc(null);
+      setDetailAttachments([]);
+      return;
+    }
+    setLoadingDetail(true);
+    setDetailError("");
+    try {
+      const res = await fetch(`/api/documents/${id}`, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) {
+        setDetailDoc(null);
+        setDetailAttachments([]);
+        setDetailError(data.error || "Dokumen tidak dapat dibuka.");
+        return;
+      }
+      setDetailDoc(data.document);
+      setDetailAttachments(data.attachments || []);
+    } catch {
+      setDetailError("Gagal mengambil detail dokumen.");
+    } finally {
+      setLoadingDetail(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedId) {
+      loadDetail(selectedId);
+    }
+  }, [selectedId, loadDetail]);
+
+  async function handleFileSelect(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const processed: File[] = [];
+    for (const file of Array.from(files)) {
+      processed.push(await compressImageIfNeeded(file));
+    }
+    setPendingFiles((prev) => [...prev, ...processed]);
+  }
+
+  async function handleAiAutofill() {
+    if (pendingFiles.length === 0) {
+      setAiNotice("Unggah minimal 1 foto atau PDF dokumen dulu agar AI bisa membaca isinya.");
+      return;
+    }
+    setAiLoading(true);
+    setAiNotice("");
+    try {
+      const fd = new FormData();
+      fd.append("file", pendingFiles[0]);
+      const res = await fetch("/api/ai/extract", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        setAiNotice(data.error || "Pembacaan AI tidak tersedia. Silakan isi data secara manual.");
+        return;
+      }
+      const draft = data.draft;
+      if (draft.title && !title) setTitle(draft.title);
+      if (draft.documentNumber) setDocumentNumber(draft.documentNumber);
+      if (draft.issueDate) setIssueDate(draft.issueDate);
+      if (draft.expiryDate) setExpiryDate(draft.expiryDate);
+      if (draft.categorySlug) {
+        const matchedCat = categories.find((c) => c.slug === draft.categorySlug);
+        if (matchedCat) setCategoryId(matchedCat.id);
+      }
+      if (draft.ownerName) {
+        const matchedOwner = members.find((m) =>
+          m.fullName.toLowerCase().includes(draft.ownerName.toLowerCase())
+        );
+        if (matchedOwner) setOwnerId(matchedOwner.id);
+      }
+      setAiNotice("Draf hasil scan AI sudah diisikan. Harap periksa kembali sebelum menyimpan.");
+    } catch {
+      setAiNotice("Koneksi ke AI Vision gagal. Silakan lanjutkan pengisian manual.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
+
+  async function handleCreateSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError("");
+    setSaving(true);
+    try {
+      const tags = tagsText
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const res = await fetch("/api/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title,
+          documentNumber,
+          categoryId,
+          ownerId,
+          assetId: assetId || null,
+          physicalLocation,
+          issueDate: issueDate || null,
+          expiryDate: expiryDate || null,
+          renewalCycle,
+          tags,
+          notes,
+          visibility: isVault ? "vault_only" : visibility,
+          isVault,
+          isEmergencyOffline: isVault ? false : isEmergencyOffline,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFormError(data.error || "Gagal menyimpan dokumen.");
+        return;
+      }
+
+      const createdDocId = data.document.id as string;
+      if (pendingFiles.length > 0) {
+        const fd = new FormData();
+        pendingFiles.forEach((f) => fd.append("files", f));
+        const upRes = await fetch(`/api/documents/${createdDocId}/attachments`, {
+          method: "POST",
+          body: fd,
+        });
+        if (!upRes.ok) {
+          const upData = await upRes.json();
+          setFormError(upData.error || "Dokumen tersimpan tetapi gagal mengunggah lampiran.");
+        }
+      }
+
+      setTitle("");
+      setDocumentNumber("");
+      setPhysicalLocation("");
+      setIssueDate("");
+      setExpiryDate("");
+      setTagsText("");
+      setNotes("");
+      setPendingFiles([]);
+      setIsVault(false);
+      setIsEmergencyOffline(false);
+      setAiNotice("");
+      setShowCreate(false);
+      await loadReferenceAndDocs();
+      setSelectedId(createdDocId);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddAttachmentToSelected(files: FileList | null) {
+    if (!selectedId || !files || files.length === 0) return;
+    const fd = new FormData();
+    for (const f of Array.from(files)) {
+      fd.append("files", await compressImageIfNeeded(f));
+    }
+    const res = await fetch(`/api/documents/${selectedId}/attachments`, {
+      method: "POST",
+      body: fd,
+    });
+    if (res.ok) {
+      await loadDetail(selectedId);
+      await loadReferenceAndDocs();
+    }
+  }
+
+  async function handleMoveAttachment(idx: number, direction: -1 | 1) {
+    if (!selectedId) return;
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= detailAttachments.length) return;
+    const reordered = [...detailAttachments];
+    const [item] = reordered.splice(idx, 1);
+    reordered.splice(targetIdx, 0, item);
+    await fetch(`/api/documents/${selectedId}/attachments`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ attachmentIds: reordered.map((a) => a.id) }),
+    });
+    await loadDetail(selectedId);
+  }
+
+  async function handleRenew(docId: string) {
+    const res = await fetch(`/api/documents/${docId}/renew`, { method: "POST" });
+    if (res.ok) {
+      await loadDetail(docId);
+      await loadReferenceAndDocs();
+    }
+  }
+
+  async function handleToggleEmergency(doc: DocumentListItem) {
+    const res = await fetch(`/api/documents/${doc.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isEmergencyOffline: !doc.isEmergencyOffline }),
+    });
+    if (res.ok) {
+      await loadDetail(doc.id);
+      await loadReferenceAndDocs();
+    }
+  }
+
+  async function handleDeleteDoc(docId: string) {
+    const res = await fetch(`/api/documents/${docId}`, { method: "DELETE" });
+    if (res.ok) {
+      setSelectedId("");
+      setDetailDoc(null);
+      setDetailAttachments([]);
+      await loadReferenceAndDocs();
+    }
+  }
+
+  async function handleGenerateWatermarkPreview() {
+    if (!detailDoc || !watermarkTargetAtt) return;
+    const res = await fetch(`/api/documents/${detailDoc.id}/watermark`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        attachmentId: watermarkTargetAtt.id,
+        watermarkText,
+      }),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    setWatermarkPreviewUrl(url);
+  }
+
+  const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const memberNameById = new Map(members.map((m) => [m.id, m.fullName]));
+  const assetNameById = new Map(assets.map((a) => [a.id, a.name]));
+  const isAdmin = me?.role === "admin";
+
+  return (
+    <AppShell title="Bantex Dokumen Keluarga">
+      <div className="space-y-4">
+        {/* Baris Pencarian & Filter */}
+        <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="flex-1">
+              <label htmlFor="doc-search" className="sr-only">
+                Cari judul, nomor dokumen, tag, atau lokasi fisik
+              </label>
+              <input
+                id="doc-search"
+                type="search"
+                value={searchQ}
+                onChange={(e) => setSearchQ(e.target.value)}
+                placeholder="Cari judul, nomor dokumen, tag, atau lokasi Bantex..."
+                className="w-full min-h-[44px] px-3.5 rounded-lg border border-[#E5E0D8] text-sm"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] inline-flex items-center justify-center gap-2"
+            >
+              <CameraScanIcon className="w-4 h-4" />
+              <span>Scan / Unggah Dokumen</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            <select
+              aria-label="Filter Kategori"
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+            >
+              <option value="">Semua Kategori Bantex</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter Pemilik"
+              value={filterOwner}
+              onChange={(e) => setFilterOwner(e.target.value)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+            >
+              <option value="">Semua Anggota</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.fullName}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter Aset"
+              value={filterAsset}
+              onChange={(e) => setFilterAsset(e.target.value)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+            >
+              <option value="">Semua Aset</option>
+              {assets.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter Status Jatuh Tempo"
+              value={filterExpiry}
+              onChange={(e) => setFilterExpiry(e.target.value)}
+              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+            >
+              <option value="all">Semua Status Jatuh Tempo</option>
+              <option value="upcoming_or_overdue">Perlu Diurus (Lewat & H-30)</option>
+              <option value="overdue">Sudah Lewat Jatuh Tempo</option>
+              <option value="due_soon">Segera Jatuh Tempo</option>
+            </select>
+          </div>
+        </div>
+
+        {error && (
+          <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            {error}
+          </div>
+        )}
+
+        {/* Split-view Desktop & Daftar Mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-5 space-y-2.5">
+            {loading ? (
+              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+                Memuat dokumen keluarga...
+              </div>
+            ) : documents.length === 0 ? (
+              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-center space-y-2">
+                <p className="text-sm font-semibold text-[#1F2937]">Belum ada dokumen yang cocok.</p>
+                <p className="text-xs text-[#4B5563]">
+                  Klik tombol Scan / Unggah Dokumen untuk mulai mengisi Bantex Digital keluarga Anda.
+                </p>
+              </div>
+            ) : (
+              documents.map((doc) => {
+                const active = selectedId === doc.id;
+                return (
+                  <button
+                    key={doc.id}
+                    type="button"
+                    onClick={() => setSelectedId(doc.id)}
+                    className={`w-full text-left p-4 rounded-xl border transition-colors ${
+                      active
+                        ? "bg-white border-[#1E3A5F] ring-1 ring-[#1E3A5F]"
+                        : "bg-white border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-bold text-sm text-[#1F2937]">{doc.title}</div>
+                      {doc.isVault && (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-[#92400E] shrink-0">
+                          BRANKAS
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 text-xs text-[#4B5563] font-mono-code">
+                      {doc.documentNumber || "Tanpa nomor"} • {doc.attachmentCount} lampiran
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5 items-center">
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1E3A5F] font-medium">
+                        {categoryNameById.get(doc.categoryId) || "Kategori"}
+                      </span>
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1F2937]">
+                        {memberNameById.get(doc.ownerId) || "Pemilik"}
+                      </span>
+                      {doc.isEmergencyOffline && (
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">
+                          Darurat Offline
+                        </span>
+                      )}
+                      {formatExpiryBadge(doc.expiryStatus, doc.expiryDate)}
+                    </div>
+                    {doc.physicalLocation && (
+                      <div className="mt-2 text-[11px] text-[#4B5563]">
+                        Lokasi Fisik: <span className="font-semibold">{doc.physicalLocation}</span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {/* Panel Pratinjau & Detail Dokumen */}
+          <div className="lg:col-span-7 bg-white rounded-xl border border-[#E5E0D8] p-5">
+            {!selectedId ? (
+              <div className="py-12 text-center text-sm text-[#4B5563]">
+                Pilih salah satu dokumen di daftar untuk melihat pratinjau lampiran, lokasi fisik, dan opsi watermark.
+              </div>
+            ) : loadingDetail ? (
+              <div className="py-12 text-center text-sm text-[#4B5563]">
+                Memuat pratinjau berkas...
+              </div>
+            ) : detailError ? (
+              <div role="alert" className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-[#92400E]">
+                {detailError}
+              </div>
+            ) : detailDoc ? (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E0D8] pb-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#1F2937]">{detailDoc.title}</h2>
+                    <p className="text-xs text-[#4B5563] font-mono-code mt-0.5">
+                      No: {detailDoc.documentNumber || "-"} • Fisik: {detailDoc.physicalLocation || "-"}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {!detailDoc.isVault && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleEmergency(detailDoc)}
+                        className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1F2937]"
+                      >
+                        {detailDoc.isEmergencyOffline ? "Hapus dari Darurat" : "Simpan Darurat Offline"}
+                      </button>
+                    )}
+                    {detailDoc.expiryDate && (
+                      <button
+                        type="button"
+                        onClick={() => handleRenew(detailDoc.id)}
+                        className="min-h-[44px] px-3 rounded-lg border border-[#1E3A5F] text-xs font-semibold text-[#1E3A5F]"
+                      >
+                        Sudah Diperpanjang
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteDoc(detailDoc.id)}
+                        className="min-h-[44px] px-3 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <dt className="text-[#4B5563]">Kategori</dt>
+                    <dd className="font-semibold">{categoryNameById.get(detailDoc.categoryId) || "-"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#4B5563]">Pemilik</dt>
+                    <dd className="font-semibold">{memberNameById.get(detailDoc.ownerId) || "-"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#4B5563]">Aset Terkait</dt>
+                    <dd className="font-semibold">
+                      {detailDoc.assetId ? assetNameById.get(detailDoc.assetId) || "-" : "Tidak ada"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#4B5563]">Tanggal Terbit</dt>
+                    <dd className="font-mono-code">{detailDoc.issueDate || "-"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#4B5563]">Jatuh Tempo</dt>
+                    <dd className="font-mono-code">{detailDoc.expiryDate || "-"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[#4B5563]">Visibilitas</dt>
+                    <dd className="font-semibold">
+                      {detailDoc.isVault
+                        ? "Brankas PIN"
+                        : detailDoc.visibility === "owner_only"
+                          ? "Khusus Pemilik"
+                          : "Bersama Keluarga"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {detailDoc.notes && (
+                  <p className="text-xs text-[#4B5563] bg-[#FAF8F5] p-3 rounded-lg border border-[#E5E0D8]">
+                    {detailDoc.notes}
+                  </p>
+                )}
+
+                {/* Lampiran & Urutan Halaman */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#1F2937]">
+                      Lampiran Halaman ({detailAttachments.length})
+                    </h3>
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#FAF8F5]">
+                      <span>+ Tambah Halaman</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,application/pdf"
+                        className="sr-only"
+                        onChange={(e) => handleAddAttachmentToSelected(e.target.files)}
+                      />
+                    </label>
+                  </div>
+
+                  {detailAttachments.length === 0 ? (
+                    <p className="text-xs text-[#4B5563]">Belum ada file lampiran di dokumen ini.</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {detailAttachments.map((att, idx) => (
+                        <div key={att.id} className="border border-[#E5E0D8] rounded-xl overflow-hidden">
+                          <div className="px-3.5 py-2.5 bg-[#F2EFE9] flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-semibold text-[#1F2937] truncate">
+                              Hal. {idx + 1}: {att.fileName}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => handleMoveAttachment(idx, -1)}
+                                className="min-h-[44px] px-2.5 rounded border border-[#E5E0D8] bg-white text-xs disabled:opacity-40"
+                              >
+                                Naik
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === detailAttachments.length - 1}
+                                onClick={() => handleMoveAttachment(idx, 1)}
+                                className="min-h-[44px] px-2.5 rounded border border-[#E5E0D8] bg-white text-xs disabled:opacity-40"
+                              >
+                                Turun
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setWatermarkPreviewUrl(null);
+                                  setWatermarkTargetAtt(att);
+                                }}
+                                className="min-h-[44px] px-3 rounded bg-[#1E3A5F] text-white text-xs font-semibold"
+                              >
+                                Watermark & Unduh
+                              </button>
+                              <a
+                                href={att.downloadUrl}
+                                className="min-h-[44px] inline-flex items-center px-3 rounded border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937]"
+                              >
+                                Unduh Asli
+                              </a>
+                            </div>
+                          </div>
+                          <div className="bg-[#FAF8F5] p-3 flex justify-center">
+                            {att.mimeType.startsWith("image/") ? (
+                              <img
+                                src={att.previewUrl}
+                                alt={`${detailDoc.title} halaman ${idx + 1}`}
+                                width={800}
+                                height={600}
+                                className="max-h-96 w-auto object-contain rounded border border-[#E5E0D8]"
+                              />
+                            ) : (
+                              <iframe
+                                src={att.previewUrl}
+                                title={`${detailDoc.title} halaman ${idx + 1}`}
+                                width="100%"
+                                height="420"
+                                className="w-full h-96 rounded border border-[#E5E0D8] bg-white"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Tambah Dokumen */}
+      {showCreate && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-doc-title"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto"
+        >
+          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-2xl p-5 md:p-6 space-y-4 my-8">
+            <div className="flex items-center justify-between border-b border-[#E5E0D8] pb-3">
+              <h2 id="create-doc-title" className="text-base font-bold text-[#1F2937]">
+                Arsipkan Dokumen Baru
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowCreate(false)}
+                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSubmit} className="space-y-4">
+              {/* Input Kamera HP & Multi-File */}
+              <div className="p-4 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[#1F2937]">
+                    Lampiran Foto / PDF ({pendingFiles.length} file dipilih)
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold">
+                      <span>Foto Kamera HP</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="sr-only"
+                        onChange={(e) => handleFileSelect(e.target.files)}
+                      />
+                    </label>
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937]">
+                      <span>Pilih File / PDF</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*,application/pdf"
+                        className="sr-only"
+                        onChange={(e) => handleFileSelect(e.target.files)}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleAiAutofill}
+                      disabled={aiLoading}
+                      className="min-h-[44px] px-3 rounded-lg border border-[#B45309] text-[#92400E] bg-amber-50 text-xs font-semibold"
+                    >
+                      {aiLoading ? "Membaca..." : "Scan Otomatis AI"}
+                    </button>
+                  </div>
+                </div>
+                {aiNotice && (
+                  <p className="text-xs text-[#92400E] bg-amber-50 p-2 rounded border border-amber-200">
+                    {aiNotice}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="new-title" className="block text-xs font-semibold mb-1">
+                    Judul Dokumen
+                  </label>
+                  <input
+                    id="new-title"
+                    required
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Contoh: STNK Avanza Hitam"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-number" className="block text-xs font-semibold mb-1">
+                    Nomor Dokumen
+                  </label>
+                  <input
+                    id="new-number"
+                    value={documentNumber}
+                    onChange={(e) => setDocumentNumber(e.target.value)}
+                    placeholder="NIK / No. Sertifikat / No. Polisi"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-cat" className="block text-xs font-semibold mb-1">
+                    Kategori Bantex
+                  </label>
+                  <select
+                    id="new-cat"
+                    required
+                    value={categoryId}
+                    onChange={(e) => setCategoryId(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="new-owner" className="block text-xs font-semibold mb-1">
+                    Pemilik Dokumen
+                  </label>
+                  <select
+                    id="new-owner"
+                    required
+                    value={ownerId}
+                    onChange={(e) => setOwnerId(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                  >
+                    {members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.fullName} ({m.relationship})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="new-asset" className="block text-xs font-semibold mb-1">
+                    Aset Terkait (opsional)
+                  </label>
+                  <select
+                    id="new-asset"
+                    value={assetId}
+                    onChange={(e) => setAssetId(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                  >
+                    <option value="">Tidak ditautkan ke aset</option>
+                    {assets.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="new-loc" className="block text-xs font-semibold mb-1">
+                    Lokasi Fisik Asli
+                  </label>
+                  <input
+                    id="new-loc"
+                    value={physicalLocation}
+                    onChange={(e) => setPhysicalLocation(e.target.value)}
+                    placeholder="Contoh: Bantex Biru - Sekat 2"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-issue" className="block text-xs font-semibold mb-1">
+                    Tanggal Terbit (opsional)
+                  </label>
+                  <input
+                    id="new-issue"
+                    type="date"
+                    value={issueDate}
+                    onChange={(e) => setIssueDate(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-expiry" className="block text-xs font-semibold mb-1">
+                    Tanggal Jatuh Tempo (opsional)
+                  </label>
+                  <input
+                    id="new-expiry"
+                    type="date"
+                    value={expiryDate}
+                    onChange={(e) => setExpiryDate(e.target.value)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="new-cycle" className="block text-xs font-semibold mb-1">
+                    Siklus Perpanjangan
+                  </label>
+                  <select
+                    id="new-cycle"
+                    value={renewalCycle}
+                    onChange={(e) => setRenewalCycle(e.target.value as RenewalCycle)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                  >
+                    <option value="none">Sekali / Tidak Berulang</option>
+                    <option value="annual">Tahunan (STNK, PBB, Asuransi)</option>
+                    <option value="five_year">5 Tahunan (SIM, Paspor, Plat)</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="new-vis" className="block text-xs font-semibold mb-1">
+                    Hak Lihat Keluarga
+                  </label>
+                  <select
+                    id="new-vis"
+                    value={visibility}
+                    onChange={(e) => setVisibility(e.target.value as DocumentVisibility)}
+                    disabled={isVault}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white disabled:opacity-50"
+                  >
+                    <option value="family_shared">Bisa Dilihat Semua Keluarga</option>
+                    <option value="owner_only">Khusus Pemilik & Admin</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="new-tags" className="block text-xs font-semibold mb-1">
+                  Tag Pencarian (pisahkan dengan koma)
+                </label>
+                <input
+                  id="new-tags"
+                  value={tagsText}
+                  onChange={(e) => setTagsText(e.target.value)}
+                  placeholder="pajak, kpr, prioritas"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                />
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-1">
+                {isAdmin && (
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]">
+                    <input
+                      type="checkbox"
+                      checked={isVault}
+                      onChange={(e) => setIsVault(e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <span>Kunci di Brankas PIN (Sangat Sensitif)</span>
+                  </label>
+                )}
+                {!isVault && (
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]">
+                    <input
+                      type="checkbox"
+                      checked={isEmergencyOffline}
+                      onChange={(e) => setIsEmergencyOffline(e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <span>Simpan untuk Mode Offline Darurat</span>
+                  </label>
+                )}
+              </div>
+
+              {formError && (
+                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+                  {formError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                >
+                  {saving ? "Menyimpan..." : "Simpan Dokumen"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Watermark */}
+      {watermarkTargetAtt && detailDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="wm-modal-title"
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-lg p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 id="wm-modal-title" className="text-sm font-bold text-[#1F2937]">
+                Watermark Dinamis: {watermarkTargetAtt.fileName}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setWatermarkTargetAtt(null)}
+                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+              >
+                Tutup
+              </button>
+            </div>
+            <div>
+              <label htmlFor="wm-text" className="block text-xs font-semibold mb-1">
+                Teks Watermark
+              </label>
+              <input
+                id="wm-text"
+                value={watermarkText}
+                onChange={(e) => setWatermarkText(e.target.value)}
+                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleGenerateWatermarkPreview}
+                className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              >
+                Buat Pratinjau Watermark
+              </button>
+              {watermarkPreviewUrl && (
+                <a
+                  href={watermarkPreviewUrl}
+                  download={`watermark-${watermarkTargetAtt.fileName}`}
+                  className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+                >
+                  Unduh Hasil Watermark
+                </a>
+              )}
+            </div>
+            {watermarkPreviewUrl && (
+              <div className="border border-[#E5E0D8] rounded-lg p-2 bg-[#FAF8F5]">
+                {watermarkTargetAtt.mimeType.startsWith("image/") ? (
+                  <img
+                    src={watermarkPreviewUrl}
+                    alt="Pratinjau dokumen ber-watermark"
+                    width={600}
+                    height={400}
+                    className="max-h-72 mx-auto object-contain"
+                  />
+                ) : (
+                  <iframe
+                    src={watermarkPreviewUrl}
+                    title="Pratinjau PDF ber-watermark"
+                    width="100%"
+                    height="300"
+                    className="w-full h-72 bg-white"
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}
+
+export default function DokumenPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-sm text-[#4B5563]">
+          Memuat Bantex Dokumen...
+        </div>
+      }
+    >
+      <DokumenContent />
+    </Suspense>
+  );
+}

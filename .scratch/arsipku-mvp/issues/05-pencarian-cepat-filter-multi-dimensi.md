@@ -4,10 +4,10 @@
 
 **Blocked by:** 04: Arsip Dokumen Inti, Multi-Lampiran & Kompresi Kamera HP
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Pencarian cepat mengembalikan dokumen yang cocok berdasarkan judul, nomor dokumen, tag, maupun lokasi fisik berkas.
-- [ ] Filter Kategori, Pemilik, Aset, dan Status Jatuh Tempo dapat dipakai sendiri maupun dikombinasikan secara bersamaan.
-- [ ] Halaman detail Profil Anggota menampilkan daftar dokumen milik anggota tersebut dan halaman detail Aset menampilkan semua berkas terkait aset tersebut.
-- [ ] Hasil pencarian, filter, dan daftar dokumen terhubung tetap mematuhi batasan RLS (`owner_only` dan peran pengguna).
-- [ ] Seluruh skenario pencarian dan kombinasi filter terverifikasi lewat tes batas aplikasi.
+- [x] Pencarian cepat mengembalikan dokumen yang cocok berdasarkan judul, nomor dokumen, tag, maupun lokasi fisik berkas.
+- [x] Filter Kategori, Pemilik, Aset, dan Status Jatuh Tempo dapat dipakai sendiri maupun dikombinasikan secara bersamaan.
+- [x] Halaman detail Profil Anggota menampilkan daftar dokumen milik anggota tersebut dan halaman detail Aset menampilkan semua berkas terkait aset tersebut.
+- [x] Hasil pencarian, filter, dan daftar dokumen terhubung tetap mematuhi batasan RLS (`owner_only` dan peran pengguna).
+- [x] Seluruh skenario pencarian dan kombinasi filter terverifikasi lewat tes batas aplikasi.

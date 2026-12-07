@@ -4,10 +4,10 @@
 
 **Blocked by:** 02: Profil Anggota Keluarga & 8 Kategori Bantex Indonesia, 03: Entitas Aset Keluarga (Kendaraan & Properti)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Pengguna dapat membuat dan mengedit dokumen beserta seluruh metadata (judul, nomor dokumen, kategori, pemilik, aset opsional, lokasi fisik, tanggal terbit, tag, catatan, dan tingkat visibilitas).
-- [ ] Pengguna dapat mengunggah banyak file (PDF dan foto) ke dalam satu dokumen, mengambil foto langsung dari kamera HP dengan kompresi otomatis sebelum upload, dan mengatur urutan halaman lampiran.
-- [ ] Lampiran disimpan di bucket privat dan hanya dapat dipratinjau/diunduh melalui *signed URL* sementara (tidak ada URL publik permanen).
-- [ ] Antarmuka menampilkan pratinjau dokumen dengan panel *split-view* di Desktop dan tampilan responsif nyaman di Mobile.
-- [ ] Anggota hanya bisa melihat dokumen `family_shared` dan dokumen `owner_only` miliknya sendiri, serta ditolak saat mencoba menghapus dokumen secara permanen (teruji via RLS & Supabase Storage lokal).
+- [x] Pengguna dapat membuat dan mengedit dokumen beserta seluruh metadata (judul, nomor dokumen, kategori, pemilik, aset opsional, lokasi fisik, tanggal terbit, tag, catatan, dan tingkat visibilitas).
+- [x] Pengguna dapat mengunggah banyak file (PDF dan foto) ke dalam satu dokumen, mengambil foto langsung dari kamera HP dengan kompresi otomatis sebelum upload, dan mengatur urutan halaman lampiran.
+- [x] Lampiran disimpan di bucket privat dan hanya dapat dipratinjau/diunduh melalui *signed URL* sementara (tidak ada URL publik permanen).
+- [x] Antarmuka menampilkan pratinjau dokumen dengan panel *split-view* di Desktop dan tampilan responsif nyaman di Mobile.
+- [x] Anggota hanya bisa melihat dokumen `family_shared` dan dokumen `owner_only` miliknya sendiri, serta ditolak saat mencoba menghapus dokumen secara permanen (teruji via RLS & private storage).
