@@ -182,3 +182,193 @@ export function renderNavIcon(icon: NavIconKey, className = "w-5 h-5") {
   const IconComponent = NAV_ICON_MAP[icon] || BinderIcon;
   return <IconComponent className={className} />;
 }
+
+export function BellIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M6.5 16.5h11l-1.3-2.2V10a4.2 4.2 0 1 0-8.4 0v4.3l-1.3 2.2z" strokeLinejoin="round" />
+      <path d="M10 18.5a2 2 0 0 0 4 0" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function HelpCircleIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.6 9.5a2.4 2.4 0 0 1 4.6.8c0 1.5-2.2 1.8-2.2 3.2" strokeLinecap="round" />
+      <circle cx="12" cy="16.8" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ className = "w-4 h-4" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function LightningIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M13 3L5.5 13.5H12L11 21l7.5-10.5H12L13 3z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ClockHistoryIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v4.7l3 1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PieUsageIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12V3.5z" strokeLinejoin="round" />
+      <path d="M15 4.2A8.5 8.5 0 0 1 19.8 9H15V4.2z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function CheckCircleIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 12.2l2.3 2.3 4.7-4.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IdCardIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="8.5" cy="11" r="2" />
+      <path d="M5.8 16a3.2 3.2 0 0 1 5.4 0M14 10h4.5M14 13.5h4.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CarIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M5 11.5l1.6-4.3A2 2 0 0 1 8.5 6h7a2 2 0 0 1 1.9 1.2l1.6 4.3" strokeLinejoin="round" />
+      <rect x="3.5" y="11.5" width="17" height="5.5" rx="1.5" />
+      <circle cx="7.5" cy="17.5" r="1.5" />
+      <circle cx="16.5" cy="17.5" r="1.5" />
+    </svg>
+  );
+}
+
+export function GraduationCapIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5z" strokeLinejoin="round" />
+      <path d="M6.5 11.5V16c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4.5M20 10.5v5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function BriefcaseIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.5" y="7" width="17" height="12.5" rx="2" />
+      <path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3.5 12.5h17" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function WalletIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M15 10.5h5.5v4H15a2 2 0 0 1 0-4z" />
+      <circle cx="15.5" cy="12.5" r="0.8" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function HeartPulseIcon({ className = "w-5 h-5" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M12 20s-7-4.5-8.5-9A4.8 4.8 0 0 1 12 6.8 4.8 4.8 0 0 1 20.5 11C19 15.5 12 20 12 20z" strokeLinejoin="round" />
+      <path d="M7.5 12h2.2l1.2-2.2 2 4.2 1.2-2h2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function BoxArchiveIllustration({ className = "w-44 h-28" }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 190 120" fill="none" aria-hidden="true">
+      <ellipse cx="95" cy="108" rx="68" ry="8" fill="#E2E8F0" />
+      <path d="M148 92c4-14 14-24 24-28-2 14-8 24-20 30" fill="#BBF7D0" />
+      <path d="M144 96c2-18 0-32-10-42 12 4 20 16 18 36" fill="#86EFAC" />
+      <rect x="52" y="20" width="54" height="58" rx="6" transform="rotate(-8 52 20)" fill="#FEF3C7" stroke="#F59E0B" strokeWidth="1.5" />
+      <rect x="78" y="14" width="54" height="62" rx="6" transform="rotate(6 78 14)" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+      <path d="M88 30h32M88 40h26M88 50h20" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="44" y="48" width="102" height="56" rx="8" fill="#3B5B8C" />
+      <rect x="38" y="42" width="114" height="16" rx="4" fill="#1E3A5F" />
+      <rect x="81" y="68" width="28" height="9" rx="4.5" fill="#DBEAFE" />
+    </svg>
+  );
+}
+
+export interface CategoryVisualSpec {
+  boxClass: string;
+  Icon: React.ComponentType<IconProps>;
+}
+
+const CATEGORY_VISUAL_MAP: Record<string, CategoryVisualSpec> = {
+  "identitas-kependudukan": {
+    boxClass: "bg-blue-50 text-blue-700",
+    Icon: IdCardIcon,
+  },
+  kendaraan: {
+    boxClass: "bg-emerald-50 text-emerald-700",
+    Icon: CarIcon,
+  },
+  "properti-hunian": {
+    boxClass: "bg-amber-50 text-[#92400E]",
+    Icon: AssetIcon,
+  },
+  pendidikan: {
+    boxClass: "bg-violet-50 text-violet-700",
+    Icon: GraduationCapIcon,
+  },
+  "pekerjaan-usaha": {
+    boxClass: "bg-slate-100 text-[#1E3A5F]",
+    Icon: BriefcaseIcon,
+  },
+  "keuangan-asuransi": {
+    boxClass: "bg-cyan-50 text-cyan-800",
+    Icon: WalletIcon,
+  },
+  kesehatan: {
+    boxClass: "bg-rose-50 text-rose-700",
+    Icon: HeartPulseIcon,
+  },
+  "rumah-tangga-lainnya": {
+    boxClass: "bg-lime-50 text-lime-800",
+    Icon: GridMenuIcon,
+  },
+};
+
+export function getCategoryVisual(slug: string): CategoryVisualSpec {
+  return (
+    CATEGORY_VISUAL_MAP[slug] || {
+      boxClass: "bg-slate-100 text-[#1E3A5F]",
+      Icon: BinderIcon,
+    }
+  );
+}
+
+export function renderCategoryIcon(slug: string, className = "w-5 h-5") {
+  const { Icon } = getCategoryVisual(slug);
+  return <Icon className={className} />;
+}

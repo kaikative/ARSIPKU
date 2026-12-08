@@ -37,6 +37,24 @@ export function deletePrivateFile(storageKey: string): void {
   }
 }
 
+export function getPrivateStorageUsedBytes(): number {
+  const dir = getFilesDir();
+  if (!fs.existsSync(dir)) return 0;
+  let total = 0;
+  for (const name of fs.readdirSync(dir)) {
+    const fullPath = path.join(dir, name);
+    try {
+      const stat = fs.statSync(fullPath);
+      if (stat.isFile()) {
+        total += stat.size;
+      }
+    } catch {
+      // Abaikan file yang sedang dihapus bersamaan
+    }
+  }
+  return total;
+}
+
 export interface SignedFileTokenPayload extends SignedPayload {
   attachmentId: string;
   memberId: string;
