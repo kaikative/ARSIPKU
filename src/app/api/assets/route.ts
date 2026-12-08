@@ -1,11 +1,13 @@
 import crypto from "crypto";
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { validateAndSaveAssetPhoto } from "@/lib/assets/photoUpload";
 import { recordActivity } from "@/lib/audit/activityLog";
 import { getActorFromRequest } from "@/lib/auth/session";
 import { generateToken } from "@/lib/crypto";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
+import { attachAssetPhotoUrl, deletePrivateFile } from "@/lib/storage/privateFiles";
 
 const assetSchema = z.object({
   type: z.enum(["vehicle", "property", "electronics"]),
@@ -28,16 +30,66 @@ export async function GET(req: NextRequest) {
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const db = readDatabase();
-  return jsonOk({ assets: db.assets });
+  return jsonOk({
+    assets: db.assets.map((asset) => attachAssetPhotoUrl(asset, actor.id)),
+  });
 }
 
 export async function POST(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const body = await req.json().catch(() => null);
-  const parsed = assetSchema.safeParse(body);
+  const contentType = req.headers.get("content-type") || "";
+  let rawBody: unknown = null;
+  let savedPhoto: { storageKey: string; fileName: string; mimeType: string } | null = null;
+
+  if (contentType.includes("multipart/form-data")) {
+    const formData = await req.formData().catch(() => null);
+    if (!formData) return jsonError("Format multipart tidak valid.", 400);
+
+    const payloadField = formData.get("payload");
+    if (typeof payloadField === "string") {
+      try {
+        rawBody = JSON.parse(payloadField);
+      } catch {
+        return jsonError("Format payload JSON tidak valid.", 400);
+      }
+    } else {
+      const yearStr = formData.get("year");
+      const intervalStr = formData.get("maintenanceIntervalMonths");
+      rawBody = {
+        type: formData.get("type"),
+        name: formData.get("name"),
+        plateNumber: formData.get("plateNumber") || null,
+        year: typeof yearStr === "string" && yearStr ? Number(yearStr) : null,
+        address: formData.get("address") || null,
+        nopPbb: formData.get("nopPbb") || null,
+        brandModel: formData.get("brandModel") || null,
+        serialNumber: formData.get("serialNumber") || null,
+        purchaseDate: formData.get("purchaseDate") || null,
+        warrantyExpiryDate: formData.get("warrantyExpiryDate") || null,
+        maintenanceIntervalMonths:
+          typeof intervalStr === "string" && intervalStr ? Number(intervalStr) : null,
+        nextMaintenanceDate: formData.get("nextMaintenanceDate") || null,
+        notes: typeof formData.get("notes") === "string" ? formData.get("notes") : "",
+      };
+    }
+
+    const photoCandidate = formData.get("photo") ?? formData.get("file");
+    if (photoCandidate instanceof File && photoCandidate.size > 0) {
+      const photoResult = await validateAndSaveAssetPhoto(photoCandidate);
+      if ("error" in photoResult) {
+        return jsonError(photoResult.error, 400);
+      }
+      savedPhoto = photoResult.saved;
+    }
+  } else {
+    rawBody = await req.json().catch(() => null);
+  }
+
+  const parsed = assetSchema.safeParse(rawBody);
   if (!parsed.success) {
+    if (savedPhoto) deletePrivateFile(savedPhoto.storageKey);
     return jsonError(parsed.error.issues[0]?.message || "Data aset tidak valid", 400);
   }
 
@@ -57,6 +109,9 @@ export async function POST(req: NextRequest) {
       warrantyExpiryDate: parsed.data.warrantyExpiryDate?.trim() || null,
       maintenanceIntervalMonths: parsed.data.maintenanceIntervalMonths ?? null,
       nextMaintenanceDate: parsed.data.nextMaintenanceDate?.trim() || null,
+      photoStorageKey: savedPhoto?.storageKey ?? null,
+      photoFileName: savedPhoto?.fileName ?? null,
+      photoMimeType: savedPhoto?.mimeType ?? null,
       notes: parsed.data.notes.trim(),
       qrToken: parsed.data.type === "vehicle" ? generateToken(16) : null,
       createdBy: actor.id,
@@ -75,5 +130,5 @@ export async function POST(req: NextRequest) {
     return item;
   });
 
-  return jsonOk({ asset }, 201);
+  return jsonOk({ asset: attachAssetPhotoUrl(asset, actor.id) }, 201);
 }

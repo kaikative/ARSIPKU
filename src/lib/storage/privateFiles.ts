@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { getDataDir } from "@/lib/db/store";
 import { signPayload, verifySignedPayload, type SignedPayload } from "@/lib/crypto";
 import { SIGNED_URL_TTL_SECONDS } from "@/lib/constants";
+import type { Asset } from "@/lib/types";
 
 function getFilesDir(): string {
   return path.join(getDataDir(), "files");
@@ -40,7 +41,7 @@ export interface SignedFileTokenPayload extends SignedPayload {
   attachmentId: string;
   memberId: string;
   purpose: "preview" | "download";
-  kind?: "document" | "service_receipt" | "fuel_receipt";
+  kind?: "document" | "service_receipt" | "fuel_receipt" | "asset_photo";
 }
 
 export function createSignedFileUrl(
@@ -68,6 +69,31 @@ export function createSignedReceiptUrl(
     ttlSeconds
   );
   return `/api/files/${token}`;
+}
+
+export function createSignedAssetPhotoUrl(
+  assetId: string,
+  memberId: string,
+  purpose: "preview" | "download" = "preview",
+  ttlSeconds = SIGNED_URL_TTL_SECONDS
+): string {
+  const token = signPayload(
+    { attachmentId: assetId, memberId, purpose, kind: "asset_photo" },
+    ttlSeconds
+  );
+  return `/api/files/${token}`;
+}
+
+export function attachAssetPhotoUrl<T extends Asset>(
+  asset: T,
+  memberId: string
+): T & { photoUrl: string | null } {
+  return {
+    ...asset,
+    photoUrl: asset.photoStorageKey
+      ? createSignedAssetPhotoUrl(asset.id, memberId, "preview")
+      : null,
+  };
 }
 
 export function verifySignedFileToken(token: string): SignedFileTokenPayload | null {

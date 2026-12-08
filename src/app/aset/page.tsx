@@ -3,8 +3,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { AssetIcon } from "@/components/Icons";
+import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import { diffCalendarDays } from "@/lib/documents/query";
 import type { Asset, AssetType, PublicFamilyMember } from "@/lib/types";
+
+interface AssetWithPhoto extends Asset {
+  photoUrl?: string | null;
+}
 
 function renderWarrantyBadge(warrantyExpiryDate?: string | null) {
   if (!warrantyExpiryDate) return null;
@@ -32,10 +38,11 @@ function renderWarrantyBadge(warrantyExpiryDate?: string | null) {
 
 export default function AsetPage() {
   const [me, setMe] = useState<PublicFamilyMember | null>(null);
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<AssetWithPhoto[]>([]);
   const [filterType, setFilterType] = useState<"all" | AssetType>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [type, setType] = useState<AssetType>("vehicle");
   const [name, setName] = useState("");
@@ -49,6 +56,29 @@ export default function AsetPage() {
   const [warrantyExpiryDate, setWarrantyExpiryDate] = useState("");
   const [nextMaintenanceDate, setNextMaintenanceDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    };
+  }, [photoPreviewUrl]);
+
+  async function handlePhotoSelect(files: FileList | null) {
+    const raw = files?.[0];
+    if (!raw) return;
+    const compressed = await compressImageIfNeeded(raw);
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoFile(compressed);
+    setPhotoPreviewUrl(URL.createObjectURL(compressed));
+  }
+
+  function clearSelectedPhoto() {
+    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+    setPhotoFile(null);
+    setPhotoPreviewUrl(null);
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -77,10 +107,9 @@ export default function AsetPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    const res = await fetch("/api/assets", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    setSaving(true);
+    try {
+      const payload = {
         type,
         name,
         plateNumber: type === "vehicle" ? plateNumber || null : null,
@@ -93,25 +122,43 @@ export default function AsetPage() {
         warrantyExpiryDate: type === "electronics" ? warrantyExpiryDate || null : null,
         nextMaintenanceDate: type === "electronics" ? nextMaintenanceDate || null : null,
         notes,
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Gagal menyimpan aset.");
-      return;
+      };
+
+      let res: Response;
+      if (photoFile) {
+        const fd = new FormData();
+        fd.append("payload", JSON.stringify(payload));
+        fd.append("photo", photoFile);
+        res = await fetch("/api/assets", { method: "POST", body: fd });
+      } else {
+        res = await fetch("/api/assets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menyimpan aset.");
+        return;
+      }
+      setName("");
+      setPlateNumber("");
+      setYear("");
+      setAddress("");
+      setNopPbb("");
+      setBrandModel("");
+      setSerialNumber("");
+      setPurchaseDate("");
+      setWarrantyExpiryDate("");
+      setNextMaintenanceDate("");
+      setNotes("");
+      clearSelectedPhoto();
+      await loadData();
+    } finally {
+      setSaving(false);
     }
-    setName("");
-    setPlateNumber("");
-    setYear("");
-    setAddress("");
-    setNopPbb("");
-    setBrandModel("");
-    setSerialNumber("");
-    setPurchaseDate("");
-    setWarrantyExpiryDate("");
-    setNextMaintenanceDate("");
-    setNotes("");
-    await loadData();
   }
 
   async function handleDelete(id: string) {
@@ -188,40 +235,64 @@ export default function AsetPage() {
                       key={asset.id}
                       className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3"
                     >
-                      <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span
-                            className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded ${
-                              asset.type === "electronics"
-                                ? "bg-[#FEF3C7] text-[#92400E]"
-                                : "bg-[#F2EFE9] text-[#1E3A5F]"
-                            }`}
+                      <div className="flex items-start gap-3.5 min-w-0 flex-1">
+                        {asset.photoUrl ? (
+                          <img
+                            src={asset.photoUrl}
+                            alt={asset.name}
+                            className="w-20 h-20 rounded-xl object-cover border border-[#E5E0D8] bg-[#FAF8F5] shrink-0"
+                          />
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            className="w-20 h-20 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] flex flex-col items-center justify-center text-[#1E3A5F] shrink-0"
                           >
-                            {asset.type === "vehicle"
-                              ? "Kendaraan"
-                              : asset.type === "property"
-                                ? "Properti"
-                                : "Elektronik & Garansi"}
-                          </span>
-                          {asset.type === "electronics" && renderWarrantyBadge(asset.warrantyExpiryDate)}
-                        </div>
-                        <div className="font-bold text-sm text-[#1F2937]">{asset.name}</div>
-                        <div className="text-xs text-[#4B5563] font-mono-code">
-                          {asset.type === "vehicle"
-                            ? `No. Polisi: ${asset.plateNumber || "-"} | Tahun ${asset.year || "-"}`
-                            : asset.type === "property"
-                              ? `NOP PBB: ${asset.nopPbb || "-"} | ${asset.address || "-"}`
-                              : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
-                        </div>
-                        {asset.type === "electronics" && (asset.purchaseDate || asset.nextMaintenanceDate) && (
-                          <div className="text-[11px] text-[#4B5563] font-mono-code">
-                            {asset.purchaseDate ? `Beli: ${asset.purchaseDate}` : ""}
-                            {asset.purchaseDate && asset.nextMaintenanceDate ? " | " : ""}
-                            {asset.nextMaintenanceDate
-                              ? `Perawatan berikutnya: ${asset.nextMaintenanceDate}`
-                              : ""}
+                            <AssetIcon className="w-6 h-6" />
+                            <span className="text-[10px] font-semibold mt-1">
+                              {asset.type === "vehicle"
+                                ? "Motor/Mobil"
+                                : asset.type === "property"
+                                  ? "Properti"
+                                  : "Elektronik"}
+                            </span>
                           </div>
                         )}
+
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded ${
+                                asset.type === "electronics"
+                                  ? "bg-[#FEF3C7] text-[#92400E]"
+                                  : "bg-[#F2EFE9] text-[#1E3A5F]"
+                              }`}
+                            >
+                              {asset.type === "vehicle"
+                                ? "Kendaraan"
+                                : asset.type === "property"
+                                  ? "Properti"
+                                  : "Elektronik & Garansi"}
+                            </span>
+                            {asset.type === "electronics" && renderWarrantyBadge(asset.warrantyExpiryDate)}
+                          </div>
+                          <div className="font-bold text-sm text-[#1F2937]">{asset.name}</div>
+                          <div className="text-xs text-[#4B5563] font-mono-code">
+                            {asset.type === "vehicle"
+                              ? `No. Polisi: ${asset.plateNumber || "-"} | Tahun ${asset.year || "-"}`
+                              : asset.type === "property"
+                                ? `NOP PBB: ${asset.nopPbb || "-"} | ${asset.address || "-"}`
+                                : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
+                          </div>
+                          {asset.type === "electronics" && (asset.purchaseDate || asset.nextMaintenanceDate) && (
+                            <div className="text-[11px] text-[#4B5563] font-mono-code">
+                              {asset.purchaseDate ? `Beli: ${asset.purchaseDate}` : ""}
+                              {asset.purchaseDate && asset.nextMaintenanceDate ? " | " : ""}
+                              {asset.nextMaintenanceDate
+                                ? `Perawatan berikutnya: ${asset.nextMaintenanceDate}`
+                                : ""}
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         {asset.type === "electronics" && (
@@ -414,6 +485,49 @@ export default function AsetPage() {
               )}
 
               <div>
+                <span className="block text-xs font-semibold mb-1.5">
+                  Foto Utama Aset (opsional)
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1E3A5F] cursor-pointer">
+                    <span>Foto Kamera</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="sr-only"
+                      onChange={(e) => handlePhotoSelect(e.target.files)}
+                    />
+                  </label>
+                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937] cursor-pointer">
+                    <span>Pilih Galeri</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={(e) => handlePhotoSelect(e.target.files)}
+                    />
+                  </label>
+                </div>
+                {photoPreviewUrl && (
+                  <div className="mt-2.5 flex items-center gap-3 p-2 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5]">
+                    <img
+                      src={photoPreviewUrl}
+                      alt="Pratinjau foto aset"
+                      className="w-14 h-14 rounded-lg object-cover border border-[#E5E0D8]"
+                    />
+                    <button
+                      type="button"
+                      onClick={clearSelectedPhoto}
+                      className="min-h-[36px] px-2.5 rounded-lg border border-red-200 bg-white text-xs font-semibold text-[#B91C1C]"
+                    >
+                      Hapus Pilihan
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div>
                 <label htmlFor="asset-notes" className="block text-xs font-semibold mb-1">
                   Catatan Tambahan
                 </label>
@@ -429,9 +543,10 @@ export default function AsetPage() {
 
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                disabled={saving}
+                className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
               >
-                Simpan Aset
+                {saving ? "Menyimpan..." : "Simpan Aset"}
               </button>
             </form>
           </div>

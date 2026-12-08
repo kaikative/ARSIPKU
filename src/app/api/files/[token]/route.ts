@@ -93,6 +93,22 @@ export async function GET(
     );
   }
 
+  if (kind === "asset_photo") {
+    const asset = db.assets.find((a) => a.id === verified.attachmentId);
+    if (!asset || !asset.photoStorageKey || !asset.photoMimeType || !asset.photoFileName) {
+      return jsonError("Foto aset tidak ditemukan.", 404);
+    }
+    const bytes = readPrivateFile(asset.photoStorageKey);
+    if (!bytes) return jsonError("Berkas fisik foto aset tidak ditemukan di storage.", 404);
+    return buildFileResponse(
+      bytes,
+      asset.photoMimeType,
+      asset.photoFileName,
+      dispositionType,
+      asBase64Json
+    );
+  }
+
   const attachment = db.attachments.find((a) => a.id === verified.attachmentId);
   if (!attachment) return jsonError("Lampiran tidak ditemukan.", 404);
 

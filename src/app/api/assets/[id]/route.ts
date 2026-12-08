@@ -5,6 +5,7 @@ import { getActorFromRequest } from "@/lib/auth/session";
 import { canDeleteAsset, canListDocumentMetadata } from "@/lib/db/rls";
 import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
+import { attachAssetPhotoUrl, deletePrivateFile } from "@/lib/storage/privateFiles";
 
 const updateAssetSchema = z.object({
   name: z.string().min(2).optional(),
@@ -37,7 +38,7 @@ export async function GET(
     (doc) => doc.assetId === id && canListDocumentMetadata(actor, doc)
   );
 
-  return jsonOk({ asset, documents });
+  return jsonOk({ asset: attachAssetPhotoUrl(asset, actor.id), documents });
 }
 
 export async function PATCH(
@@ -92,7 +93,7 @@ export async function PATCH(
   });
 
   if (!updated) return jsonError("Aset tidak ditemukan.", 404);
-  return jsonOk({ asset: updated });
+  return jsonOk({ asset: attachAssetPhotoUrl(updated, actor.id) });
 }
 
 export async function DELETE(
@@ -108,7 +109,7 @@ export async function DELETE(
   const { id } = await context.params;
   const removed = updateDatabase((state) => {
     const idx = state.assets.findIndex((a) => a.id === id);
-    if (idx === -1) return false;
+    if (idx === -1) return null;
     const [target] = state.assets.splice(idx, 1);
     for (const doc of state.documents) {
       if (doc.assetId === id) doc.assetId = null;
@@ -121,9 +122,12 @@ export async function DELETE(
       targetLabel: target.name,
       detail: `Jenis aset: ${target.type}`,
     });
-    return true;
+    return { photoStorageKey: target.photoStorageKey || null };
   });
 
   if (!removed) return jsonError("Aset tidak ditemukan.", 404);
+  if (removed.photoStorageKey) {
+    deletePrivateFile(removed.photoStorageKey);
+  }
   return jsonOk({ ok: true });
 }

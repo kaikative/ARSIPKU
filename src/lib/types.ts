@@ -55,6 +55,9 @@ export interface Asset {
   warrantyExpiryDate?: string | null;
   maintenanceIntervalMonths?: number | null;
   nextMaintenanceDate?: string | null;
+  photoStorageKey?: string | null;
+  photoFileName?: string | null;
+  photoMimeType?: string | null;
   notes: string;
   qrToken: string | null;
   createdBy: string | null;

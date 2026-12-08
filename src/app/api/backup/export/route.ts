@@ -166,6 +166,16 @@ export async function GET(req: NextRequest) {
     }
   }
 
+  for (const asset of db.assets) {
+    if (!asset.photoStorageKey || !asset.photoFileName) continue;
+    const bytes = readPrivateFile(asset.photoStorageKey);
+    if (!bytes) continue;
+    zip.file(
+      `aset/${safeSegment(asset.name)}/${safeSegment(asset.photoFileName)}`,
+      bytes
+    );
+  }
+
   for (const s of db.vehicleServiceLogs) {
     if (!s.receiptStorageKey || !s.receiptFileName) continue;
     const bytes = readPrivateFile(s.receiptStorageKey);

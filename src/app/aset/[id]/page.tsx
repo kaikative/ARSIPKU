@@ -4,16 +4,24 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { AssetIcon } from "@/components/Icons";
 import { VehicleLogbookTabs } from "@/components/VehicleLogbookTabs";
+import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import type { Asset, DocumentRecord, PublicFamilyMember } from "@/lib/types";
+
+interface AssetWithPhoto extends Asset {
+  photoUrl?: string | null;
+}
 
 export default function AssetDetailPage() {
   const params = useParams<{ id: string }>();
   const [me, setMe] = useState<PublicFamilyMember | null>(null);
-  const [asset, setAsset] = useState<Asset | null>(null);
+  const [asset, setAsset] = useState<AssetWithPhoto | null>(null);
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -33,32 +41,165 @@ export default function AssetDetailPage() {
       .finally(() => setLoading(false));
   }, [params.id]);
 
+  async function handleUploadPhoto(files: FileList | null) {
+    const raw = files?.[0];
+    if (!raw || !asset) return;
+    setPhotoBusy(true);
+    setPhotoNotice("");
+    setError("");
+    try {
+      const compressed = await compressImageIfNeeded(raw);
+      const fd = new FormData();
+      fd.append("photo", compressed);
+      const res = await fetch(`/api/assets/${asset.id}/photo`, {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal mengunggah foto aset.");
+        return;
+      }
+      setAsset(data.asset);
+      setPhotoNotice("Foto utama aset berhasil diperbarui.");
+    } catch {
+      setError("Gagal memproses foto aset.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function handleDeletePhoto() {
+    if (!asset) return;
+    setPhotoBusy(true);
+    setPhotoNotice("");
+    setError("");
+    try {
+      const res = await fetch(`/api/assets/${asset.id}/photo`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menghapus foto aset.");
+        return;
+      }
+      setAsset(data.asset);
+      setPhotoNotice("Foto aset dihapus.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
   return (
     <AppShell title={asset ? asset.name : "Detail Aset"}>
       {loading ? (
         <p className="text-sm text-[#4B5563]">Memuat detail aset...</p>
-      ) : error || !asset ? (
+      ) : error && !asset ? (
         <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-[#B91C1C]">
           {error || "Aset tidak ditemukan."}
         </div>
-      ) : (
+      ) : asset ? (
         <div className="space-y-6">
-          <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-semibold px-2.5 py-1 rounded bg-[#F2EFE9] text-[#1E3A5F]">
-                {asset.type === "vehicle" ? "Kendaraan" : "Properti"}
-              </span>
-              <Link href="/aset" className="text-xs font-semibold text-[#1E3A5F] hover:underline">
-                Kembali ke Daftar Aset
-              </Link>
+          {error && (
+            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+              {error}
             </div>
-            <h2 className="text-lg font-bold text-[#1F2937]">{asset.name}</h2>
-            <div className="text-sm text-[#4B5563] font-mono-code">
-              {asset.type === "vehicle"
-                ? `Nomor Polisi: ${asset.plateNumber || "-"} | Tahun: ${asset.year || "-"}`
-                : `NOP PBB: ${asset.nopPbb || "-"} | Alamat: ${asset.address || "-"}`}
+          )}
+          {photoNotice && (
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+              {photoNotice}
             </div>
-            {asset.notes && <p className="text-xs text-[#4B5563] pt-1">{asset.notes}</p>}
+          )}
+
+          <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+            <div className="flex flex-wrap items-start gap-4">
+              {asset.photoUrl ? (
+                <img
+                  src={asset.photoUrl}
+                  alt={asset.name}
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-[#E5E0D8] bg-[#FAF8F5] shrink-0"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-[#F2EFE9] border border-[#E5E0D8] flex flex-col items-center justify-center text-[#1E3A5F] shrink-0"
+                >
+                  <AssetIcon className="w-8 h-8" />
+                  <span className="text-[11px] font-semibold mt-1">Belum ada foto</span>
+                </div>
+              )}
+
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <span
+                    className={`text-xs font-semibold px-2.5 py-1 rounded ${
+                      asset.type === "electronics"
+                        ? "bg-[#FEF3C7] text-[#92400E]"
+                        : "bg-[#F2EFE9] text-[#1E3A5F]"
+                    }`}
+                  >
+                    {asset.type === "vehicle"
+                      ? "Kendaraan"
+                      : asset.type === "property"
+                        ? "Properti"
+                        : "Elektronik & Garansi"}
+                  </span>
+                  <Link href="/aset" className="text-xs font-semibold text-[#1E3A5F] hover:underline">
+                    Kembali ke Daftar Aset
+                  </Link>
+                </div>
+
+                <h2 className="text-lg font-bold text-[#1F2937]">{asset.name}</h2>
+                <div className="text-sm text-[#4B5563] font-mono-code">
+                  {asset.type === "vehicle"
+                    ? `Nomor Polisi: ${asset.plateNumber || "-"} | Tahun: ${asset.year || "-"}`
+                    : asset.type === "property"
+                      ? `NOP PBB: ${asset.nopPbb || "-"} | Alamat: ${asset.address || "-"}`
+                      : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
+                </div>
+                {asset.type === "electronics" && (
+                  <div className="text-xs text-[#4B5563] font-mono-code">
+                    Beli: {asset.purchaseDate || "-"} | Garansi s.d.: {asset.warrantyExpiryDate || "-"}
+                    {asset.nextMaintenanceDate ? ` | Perawatan: ${asset.nextMaintenanceDate}` : ""}
+                  </div>
+                )}
+                {asset.notes && <p className="text-xs text-[#4B5563]">{asset.notes}</p>}
+
+                <div className="pt-1 flex flex-wrap gap-2">
+                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] cursor-pointer">
+                    <span>{photoBusy ? "Mengunggah..." : asset.photoUrl ? "Ganti Foto (Kamera)" : "Foto Kamera HP"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      disabled={photoBusy}
+                      className="sr-only"
+                      onChange={(e) => handleUploadPhoto(e.target.files)}
+                    />
+                  </label>
+                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1F2937] cursor-pointer">
+                    <span>Pilih Galeri</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={photoBusy}
+                      className="sr-only"
+                      onChange={(e) => handleUploadPhoto(e.target.files)}
+                    />
+                  </label>
+                  {asset.photoUrl && (
+                    <button
+                      type="button"
+                      disabled={photoBusy}
+                      onClick={handleDeletePhoto}
+                      className="min-h-[44px] px-3.5 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                    >
+                      Hapus Foto
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
 
           {asset.type === "vehicle" ? (
@@ -101,7 +242,7 @@ export default function AssetDetailPage() {
             </div>
           )}
         </div>
-      )}
+      ) : null}
     </AppShell>
   );
 }
