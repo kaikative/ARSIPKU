@@ -392,41 +392,41 @@ export default function DashboardPage() {
           </div>
 
           {/* Desktop Dashboard View (>= 768px) */}
-          <div className="hidden md:block space-y-5">
-            {/* Hero Sapaan Modern */}
-            <section className="bg-white rounded-2xl border border-[#E2E8F0] px-6 py-5 flex items-center justify-between gap-6 shadow-sm">
-              <div className="min-w-0 space-y-1">
-                <p className="text-sm font-medium text-[#64748B]">
+          <div className="hidden md:block space-y-6">
+            {/* Hero Sapaan Modern (langsung di kanvas lembut seperti gambar referensi) */}
+            <section className="px-1 pt-1 flex items-center justify-between gap-6">
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-base font-medium text-[#64748B]">
                   Selamat datang kembali,
                 </p>
-                <h2 className="text-2xl font-extrabold text-[#0F172A] tracking-tight truncate">
+                <h2 className="text-3xl font-extrabold text-[#0F172A] tracking-tight truncate">
                   {me?.fullName || "Keluarga"}
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-sm text-[#64748B]">
                   Kelola dan amankan seluruh dokumen penting, aset, dan jadwal jatuh tempo keluarga di satu tempat.
                 </p>
               </div>
-              <BoxArchiveIllustration className="w-44 h-28 shrink-0" />
+              <BoxArchiveIllustration className="w-52 h-32 shrink-0" />
             </section>
 
             {/* 3 Kartu KPI Nyata */}
-            <section aria-label="Ringkasan statistik utama" className="grid grid-cols-3 gap-4">
+            <section aria-label="Ringkasan statistik utama" className="grid grid-cols-3 gap-5">
               <Link
                 href="/dokumen"
-                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center justify-between gap-3"
+                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center justify-between gap-4 shadow-sm"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="w-11 h-11 rounded-xl bg-blue-50 text-[#1E3A5F] flex items-center justify-center shrink-0">
-                    <BinderIcon className="w-5 h-5" />
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="w-12 h-12 rounded-2xl bg-blue-50 text-[#1E3A5F] flex items-center justify-center shrink-0">
+                    <BinderIcon className="w-6 h-6" />
                   </span>
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-[#64748B]">Total Dokumen</div>
-                    <div className="text-2xl font-extrabold font-mono-code text-[#0F172A]">
+                    <div className="text-3xl font-extrabold font-mono-code text-[#0F172A] mt-0.5">
                       {docs.length}
                     </div>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold shrink-0">
+                <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold shrink-0">
                   {(summaryData?.newDocumentsLast30Days ?? 0) > 0
                     ? `+${summaryData?.newDocumentsLast30Days} baru`
                     : "Terarsip"}
@@ -435,17 +435,17 @@ export default function DashboardPage() {
 
               <Link
                 href="/aset"
-                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center gap-3.5"
+                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center gap-4 shadow-sm"
               >
-                <span className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-                  <AssetIcon className="w-5 h-5" />
+                <span className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+                  <AssetIcon className="w-6 h-6" />
                 </span>
                 <div className="min-w-0">
                   <div className="text-xs font-medium text-[#64748B]">Aset Terdaftar</div>
-                  <div className="text-2xl font-extrabold font-mono-code text-[#0F172A]">
+                  <div className="text-3xl font-extrabold font-mono-code text-[#0F172A] mt-0.5">
                     {assets.length}
                   </div>
-                  <div className="text-[11px] text-[#64748B] truncate">
+                  <div className="text-xs text-[#64748B] truncate mt-0.5">
                     Kendaraan, properti, elektronik
                   </div>
                 </div>
@@ -453,18 +453,18 @@ export default function DashboardPage() {
 
               <Link
                 href="/kalender"
-                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center justify-between gap-3"
+                className="p-5 bg-white rounded-2xl border border-[#E2E8F0] hover:border-[#1E3A5F] transition-colors flex items-center justify-between gap-4 shadow-sm"
               >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="w-11 h-11 rounded-xl bg-amber-50 text-[#B45309] flex items-center justify-center shrink-0">
-                    <CalendarIcon className="w-5 h-5" />
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="w-12 h-12 rounded-2xl bg-amber-50 text-[#B45309] flex items-center justify-center shrink-0">
+                    <CalendarIcon className="w-6 h-6" />
                   </span>
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-[#64748B]">Perlu Perhatian</div>
-                    <div className="text-2xl font-extrabold font-mono-code text-[#0F172A]">
+                    <div className="text-3xl font-extrabold font-mono-code text-[#0F172A] mt-0.5">
                       {totalAlerts}
                     </div>
-                    <div className="text-[11px] text-[#64748B] truncate">
+                    <div className="text-xs text-[#64748B] truncate mt-0.5">
                       {totalAlerts === 0
                         ? "Tidak ada yang jatuh tempo"
                         : "Dokumen atau servis mendekat"}
@@ -472,7 +472,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                  className={`px-3 py-1 rounded-full text-xs font-bold shrink-0 ${
                     totalAlerts === 0
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-[#FEF3C7] text-[#92400E]"
@@ -483,16 +483,16 @@ export default function DashboardPage() {
               </Link>
             </section>
 
-            {/* Grid Utama 2 Kolom Asimetris (Kiri 2/3, Kanan 1/3) */}
-            <div className="grid grid-cols-12 gap-5 items-start">
+            {/* Grid Utama 2 Kolom Asimetris (Kiri 9/12, Kanan 3/12) */}
+            <div className="grid grid-cols-12 gap-6 items-start">
               {/* Kolom Kiri */}
-              <div className="col-span-12 lg:col-span-8 space-y-5">
+              <div className="col-span-12 xl:col-span-9 space-y-6">
                 {/* Kategori Bantex 4x2 */}
-                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-4">
+                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-4 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <BinderIcon className="w-4 h-4 text-[#1E3A5F]" />
-                      <h3 className="text-sm font-bold text-[#0F172A]">Kategori Bantex</h3>
+                      <BinderIcon className="w-5 h-5 text-[#1E3A5F]" />
+                      <h3 className="text-base font-bold text-[#0F172A]">Kategori Bantex</h3>
                     </div>
                     <Link
                       href="/kategori"
@@ -502,7 +502,7 @@ export default function DashboardPage() {
                     </Link>
                   </div>
 
-                  <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
                     {categories.map((cat) => {
                       const count = docs.filter((d) => d.categoryId === cat.id).length;
                       const visual = getCategoryVisual(cat.slug);
@@ -511,19 +511,19 @@ export default function DashboardPage() {
                         <Link
                           key={cat.id}
                           href={`/dokumen?categoryId=${cat.id}`}
-                          className="p-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#1E3A5F] hover:bg-[#F8FAFC] transition-colors flex items-center justify-between gap-2.5 min-h-[76px]"
+                          className="p-4 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#1E3A5F] hover:bg-[#F8FAFC] transition-colors flex items-center justify-between gap-3 min-h-[84px]"
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-3 min-w-0">
                             <span
-                              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${visual.boxClass}`}
+                              className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${visual.boxClass}`}
                             >
                               <CatIcon className="w-5 h-5" />
                             </span>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-[#0F172A] leading-snug line-clamp-2">
+                              <div className="text-[13px] font-bold text-[#0F172A] leading-snug">
                                 {cat.name}
                               </div>
-                              <div className="text-[11px] font-mono-code text-[#64748B] mt-0.5">
+                              <div className="text-xs font-mono-code text-[#64748B] mt-0.5">
                                 {count} dokumen
                               </div>
                             </div>
@@ -536,13 +536,13 @@ export default function DashboardPage() {
                 </section>
 
                 {/* Baris Bawah: Jatuh Tempo Mendatang & Aktivitas Terbaru */}
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Jatuh Tempo Mendatang */}
-                  <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3">
+                  <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <CalendarIcon className="w-4 h-4 text-[#1E3A5F]" />
-                        <h3 className="text-sm font-bold text-[#0F172A]">
+                        <CalendarIcon className="w-5 h-5 text-[#1E3A5F]" />
+                        <h3 className="text-base font-bold text-[#0F172A]">
                           Jatuh Tempo Mendatang
                         </h3>
                       </div>
@@ -642,11 +642,11 @@ export default function DashboardPage() {
                   </section>
 
                   {/* Aktivitas Terbaru */}
-                  <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3">
+                  <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3 shadow-sm">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <ClockHistoryIcon className="w-4 h-4 text-[#1E3A5F]" />
-                        <h3 className="text-sm font-bold text-[#0F172A]">Aktivitas Terbaru</h3>
+                        <ClockHistoryIcon className="w-5 h-5 text-[#1E3A5F]" />
+                        <h3 className="text-base font-bold text-[#0F172A]">Aktivitas Terbaru</h3>
                       </div>
                       {me?.role === "admin" && (
                         <Link
@@ -686,12 +686,12 @@ export default function DashboardPage() {
               </div>
 
               {/* Kolom Kanan */}
-              <div className="col-span-12 lg:col-span-4 space-y-5">
+              <div className="col-span-12 xl:col-span-3 space-y-6">
                 {/* Akses Cepat */}
-                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3">
+                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3 shadow-sm">
                   <div className="flex items-center gap-2">
-                    <LightningIcon className="w-4 h-4 text-[#1E3A5F]" />
-                    <h3 className="text-sm font-bold text-[#0F172A]">Akses Cepat</h3>
+                    <LightningIcon className="w-5 h-5 text-[#1E3A5F]" />
+                    <h3 className="text-base font-bold text-[#0F172A]">Akses Cepat</h3>
                   </div>
                   <div className="space-y-2.5">
                     <Link
@@ -759,10 +759,10 @@ export default function DashboardPage() {
                 </section>
 
                 {/* Ringkasan Sistem: Kapasitas Penyimpanan Nyata */}
-                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3">
+                <section className="p-5 bg-white rounded-2xl border border-[#E2E8F0] space-y-3 shadow-sm">
                   <div className="flex items-center gap-2">
-                    <PieUsageIcon className="w-4 h-4 text-[#1E3A5F]" />
-                    <h3 className="text-sm font-bold text-[#0F172A]">Ringkasan Sistem</h3>
+                    <PieUsageIcon className="w-5 h-5 text-[#1E3A5F]" />
+                    <h3 className="text-base font-bold text-[#0F172A]">Ringkasan Sistem</h3>
                   </div>
 
                   <div className="space-y-2">

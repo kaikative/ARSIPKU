@@ -268,7 +268,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
         <header
           className={`${
             hideMobileHeader ? "hidden md:flex" : "flex"
-          } sticky top-0 z-20 bg-[#FAF8F5]/95 md:bg-white/95 backdrop-blur border-b border-[#E5E0D8] md:border-[#E2E8F0] px-3 py-2.5 md:px-8 md:py-3 items-center justify-between gap-3`}
+          } sticky top-0 z-20 bg-[#FAF8F5]/95 md:bg-white/95 backdrop-blur border-b border-[#E5E0D8] md:border-[#E2E8F0] px-3 py-2.5 md:px-8 md:py-3.5 items-center justify-between gap-3`}
         >
           {/* Mobile Sub-page Top App Bar */}
           {!hideMobileHeader && (
@@ -287,7 +287,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
           )}
 
           {/* Desktop Header */}
-          <div className="hidden md:flex items-center justify-between gap-4 w-full">
+          <div className="hidden md:flex items-center justify-between gap-4 w-full max-w-[1600px] mx-auto">
             <div className="flex items-center gap-4 min-w-0 flex-1">
               {title && pathname !== "/" && (
                 <h1 className="text-lg font-bold text-[#0F172A] truncate shrink-0">
@@ -296,7 +296,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
               )}
               <form
                 onSubmit={handleDesktopSearchSubmit}
-                className="flex items-center gap-2 flex-1 max-w-md bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 min-h-[42px] focus-within:border-[#1E3A5F] focus-within:bg-white transition-colors"
+                className="flex items-center gap-2.5 flex-1 max-w-xl bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3.5 min-h-[44px] focus-within:border-[#1E3A5F] focus-within:bg-white transition-colors"
               >
                 <SearchIcon className="w-4 h-4 text-[#64748B] shrink-0" />
                 <input
@@ -306,38 +306,38 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
                   onChange={(e) => setDesktopSearch(e.target.value)}
                   aria-label="Cari dokumen, kategori, atau nomor dokumen"
                   placeholder="Cari dokumen, kategori, atau nomor dokumen..."
-                  className="w-full bg-transparent text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none min-h-[40px]"
+                  className="w-full bg-transparent text-sm text-[#0F172A] placeholder:text-[#64748B] focus:outline-none min-h-[42px]"
                 />
-                <kbd className="px-1.5 py-0.5 text-[10px] font-mono-code font-semibold text-[#64748B] bg-white border border-[#E2E8F0] rounded shrink-0">
+                <kbd className="px-2 py-0.5 text-[11px] font-mono-code font-semibold text-[#64748B] bg-white border border-[#E2E8F0] rounded-md shrink-0">
                   Ctrl K
                 </kbd>
               </form>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 href="/kalender"
                 aria-label="Kalender & Pengingat Jatuh Tempo"
-                className="relative min-h-[42px] min-w-[42px] rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] flex items-center justify-center"
+                className="relative w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1E3A5F] flex items-center justify-center transition-colors"
               >
-                <BellIcon className="w-4 h-4" />
+                <BellIcon className="w-5 h-5" />
                 {urgentAlertCount > 0 && (
                   <span
                     aria-label={`${urgentAlertCount} pengingat aktif`}
-                    className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#B91C1C]"
+                    className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#B91C1C]"
                   />
                 )}
               </Link>
               <Link
                 href="/ceklis"
                 aria-label="Ceklis Administrasi"
-                className="min-h-[42px] min-w-[42px] rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] flex items-center justify-center"
+                className="w-11 h-11 min-h-[44px] min-w-[44px] rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC] hover:text-[#1E3A5F] flex items-center justify-center transition-colors"
               >
-                <HelpCircleIcon className="w-4 h-4" />
+                <HelpCircleIcon className="w-5 h-5" />
               </Link>
               <Link
                 href="/dokumen?new=1"
-                className="min-h-[42px] inline-flex items-center px-4 py-2 rounded-xl bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] shadow-sm shrink-0"
+                className="min-h-[44px] inline-flex items-center px-4 py-2 rounded-xl bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#162C48] shadow-sm shrink-0"
               >
                 + Tambah Dokumen
               </Link>
@@ -348,8 +348,8 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
         <main
           className={
             hideMobileHeader
-              ? "flex-1 px-0 pt-0 pb-6 md:px-8 md:py-6 max-w-6xl w-full mx-auto"
-              : "flex-1 px-4 py-5 md:px-8 md:py-6 max-w-6xl w-full mx-auto"
+              ? "flex-1 px-0 pt-0 pb-6 md:px-8 md:py-6 max-w-[1600px] w-full mx-auto"
+              : "flex-1 px-4 py-5 md:px-8 md:py-6 max-w-[1600px] w-full mx-auto"
           }
         >
           {children}
