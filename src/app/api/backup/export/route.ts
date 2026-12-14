@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const categoryById = new Map(db.categories.map((c) => [c.id, c]));
   const memberById = new Map(db.familyMembers.map((m) => [m.id, m]));
   const assetById = new Map(db.assets.map((a) => [a.id, a]));
@@ -158,7 +158,7 @@ export async function GET(req: NextRequest) {
       .sort((a, b) => a.pageOrder - b.pageOrder);
 
     for (const att of attachments) {
-      const bytes = readPrivateFile(att.storageKey);
+      const bytes = await readPrivateFile(att.storageKey);
       if (bytes) {
         const fileName = `${att.pageOrder + 1}-${safeSegment(att.fileName)}`;
         zip.file(`dokumen/${catSlug}/${docFolder}/${fileName}`, bytes);
@@ -168,7 +168,7 @@ export async function GET(req: NextRequest) {
 
   for (const asset of db.assets) {
     if (!asset.photoStorageKey || !asset.photoFileName) continue;
-    const bytes = readPrivateFile(asset.photoStorageKey);
+    const bytes = await readPrivateFile(asset.photoStorageKey);
     if (!bytes) continue;
     zip.file(
       `aset/${safeSegment(asset.name)}/${safeSegment(asset.photoFileName)}`,
@@ -178,7 +178,7 @@ export async function GET(req: NextRequest) {
 
   for (const s of db.vehicleServiceLogs) {
     if (!s.receiptStorageKey || !s.receiptFileName) continue;
-    const bytes = readPrivateFile(s.receiptStorageKey);
+    const bytes = await readPrivateFile(s.receiptStorageKey);
     if (!bytes) continue;
     const assetFolder = safeSegment(assetById.get(s.assetId)?.name || "kendaraan");
     zip.file(
@@ -189,7 +189,7 @@ export async function GET(req: NextRequest) {
 
   for (const f of db.vehicleFuelLogs) {
     if (!f.receiptStorageKey || !f.receiptFileName) continue;
-    const bytes = readPrivateFile(f.receiptStorageKey);
+    const bytes = await readPrivateFile(f.receiptStorageKey);
     if (!bytes) continue;
     const assetFolder = safeSegment(assetById.get(f.assetId)?.name || "kendaraan");
     zip.file(
@@ -201,7 +201,7 @@ export async function GET(req: NextRequest) {
   const zipBuffer = await zip.generateAsync({ type: "uint8array" });
   const dateTag = new Date().toISOString().slice(0, 10);
 
-  updateDatabase((state) => {
+  await updateDatabase((state) => {
     recordActivity(state, {
       actor,
       action: "backup.export",

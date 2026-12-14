@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   return jsonOk({
     assets: db.assets.map((asset) => attachAssetPhotoUrl(asset, actor.id)),
   });
@@ -89,12 +89,12 @@ export async function POST(req: NextRequest) {
 
   const parsed = assetSchema.safeParse(rawBody);
   if (!parsed.success) {
-    if (savedPhoto) deletePrivateFile(savedPhoto.storageKey);
+    if (savedPhoto) await deletePrivateFile(savedPhoto.storageKey);
     return jsonError(parsed.error.issues[0]?.message || "Data aset tidak valid", 400);
   }
 
   const now = new Date().toISOString();
-  const asset = updateDatabase((state) => {
+  const asset = await updateDatabase((state) => {
     const item = {
       id: crypto.randomUUID(),
       type: parsed.data.type,

@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const sourceParam = req.nextUrl.searchParams.get("source");
-  const db = readDatabase();
+  const db = await readDatabase();
   let events = buildCalendarEvents({ db, actor, vaultUnlocked });
 
   if (

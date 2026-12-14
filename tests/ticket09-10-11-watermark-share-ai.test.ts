@@ -210,7 +210,7 @@ describe("Tickets 09, 10 & 11: Watermark Dinamis, Paket Berkas Share Link & AI V
     expect(afterRevoke.status).toBe(410);
 
     // Simulasi kedaluwarsa (expired)
-    updateDatabase((state) => {
+    await updateDatabase((state) => {
       const target = state.shareBundles.find((b) => b.id === bundle.id)!;
       target.revokedAt = null;
       target.expiresAt = new Date(Date.now() - 60000).toISOString();

@@ -13,7 +13,7 @@ export async function POST(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const doc = state.documents.find((d) => d.id === id);
     if (!doc) return { error: "Dokumen tidak ditemukan.", status: 404 as const };
     if (!canUpdateDocument(actor, doc)) {

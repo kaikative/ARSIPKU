@@ -29,7 +29,7 @@ export async function POST(
     return jsonError(savedResult.error, 400);
   }
 
-  const outcome = updateDatabase((state) => {
+  const outcome = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return null;
     const oldStorageKey = asset.photoStorageKey || null;
@@ -51,12 +51,12 @@ export async function POST(
   });
 
   if (!outcome) {
-    deletePrivateFile(savedResult.saved.storageKey);
+    await deletePrivateFile(savedResult.saved.storageKey);
     return jsonError("Aset tidak ditemukan.", 404);
   }
 
   if (outcome.oldStorageKey) {
-    deletePrivateFile(outcome.oldStorageKey);
+    await deletePrivateFile(outcome.oldStorageKey);
   }
 
   return jsonOk({ asset: attachAssetPhotoUrl(outcome.asset, actor.id) });
@@ -70,7 +70,7 @@ export async function DELETE(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const outcome = updateDatabase((state) => {
+  const outcome = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return null;
     const oldStorageKey = asset.photoStorageKey || null;
@@ -93,7 +93,7 @@ export async function DELETE(
 
   if (!outcome) return jsonError("Aset tidak ditemukan.", 404);
   if (outcome.oldStorageKey) {
-    deletePrivateFile(outcome.oldStorageKey);
+    await deletePrivateFile(outcome.oldStorageKey);
   }
 
   return jsonOk({ ok: true, asset: attachAssetPhotoUrl(outcome.asset, actor.id) });

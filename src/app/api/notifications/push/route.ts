@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const mine = db.pushSubscriptions.filter((s) => s.memberId === actor.id);
 
   return jsonOk({
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
   const now = new Date().toISOString();
   const userAgent = (req.headers.get("user-agent") || "Browser").slice(0, 160);
 
-  const subscription = updateDatabase((state) => {
+  const subscription = await updateDatabase((state) => {
     const existing = state.pushSubscriptions.find(
       (s) => s.memberId === actor.id && s.endpoint === parsed.data.endpoint
     );
@@ -80,7 +80,7 @@ export async function DELETE(req: NextRequest) {
   const endpoint =
     body && typeof body.endpoint === "string" ? body.endpoint.trim() : "";
 
-  const removed = updateDatabase((state) => {
+  const removed = await updateDatabase((state) => {
     const before = state.pushSubscriptions.length;
     state.pushSubscriptions = state.pushSubscriptions.filter((s) => {
       if (s.memberId !== actor.id) return true;

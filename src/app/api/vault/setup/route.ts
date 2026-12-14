@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
     return jsonError(parsed.error.issues[0]?.message || "Format PIN tidak valid", 400);
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   if (db.vaultConfig) {
     if (!parsed.data.currentPin) {
       return jsonError("Masukkan PIN Brankas lama untuk mengganti PIN.", 400);
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   }
 
   const pinHash = await hashSecret(parsed.data.pin);
-  updateDatabase((state) => {
+  await updateDatabase((state) => {
     const isChange = Boolean(state.vaultConfig);
     state.vaultConfig = {
       pinHash,

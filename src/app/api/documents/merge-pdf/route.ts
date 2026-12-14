@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const attachmentsToMerge: MergeAttachmentInput[] = [];
 
   for (const docId of orderedUniqueIds) {
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
       .sort((a, b) => a.pageOrder - b.pageOrder);
 
     for (const att of docAttachments) {
-      const bytes = readPrivateFile(att.storageKey);
+      const bytes = await readPrivateFile(att.storageKey);
       if (bytes) {
         attachmentsToMerge.push({
           bytes,
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
   const outName = sanitizeOutputFileName(parsed.data.fileName);
   const disposition = parsed.data.inline ? "inline" : "attachment";
 
-  updateDatabase((state) => {
+  await updateDatabase((state) => {
     recordActivity(state, {
       actor,
       action: "document.merge_pdf",

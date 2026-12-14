@@ -9,8 +9,8 @@ export async function GET(req: NextRequest) {
   const { actor, vaultUnlocked } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
-  const storageUsedBytes = getPrivateStorageUsedBytes();
+  const db = await readDatabase();
+  const storageUsedBytes = await getPrivateStorageUsedBytes();
   const summary = buildDashboardSummary({
     db,
     actor,

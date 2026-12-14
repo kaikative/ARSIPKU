@@ -2,10 +2,19 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 
 function getSecret(): string {
-  return (
-    process.env.ARSIPKU_SESSION_SECRET ||
-    "arsipku-local-dev-secret-change-in-production-min-32"
-  );
+  const configured = process.env.ARSIPKU_SESSION_SECRET?.trim();
+  if (configured && configured.length >= 32) {
+    return configured;
+  }
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build"
+  ) {
+    throw new Error(
+      "ARSIPKU_SESSION_SECRET wajib disetel (minimal 32 karakter) di environment production."
+    );
+  }
+  return configured || "arsipku-local-dev-secret-change-in-production-min-32";
 }
 
 export async function hashSecret(value: string): Promise<string> {

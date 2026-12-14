@@ -30,7 +30,7 @@ export async function GET(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const asset = db.assets.find((a) => a.id === id);
   if (!asset) return jsonError("Aset tidak ditemukan.", 404);
 
@@ -55,7 +55,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data aset tidak valid", 400);
   }
 
-  const updated = updateDatabase((state) => {
+  const updated = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return null;
     if (parsed.data.name !== undefined) asset.name = parsed.data.name.trim();
@@ -107,7 +107,7 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const removed = updateDatabase((state) => {
+  const removed = await updateDatabase((state) => {
     const idx = state.assets.findIndex((a) => a.id === id);
     if (idx === -1) return null;
     const [target] = state.assets.splice(idx, 1);
@@ -127,7 +127,7 @@ export async function DELETE(
 
   if (!removed) return jsonError("Aset tidak ditemukan.", 404);
   if (removed.photoStorageKey) {
-    deletePrivateFile(removed.photoStorageKey);
+    await deletePrivateFile(removed.photoStorageKey);
   }
   return jsonOk({ ok: true });
 }

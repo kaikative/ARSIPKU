@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const bundles = db.shareBundles
     .filter((b) => actor.role === "admin" || b.createdBy === actor.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
     now.getTime() + parsed.data.expiresInHours * 60 * 60 * 1000
   ).toISOString();
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     for (const docId of parsed.data.documentIds) {
       const doc = state.documents.find((d) => d.id === docId);
       if (!doc) return { error: "Salah satu dokumen tidak ditemukan.", status: 404 as const };

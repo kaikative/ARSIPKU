@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const categories = [...db.categories].sort((a, b) => a.sortOrder - b.sortOrder);
   return jsonOk({ categories });
 }
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
   const baseSlug = slugify(parsed.data.name) || "kategori";
 
-  const created = updateDatabase((state) => {
+  const created = await updateDatabase((state) => {
     const maxOrder = state.categories.reduce(
       (max, c) => (c.sortOrder > max ? c.sortOrder : max),
       0

@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     emergencyOnly: sp.get("emergencyOnly") === "1",
   };
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const attachmentCountMap = new Map<string, number>();
   for (const att of db.attachments) {
     attachmentCountMap.set(
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date().toISOString();
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const categoryExists = state.categories.some((c) => c.id === parsed.data.categoryId);
     if (!categoryExists) return { error: "Kategori tidak ditemukan.", status: 400 as const };
 

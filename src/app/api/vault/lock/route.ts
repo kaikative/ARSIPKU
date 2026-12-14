@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   if (actor.role !== "admin") {
     return jsonError("Anggota biasa tidak memiliki akses ke Brankas.", 403);
   }
-  const db = readDatabase();
+  const db = await readDatabase();
   return jsonOk({
     vaultConfigured: Boolean(db.vaultConfig),
     vaultUnlocked,

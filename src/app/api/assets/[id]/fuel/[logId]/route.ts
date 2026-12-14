@@ -30,7 +30,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data pembaruan tidak valid", 400);
   }
 
-  const updated = updateDatabase((state) => {
+  const updated = await updateDatabase((state) => {
     const log = state.vehicleFuelLogs.find(
       (f) => f.id === logId && f.assetId === id
     );
@@ -70,7 +70,7 @@ export async function DELETE(
   }
 
   const { id, logId } = await context.params;
-  const removed = updateDatabase((state) => {
+  const removed = await updateDatabase((state) => {
     const idx = state.vehicleFuelLogs.findIndex(
       (f) => f.id === logId && f.assetId === id
     );
@@ -81,7 +81,7 @@ export async function DELETE(
 
   if (!removed) return jsonError("Catatan BBM tidak ditemukan.", 404);
   if (removed.receiptStorageKey) {
-    deletePrivateFile(removed.receiptStorageKey);
+    await deletePrivateFile(removed.receiptStorageKey);
   }
   return jsonOk({ ok: true });
 }

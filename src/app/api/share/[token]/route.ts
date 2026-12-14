@@ -12,8 +12,8 @@ interface ShareUnlockPayload extends SignedPayload {
   bundleToken: string;
 }
 
-function validateBundleAvailability(token: string) {
-  const db = readDatabase();
+async function validateBundleAvailability(token: string) {
+  const db = await readDatabase();
   const bundle = db.shareBundles.find((b) => b.token === token);
   if (!bundle) {
     return { error: "Tautan berbagi tidak ditemukan.", status: 404 as const };
@@ -27,8 +27,8 @@ function validateBundleAvailability(token: string) {
   return { db, bundle };
 }
 
-function buildBundleContent(token: string, accessToken?: string) {
-  const db = readDatabase();
+async function buildBundleContent(token: string, accessToken?: string) {
+  const db = await readDatabase();
   const bundle = db.shareBundles.find((b) => b.token === token)!;
   const items = bundle.documentIds
     .map((docId) => {
@@ -66,7 +66,7 @@ export async function GET(
   context: { params: Promise<{ token: string }> }
 ) {
   const { token } = await context.params;
-  const check = validateBundleAvailability(token);
+  const check = await validateBundleAvailability(token);
   if ("error" in check) {
     return jsonError(check.error || "Tautan tidak tersedia", check.status);
   }
@@ -84,13 +84,13 @@ export async function GET(
     }
     return jsonOk({
       requiresPassword: false,
-      bundle: buildBundleContent(token, accessParam || undefined),
+      bundle: await buildBundleContent(token, accessParam || undefined),
     });
   }
 
   return jsonOk({
     requiresPassword: false,
-    bundle: buildBundleContent(token),
+    bundle: await buildBundleContent(token),
   });
 }
 
@@ -99,7 +99,7 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   const { token } = await context.params;
-  const check = validateBundleAvailability(token);
+  const check = await validateBundleAvailability(token);
   if ("error" in check) {
     return jsonError(check.error || "Tautan tidak tersedia", check.status);
   }
@@ -119,6 +119,6 @@ export async function POST(
   return jsonOk({
     requiresPassword: false,
     accessToken,
-    bundle: buildBundleContent(token, accessToken),
+    bundle: await buildBundleContent(token, accessToken),
   });
 }

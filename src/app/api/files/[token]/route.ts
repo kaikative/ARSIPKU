@@ -56,7 +56,7 @@ export async function GET(
     return jsonError("Akses file ditolak. Silakan masuk dengan akun yang sesuai.", 403);
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const kind = verified.kind || "document";
   const dispositionType = verified.purpose === "download" ? "attachment" : "inline";
   const asBase64Json = req.nextUrl.searchParams.get("encoding") === "base64";
@@ -66,7 +66,7 @@ export async function GET(
     if (!log || !log.receiptStorageKey || !log.receiptMimeType || !log.receiptFileName) {
       return jsonError("Foto nota servis tidak ditemukan.", 404);
     }
-    const bytes = readPrivateFile(log.receiptStorageKey);
+    const bytes = await readPrivateFile(log.receiptStorageKey);
     if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
     return buildFileResponse(
       bytes,
@@ -82,7 +82,7 @@ export async function GET(
     if (!log || !log.receiptStorageKey || !log.receiptMimeType || !log.receiptFileName) {
       return jsonError("Foto struk BBM tidak ditemukan.", 404);
     }
-    const bytes = readPrivateFile(log.receiptStorageKey);
+    const bytes = await readPrivateFile(log.receiptStorageKey);
     if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
     return buildFileResponse(
       bytes,
@@ -98,7 +98,7 @@ export async function GET(
     if (!asset || !asset.photoStorageKey || !asset.photoMimeType || !asset.photoFileName) {
       return jsonError("Foto aset tidak ditemukan.", 404);
     }
-    const bytes = readPrivateFile(asset.photoStorageKey);
+    const bytes = await readPrivateFile(asset.photoStorageKey);
     if (!bytes) return jsonError("Berkas fisik foto aset tidak ditemukan di storage.", 404);
     return buildFileResponse(
       bytes,
@@ -117,7 +117,7 @@ export async function GET(
     return jsonError("Akses ke berkas ini ditolak oleh kebijakan keamanan.", 403);
   }
 
-  const bytes = readPrivateFile(attachment.storageKey);
+  const bytes = await readPrivateFile(attachment.storageKey);
   if (!bytes) return jsonError("Berkas fisik tidak ditemukan di storage.", 404);
 
   return buildFileResponse(

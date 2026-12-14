@@ -41,7 +41,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data pembaruan tidak valid", 400);
   }
 
-  const updated = updateDatabase((state) => {
+  const updated = await updateDatabase((state) => {
     const log = state.vehicleServiceLogs.find(
       (s) => s.id === logId && s.assetId === id
     );
@@ -96,7 +96,7 @@ export async function DELETE(
   }
 
   const { id, logId } = await context.params;
-  const removed = updateDatabase((state) => {
+  const removed = await updateDatabase((state) => {
     const idx = state.vehicleServiceLogs.findIndex(
       (s) => s.id === logId && s.assetId === id
     );
@@ -110,7 +110,7 @@ export async function DELETE(
 
   if (!removed) return jsonError("Catatan servis tidak ditemukan.", 404);
   if (removed.receiptStorageKey) {
-    deletePrivateFile(removed.receiptStorageKey);
+    await deletePrivateFile(removed.receiptStorageKey);
   }
   return jsonOk({ ok: true });
 }

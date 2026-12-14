@@ -39,7 +39,7 @@ export async function GET(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const doc = db.documents.find((d) => d.id === id);
   if (!doc) return jsonError("Dokumen tidak ditemukan.", 404);
 
@@ -82,7 +82,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data pembaruan tidak valid", 400);
   }
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const doc = state.documents.find((d) => d.id === id);
     if (!doc) return { error: "Dokumen tidak ditemukan.", status: 404 as const };
     if (!canUpdateDocument(actor, doc)) {
@@ -169,7 +169,7 @@ export async function DELETE(
 
   const { id } = await context.params;
 
-  const deleted = updateDatabase((state) => {
+  const deleted = await updateDatabase((state) => {
     const idx = state.documents.findIndex((d) => d.id === id);
     if (idx === -1) return null;
 
@@ -193,7 +193,7 @@ export async function DELETE(
 
   if (!deleted) return jsonError("Dokumen tidak ditemukan.", 404);
   for (const att of deleted) {
-    deletePrivateFile(att.storageKey);
+    await deletePrivateFile(att.storageKey);
   }
   return jsonOk({ ok: true });
 }

@@ -27,7 +27,7 @@ export async function POST(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const doc = db.documents.find((d) => d.id === id);
   if (!doc) return jsonError("Dokumen tidak ditemukan.", 404);
   if (!canUpdateDocument(actor, doc)) {
@@ -69,7 +69,7 @@ export async function POST(
     const ext =
       path.extname(file.name) ||
       (file.type === "application/pdf" ? ".pdf" : ".jpg");
-    const storageKey = savePrivateFile(buffer, ext);
+    const storageKey = await savePrivateFile(buffer, ext);
     uploadedMeta.push({
       storageKey,
       fileName: path.basename(file.name) || `lampiran${ext}`,
@@ -79,7 +79,7 @@ export async function POST(
   }
 
   const now = new Date().toISOString();
-  const created = updateDatabase((state) => {
+  const created = await updateDatabase((state) => {
     const existing = state.attachments.filter((a) => a.documentId === id);
     let nextOrder = existing.reduce(
       (max, a) => (a.pageOrder >= max ? a.pageOrder + 1 : max),
@@ -128,7 +128,7 @@ export async function PATCH(
     return jsonError("Urutan lampiran tidak valid.", 400);
   }
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const doc = state.documents.find((d) => d.id === id);
     if (!doc) return { error: "Dokumen tidak ditemukan.", status: 404 as const };
     if (!canUpdateDocument(actor, doc)) {
@@ -168,7 +168,7 @@ export async function DELETE(
   const attachmentId = req.nextUrl.searchParams.get("attachmentId");
   if (!attachmentId) return jsonError("attachmentId wajib disertakan.", 400);
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const doc = state.documents.find((d) => d.id === id);
     if (!doc) return { error: "Dokumen tidak ditemukan.", status: 404 as const };
     if (!canUpdateDocument(actor, doc)) {
@@ -190,6 +190,6 @@ export async function DELETE(
   if ("error" in result) {
     return jsonError(result.error || "Gagal menghapus lampiran", result.status);
   }
-  deletePrivateFile(result.removed.storageKey);
+  await deletePrivateFile(result.removed.storageKey);
   return jsonOk({ ok: true });
 }

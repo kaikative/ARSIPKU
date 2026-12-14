@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const members = db.familyMembers.map(sanitizeMember);
   return jsonOk({ members });
 }
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   }
 
   const now = new Date().toISOString();
-  const profile = updateDatabase((state) => {
+  const profile = await updateDatabase((state) => {
     const item = {
       id: crypto.randomUUID(),
       email: parsed.data.email ? parsed.data.email.trim().toLowerCase() : null,

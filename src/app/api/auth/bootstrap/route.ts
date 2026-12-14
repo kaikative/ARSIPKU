@@ -15,7 +15,7 @@ const bootstrapSchema = z.object({
 });
 
 export async function GET() {
-  const db = readDatabase();
+  const db = await readDatabase();
   const initialized = db.familyMembers.some((m) => m.hasLogin);
   return jsonOk({ initialized });
 }
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   const passwordHash = await hashSecret(parsed.data.password);
   const now = new Date().toISOString();
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const alreadyInitialized = state.familyMembers.some((m) => m.hasLogin);
     if (alreadyInitialized) {
       return { conflict: true as const };

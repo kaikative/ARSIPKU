@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
     return jsonError("Hanya Admin Keluarga yang dapat mengakses pengaturan notifikasi.", 403);
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   return jsonOk({ settings: db.notificationSettings });
 }
 
@@ -35,7 +35,7 @@ export async function PUT(req: NextRequest) {
     return jsonError(parsed.error.issues[0]?.message || "Pengaturan tidak valid", 400);
   }
 
-  const updated = updateDatabase((state) => {
+  const updated = await updateDatabase((state) => {
     state.notificationSettings = {
       emailEnabled: parsed.data.emailEnabled,
       emailRecipients: parsed.data.emailRecipients.map((e) => e.trim().toLowerCase()),

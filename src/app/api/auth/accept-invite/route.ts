@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   const passwordHash = await hashSecret(parsed.data.password);
   const now = new Date();
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const invite = state.invites.find((inv) => inv.tokenHash === tokenHash);
     if (!invite) return { error: "Undangan tidak ditemukan.", status: 404 as const };
     if (invite.acceptedAt) {

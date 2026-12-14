@@ -1,9 +1,23 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { Pool } from "pg";
 import { DEFAULT_INDONESIAN_CATEGORIES } from "@/lib/constants";
 import { generateToken } from "@/lib/crypto";
 import type { Category, DatabaseState, FamilyMember, PublicFamilyMember } from "@/lib/types";
+
+export type DatabaseProvider = "postgres" | "local";
+
+const globalPg = globalThis as unknown as {
+  __arsipkuPgPool?: Pool;
+  __arsipkuPgUrl?: string;
+  __arsipkuPgInitPromise?: Promise<void>;
+  __arsipkuPgReadyUrl?: string;
+};
+
+export function getDatabaseProvider(): DatabaseProvider {
+  return process.env.DATABASE_URL?.trim() ? "postgres" : "local";
+}
 
 export function getDataDir(): string {
   return process.env.ARSIPKU_DATA_DIR || path.join(process.cwd(), ".arsipku-data");
@@ -52,6 +66,10 @@ function createInitialState(): DatabaseState {
 /** Memastikan 8 kategori bawaan Indonesia tersedia secara idempoten. */
 export function ensureDefaultCategories(state: DatabaseState): boolean {
   let changed = false;
+  if (!Array.isArray(state.categories)) {
+    state.categories = [];
+    changed = true;
+  }
   const existingSlugs = new Set(state.categories.map((c) => c.slug));
   const now = new Date().toISOString();
 
@@ -72,20 +90,12 @@ export function ensureDefaultCategories(state: DatabaseState): boolean {
   return changed;
 }
 
-export function readDatabase(): DatabaseState {
-  const dataDir = getDataDir();
-  const dbPath = getDbFilePath();
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
-  }
-  if (!fs.existsSync(dbPath)) {
-    const initial = createInitialState();
-    fs.writeFileSync(dbPath, JSON.stringify(initial, null, 2), "utf8");
-    return initial;
-  }
-  const raw = fs.readFileSync(dbPath, "utf8");
-  const state = JSON.parse(raw) as DatabaseState;
+function normalizeState(state: DatabaseState): boolean {
   let dirty = ensureDefaultCategories(state);
+  if (!Array.isArray(state.assets)) {
+    state.assets = [];
+    dirty = true;
+  }
   if (!Array.isArray(state.vehicleServiceLogs)) {
     state.vehicleServiceLogs = [];
     dirty = true;
@@ -111,13 +121,86 @@ export function readDatabase(): DatabaseState {
       dirty = true;
     }
   }
-  if (dirty) {
-    writeDatabase(state);
+  return dirty;
+}
+
+function isLocalPgConnection(url: string): boolean {
+  return /localhost|127\.0\.0\.1|sslmode=disable/i.test(url);
+}
+
+function getPgPool(): Pool {
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) {
+    throw new Error("DATABASE_URL tidak dikonfigurasi.");
+  }
+
+  if (!globalPg.__arsipkuPgPool || globalPg.__arsipkuPgUrl !== url) {
+    globalPg.__arsipkuPgPool = new Pool({
+      connectionString: url,
+      max: 3,
+      idleTimeoutMillis: 15000,
+      connectionTimeoutMillis: 10000,
+      ssl: isLocalPgConnection(url) ? undefined : { rejectUnauthorized: false },
+    });
+    globalPg.__arsipkuPgUrl = url;
+    globalPg.__arsipkuPgReadyUrl = undefined;
+    globalPg.__arsipkuPgInitPromise = undefined;
+  }
+  return globalPg.__arsipkuPgPool;
+}
+
+async function ensurePgStateTable(pool: Pool): Promise<void> {
+  const url = process.env.DATABASE_URL?.trim() || "";
+  if (globalPg.__arsipkuPgReadyUrl === url) return;
+
+  if (!globalPg.__arsipkuPgInitPromise) {
+    globalPg.__arsipkuPgInitPromise = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS arsipku_state (
+          id TEXT PRIMARY KEY,
+          state JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      const initial = createInitialState();
+      await pool.query(
+        `
+        INSERT INTO arsipku_state (id, state)
+        VALUES ('primary', $1::jsonb)
+        ON CONFLICT (id) DO NOTHING;
+      `,
+        [JSON.stringify(initial)]
+      );
+      globalPg.__arsipkuPgReadyUrl = url;
+    })().catch((err) => {
+      globalPg.__arsipkuPgInitPromise = undefined;
+      throw err;
+    });
+  }
+
+  await globalPg.__arsipkuPgInitPromise;
+}
+
+function readLocalState(): DatabaseState {
+  const dataDir = getDataDir();
+  const dbPath = getDbFilePath();
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  if (!fs.existsSync(dbPath)) {
+    const initial = createInitialState();
+    fs.writeFileSync(dbPath, JSON.stringify(initial, null, 2), "utf8");
+    return initial;
+  }
+  const raw = fs.readFileSync(dbPath, "utf8");
+  const state = JSON.parse(raw) as DatabaseState;
+  if (normalizeState(state)) {
+    writeLocalState(state);
   }
   return state;
 }
 
-export function writeDatabase(state: DatabaseState): void {
+function writeLocalState(state: DatabaseState): void {
   const dataDir = getDataDir();
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
@@ -128,11 +211,59 @@ export function writeDatabase(state: DatabaseState): void {
   fs.renameSync(tmpPath, dbPath);
 }
 
-export function updateDatabase<T>(fn: (state: DatabaseState) => T): T {
-  const state = readDatabase();
-  const result = fn(state);
-  writeDatabase(state);
-  return result;
+export async function readDatabase(): Promise<DatabaseState> {
+  if (getDatabaseProvider() === "local") {
+    return readLocalState();
+  }
+
+  const pool = getPgPool();
+  await ensurePgStateTable(pool);
+  const res = await pool.query<{ state: DatabaseState }>(
+    "SELECT state FROM arsipku_state WHERE id = 'primary' LIMIT 1"
+  );
+  const state = res.rows[0]?.state ?? createInitialState();
+  if (normalizeState(state)) {
+    await pool.query(
+      "UPDATE arsipku_state SET state = $1::jsonb, updated_at = NOW() WHERE id = 'primary'",
+      [JSON.stringify(state)]
+    );
+  }
+  return state;
+}
+
+export async function updateDatabase<T>(
+  fn: (state: DatabaseState) => T | Promise<T>
+): Promise<T> {
+  if (getDatabaseProvider() === "local") {
+    const state = readLocalState();
+    const result = await fn(state);
+    writeLocalState(state);
+    return result;
+  }
+
+  const pool = getPgPool();
+  await ensurePgStateTable(pool);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const res = await client.query<{ state: DatabaseState }>(
+      "SELECT state FROM arsipku_state WHERE id = 'primary' FOR UPDATE"
+    );
+    const state = res.rows[0]?.state ?? createInitialState();
+    normalizeState(state);
+    const result = await fn(state);
+    await client.query(
+      "UPDATE arsipku_state SET state = $1::jsonb, updated_at = NOW() WHERE id = 'primary'",
+      [JSON.stringify(state)]
+    );
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export function sanitizeMember(member: FamilyMember): PublicFamilyMember {

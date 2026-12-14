@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
   const { actor } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const alerts: VehicleMaintenanceAlert[] = [];
 
   for (const asset of db.assets) {

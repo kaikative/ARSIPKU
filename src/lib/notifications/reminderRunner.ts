@@ -29,7 +29,7 @@ export async function runDueReminders(
   referenceDate = new Date(),
   transport: NotificationTransport = defaultNotificationTransport
 ): Promise<ReminderRunSummary> {
-  const db = readDatabase();
+  const db = await readDatabase();
   const settings = db.notificationSettings;
   const memberNameById = new Map(db.familyMembers.map((m) => [m.id, m.fullName]));
   const assetById = new Map(db.assets.map((a) => [a.id, a]));
@@ -135,7 +135,7 @@ export async function runDueReminders(
       });
     }
 
-    updateDatabase((state) => {
+    await updateDatabase((state) => {
       state.reminderLogs.push({
         id: crypto.randomUUID(),
         documentId: target.targetId,

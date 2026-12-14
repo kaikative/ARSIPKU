@@ -20,7 +20,7 @@ export async function GET(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const target = db.familyMembers.find((m) => m.id === id);
   if (!target) return jsonError("Profil anggota tidak ditemukan.", 404);
 
@@ -48,7 +48,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data anggota tidak valid", 400);
   }
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const member = state.familyMembers.find((m) => m.id === id);
     if (!member) return { error: "Anggota tidak ditemukan.", status: 404 as const };
 

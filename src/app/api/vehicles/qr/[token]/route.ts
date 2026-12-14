@@ -24,7 +24,7 @@ export async function GET(
   }
 
   const { token } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const asset = db.assets.find(
     (a) => a.type === "vehicle" && a.qrToken === token
   );

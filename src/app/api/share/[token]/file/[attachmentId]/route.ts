@@ -15,7 +15,7 @@ export async function GET(
   context: { params: Promise<{ token: string; attachmentId: string }> }
 ) {
   const { token, attachmentId } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const bundle = db.shareBundles.find((b) => b.token === token);
 
   if (!bundle) return jsonError("Tautan berbagi tidak ditemukan.", 404);
@@ -37,7 +37,7 @@ export async function GET(
     return jsonError("Lampiran tidak termasuk dalam paket berkas ini.", 404);
   }
 
-  const rawBytes = readPrivateFile(attachment.storageKey);
+  const rawBytes = await readPrivateFile(attachment.storageKey);
   if (!rawBytes) return jsonError("Berkas fisik tidak ditemukan.", 404);
 
   const watermarked = await applyDynamicWatermark(

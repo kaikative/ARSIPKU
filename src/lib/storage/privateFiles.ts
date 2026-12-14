@@ -1,43 +1,162 @@
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
-import { getDataDir } from "@/lib/db/store";
-import { signPayload, verifySignedPayload, type SignedPayload } from "@/lib/crypto";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  type ListObjectsV2CommandOutput,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { SIGNED_URL_TTL_SECONDS } from "@/lib/constants";
+import { signPayload, verifySignedPayload, type SignedPayload } from "@/lib/crypto";
+import { getDataDir } from "@/lib/db/store";
 import type { Asset } from "@/lib/types";
+
+export type StorageProvider = "r2" | "local";
+
+const globalR2 = globalThis as unknown as {
+  __arsipkuR2Client?: S3Client;
+  __arsipkuR2Key?: string;
+};
+
+export function getStorageProvider(): StorageProvider {
+  const bucket = process.env.R2_BUCKET_NAME?.trim();
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
+  const endpointOrAccount =
+    process.env.R2_ENDPOINT?.trim() || process.env.R2_ACCOUNT_ID?.trim();
+
+  if (bucket && accessKeyId && secretAccessKey && endpointOrAccount) {
+    return "r2";
+  }
+  return "local";
+}
+
+function getR2Client(): { client: S3Client; bucket: string } {
+  const bucket = process.env.R2_BUCKET_NAME?.trim() || "";
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim() || "";
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim() || "";
+  const accountId = process.env.R2_ACCOUNT_ID?.trim() || "";
+  const endpoint =
+    process.env.R2_ENDPOINT?.trim() ||
+    `https://${accountId}.r2.cloudflarestorage.com`;
+
+  const cacheKey = `${endpoint}|${bucket}|${accessKeyId}`;
+  if (!globalR2.__arsipkuR2Client || globalR2.__arsipkuR2Key !== cacheKey) {
+    globalR2.__arsipkuR2Client = new S3Client({
+      region: "auto",
+      endpoint,
+      credentials: { accessKeyId, secretAccessKey },
+    });
+    globalR2.__arsipkuR2Key = cacheKey;
+  }
+
+  return { client: globalR2.__arsipkuR2Client, bucket };
+}
 
 function getFilesDir(): string {
   return path.join(getDataDir(), "files");
 }
 
-export function savePrivateFile(buffer: Buffer, ext: string): string {
+function toR2ObjectKey(storageKey: string): string {
+  return `files/${path.basename(storageKey)}`;
+}
+
+export async function savePrivateFile(buffer: Buffer, ext: string): Promise<string> {
+  const safeExt = ext.replace(/[^a-zA-Z0-9.]/g, "").slice(0, 12) || ".bin";
+  const storageKey = `${crypto.randomUUID()}${safeExt.startsWith(".") ? safeExt : `.${safeExt}`}`;
+
+  if (getStorageProvider() === "r2") {
+    const { client, bucket } = getR2Client();
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: toR2ObjectKey(storageKey),
+        Body: buffer,
+      })
+    );
+    return storageKey;
+  }
+
   const dir = getFilesDir();
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  const safeExt = ext.replace(/[^a-zA-Z0-9.]/g, "").slice(0, 12) || ".bin";
-  const storageKey = `${crypto.randomUUID()}${safeExt.startsWith(".") ? safeExt : `.${safeExt}`}`;
   const fullPath = path.join(dir, storageKey);
   fs.writeFileSync(fullPath, buffer);
   return storageKey;
 }
 
-export function readPrivateFile(storageKey: string): Buffer | null {
+export async function readPrivateFile(storageKey: string): Promise<Buffer | null> {
   const safeKey = path.basename(storageKey);
+
+  if (getStorageProvider() === "r2") {
+    const { client, bucket } = getR2Client();
+    try {
+      const res = await client.send(
+        new GetObjectCommand({
+          Bucket: bucket,
+          Key: toR2ObjectKey(safeKey),
+        })
+      );
+      if (!res.Body) return null;
+      const bytes = await res.Body.transformToByteArray();
+      return Buffer.from(bytes);
+    } catch {
+      return null;
+    }
+  }
+
   const fullPath = path.join(getFilesDir(), safeKey);
   if (!fs.existsSync(fullPath)) return null;
   return fs.readFileSync(fullPath);
 }
 
-export function deletePrivateFile(storageKey: string): void {
+export async function deletePrivateFile(storageKey: string): Promise<void> {
   const safeKey = path.basename(storageKey);
+
+  if (getStorageProvider() === "r2") {
+    const { client, bucket } = getR2Client();
+    await client
+      .send(
+        new DeleteObjectCommand({
+          Bucket: bucket,
+          Key: toR2ObjectKey(safeKey),
+        })
+      )
+      .catch(() => {});
+    return;
+  }
+
   const fullPath = path.join(getFilesDir(), safeKey);
   if (fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);
   }
 }
 
-export function getPrivateStorageUsedBytes(): number {
+export async function getPrivateStorageUsedBytes(): Promise<number> {
+  if (getStorageProvider() === "r2") {
+    const { client, bucket } = getR2Client();
+    let total = 0;
+    let continuationToken: string | undefined = undefined;
+    do {
+      const res: ListObjectsV2CommandOutput = await client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: "files/",
+          ContinuationToken: continuationToken,
+        })
+      );
+      for (const obj of res.Contents || []) {
+        total += obj.Size || 0;
+      }
+      continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
+    } while (continuationToken);
+    return total;
+  }
+
   const dir = getFilesDir();
   if (!fs.existsSync(dir)) return 0;
   let total = 0;

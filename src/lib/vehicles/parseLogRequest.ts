@@ -54,7 +54,7 @@ export async function parseLogWithOptionalReceipt(
       const ext =
         path.extname(file.name) ||
         (file.type === "application/pdf" ? ".pdf" : ".jpg");
-      const storageKey = savePrivateFile(buffer, ext);
+      const storageKey = await savePrivateFile(buffer, ext);
       return {
         body,
         receipt: {

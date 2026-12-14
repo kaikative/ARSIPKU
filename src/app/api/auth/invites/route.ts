@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     return jsonError("Hanya Admin Keluarga yang dapat mengelola undangan.", 403);
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const invites = db.invites.map(({ tokenHash: _hash, ...rest }) => rest);
   return jsonOk({ invites });
 }
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     now.getTime() + parsed.data.expiresInDays * 24 * 60 * 60 * 1000
   ).toISOString();
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const exists = state.familyMembers.some(
       (m) => m.hasLogin && m.email?.toLowerCase() === email
     );

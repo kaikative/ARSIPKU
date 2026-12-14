@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     ? Math.max(1, Math.min(200, Math.floor(limitRaw)))
     : 50;
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const filtered = prefix
     ? db.activityLogs.filter((entry) => entry.action.startsWith(prefix))
     : db.activityLogs;

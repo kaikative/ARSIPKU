@@ -28,7 +28,7 @@ export async function PATCH(
     return jsonError(parsed.error.issues[0]?.message || "Data kategori tidak valid", 400);
   }
 
-  const updated = updateDatabase((state) => {
+  const updated = await updateDatabase((state) => {
     const category = state.categories.find((c) => c.id === id);
     if (!category) return null;
     if (parsed.data.name !== undefined) category.name = parsed.data.name.trim();
@@ -53,7 +53,7 @@ export async function DELETE(
 
   const { id } = await context.params;
 
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const idx = state.categories.findIndex((c) => c.id === id);
     if (idx === -1) return { error: "Kategori tidak ditemukan.", status: 404 as const };
     const cat = state.categories[idx];

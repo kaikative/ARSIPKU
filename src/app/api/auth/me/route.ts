@@ -4,7 +4,7 @@ import { readDatabase, sanitizeMember } from "@/lib/db/store";
 import { jsonOk } from "@/lib/http";
 
 export async function GET(req: NextRequest) {
-  const db = readDatabase();
+  const db = await readDatabase();
   const initialized = db.familyMembers.some((m) => m.hasLogin);
   const { actor, vaultUnlocked, vaultExpiresAt } = await getActorFromRequest(req);
 

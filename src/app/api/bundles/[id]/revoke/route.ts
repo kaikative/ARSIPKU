@@ -12,7 +12,7 @@ export async function POST(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const bundle = state.shareBundles.find((b) => b.id === id);
     if (!bundle) return { error: "Paket berkas tidak ditemukan.", status: 404 as const };
     if (actor.role !== "admin" && bundle.createdBy !== actor.id) {

@@ -30,7 +30,7 @@ export async function POST(
     return jsonError(parsed.error.issues[0]?.message || "Input watermark tidak valid", 400);
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const doc = db.documents.find((d) => d.id === id);
   if (!doc) return jsonError("Dokumen tidak ditemukan.", 404);
   if (!canReadDocument(actor, doc, { vaultUnlocked })) {
@@ -42,7 +42,7 @@ export async function POST(
   );
   if (!attachment) return jsonError("Lampiran tidak ditemukan.", 404);
 
-  const rawBytes = readPrivateFile(attachment.storageKey);
+  const rawBytes = await readPrivateFile(attachment.storageKey);
   if (!rawBytes) return jsonError("Berkas fisik tidak ditemukan.", 404);
 
   const watermarked = await applyDynamicWatermark(

@@ -15,7 +15,7 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return { error: "Aset tidak ditemukan.", status: 404 as const };
     if (asset.type !== "vehicle") {

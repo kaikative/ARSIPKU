@@ -29,7 +29,7 @@ export async function validateAndSaveAssetPhoto(
   const fallbackExt =
     mime === "image/png" ? ".png" : mime === "image/webp" ? ".webp" : ".jpg";
   const ext = rawExt || fallbackExt;
-  const storageKey = savePrivateFile(buffer, ext);
+  const storageKey = await savePrivateFile(buffer, ext);
 
   return {
     saved: {

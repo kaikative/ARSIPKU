@@ -100,7 +100,7 @@ describe("QR Code Stiker Kendaraan & Catat Cepat", () => {
     });
     fs.writeFileSync(dbPath, JSON.stringify(raw, null, 2), "utf8");
 
-    const db = readDatabase();
+    const db = await readDatabase();
     const backfilled = db.assets.find((a) => a.id === "legacy-veh-1");
     expect(backfilled?.qrToken).toBeTruthy();
   });

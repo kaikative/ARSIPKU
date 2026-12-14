@@ -85,7 +85,7 @@ export async function getActorFromRequest(
     return { actor: null, vaultUnlocked: false, vaultExpiresAt: null };
   }
 
-  const db = readDatabase();
+  const db = await readDatabase();
   const actor = db.familyMembers.find((m) => m.id === memberId && m.hasLogin) ?? null;
   if (!actor) {
     return { actor: null, vaultUnlocked: false, vaultExpiresAt: null };

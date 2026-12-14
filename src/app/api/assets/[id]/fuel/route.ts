@@ -31,7 +31,7 @@ export async function GET(
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = readDatabase();
+  const db = await readDatabase();
   const asset = db.assets.find((a) => a.id === id);
   if (!asset) return jsonError("Aset tidak ditemukan.", 404);
   if (asset.type !== "vehicle") {
@@ -72,12 +72,12 @@ export async function POST(
 
   const parsed = createFuelSchema.safeParse(parsedReq.body);
   if (!parsed.success) {
-    if (parsedReq.receipt) deletePrivateFile(parsedReq.receipt.storageKey);
+    if (parsedReq.receipt) await deletePrivateFile(parsedReq.receipt.storageKey);
     return jsonError(parsed.error.issues[0]?.message || "Data BBM tidak valid", 400);
   }
 
   const now = new Date().toISOString();
-  const result = updateDatabase((state) => {
+  const result = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return { error: "Aset tidak ditemukan.", status: 404 as const };
     if (asset.type !== "vehicle") {
@@ -125,7 +125,7 @@ export async function POST(
   });
 
   if ("error" in result) {
-    if (parsedReq.receipt) deletePrivateFile(parsedReq.receipt.storageKey);
+    if (parsedReq.receipt) await deletePrivateFile(parsedReq.receipt.storageKey);
     return jsonError(result.error || "Gagal menyimpan catatan BBM", result.status);
   }
 
