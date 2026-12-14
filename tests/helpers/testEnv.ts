@@ -7,6 +7,19 @@ export function createIsolatedDataDir(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "arsipku-test-"));
   process.env.ARSIPKU_DATA_DIR = dir;
   process.env.ARSIPKU_SESSION_SECRET = "test-secret-arsipku-minimal-32-chars-ok";
+  for (const key of [
+    "DATABASE_URL",
+    "R2_BUCKET_NAME",
+    "R2_ACCOUNT_ID",
+    "R2_ENDPOINT",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "AWS_ENDPOINT_URL_S3",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+  ]) {
+    delete process.env[key];
+  }
   return dir;
 }
 

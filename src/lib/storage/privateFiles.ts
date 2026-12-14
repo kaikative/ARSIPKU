@@ -14,53 +14,73 @@ import { signPayload, verifySignedPayload, type SignedPayload } from "@/lib/cryp
 import { getDataDir } from "@/lib/db/store";
 import type { Asset } from "@/lib/types";
 
-export type StorageProvider = "r2" | "local";
+export type StorageProvider = "r2" | "s3" | "local";
 
-const globalR2 = globalThis as unknown as {
-  __arsipkuR2Client?: S3Client;
-  __arsipkuR2Key?: string;
+const globalS3 = globalThis as unknown as {
+  __arsipkuS3Client?: S3Client;
+  __arsipkuS3Key?: string;
 };
 
 export function getStorageProvider(): StorageProvider {
-  const bucket = process.env.R2_BUCKET_NAME?.trim();
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
-  const endpointOrAccount =
+  const r2Bucket = process.env.R2_BUCKET_NAME?.trim();
+  const r2Key = process.env.R2_ACCESS_KEY_ID?.trim();
+  const r2Secret = process.env.R2_SECRET_ACCESS_KEY?.trim();
+  const r2EndpointOrAccount =
     process.env.R2_ENDPOINT?.trim() || process.env.R2_ACCOUNT_ID?.trim();
 
-  if (bucket && accessKeyId && secretAccessKey && endpointOrAccount) {
+  if (r2Bucket && r2Key && r2Secret && r2EndpointOrAccount) {
     return "r2";
   }
+
+  const s3Endpoint = process.env.AWS_ENDPOINT_URL_S3?.trim();
+  const s3Key = process.env.AWS_ACCESS_KEY_ID?.trim();
+  const s3Secret = process.env.AWS_SECRET_ACCESS_KEY?.trim();
+  if (s3Endpoint && s3Key && s3Secret) {
+    return "s3";
+  }
+
   return "local";
 }
 
-function getR2Client(): { client: S3Client; bucket: string } {
-  const bucket = process.env.R2_BUCKET_NAME?.trim() || "";
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim() || "";
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim() || "";
-  const accountId = process.env.R2_ACCOUNT_ID?.trim() || "";
-  const endpoint =
-    process.env.R2_ENDPOINT?.trim() ||
-    `https://${accountId}.r2.cloudflarestorage.com`;
+function getS3Target(): { client: S3Client; bucket: string } {
+  const provider = getStorageProvider();
+  const isR2 = provider === "r2";
 
-  const cacheKey = `${endpoint}|${bucket}|${accessKeyId}`;
-  if (!globalR2.__arsipkuR2Client || globalR2.__arsipkuR2Key !== cacheKey) {
-    globalR2.__arsipkuR2Client = new S3Client({
-      region: "auto",
+  const bucket = isR2
+    ? process.env.R2_BUCKET_NAME?.trim() || ""
+    : process.env.S3_BUCKET_NAME?.trim() || "uploads";
+  const accessKeyId = (
+    isR2 ? process.env.R2_ACCESS_KEY_ID : process.env.AWS_ACCESS_KEY_ID
+  )?.trim() || "";
+  const secretAccessKey = (
+    isR2 ? process.env.R2_SECRET_ACCESS_KEY : process.env.AWS_SECRET_ACCESS_KEY
+  )?.trim() || "";
+  const accountId = process.env.R2_ACCOUNT_ID?.trim() || "";
+  const endpoint = isR2
+    ? process.env.R2_ENDPOINT?.trim() ||
+      `https://${accountId}.r2.cloudflarestorage.com`
+    : process.env.AWS_ENDPOINT_URL_S3?.trim() || "";
+  const region = isR2 ? "auto" : process.env.AWS_REGION?.trim() || "auto";
+
+  const cacheKey = `${provider}|${endpoint}|${bucket}|${accessKeyId}|${region}`;
+  if (!globalS3.__arsipkuS3Client || globalS3.__arsipkuS3Key !== cacheKey) {
+    globalS3.__arsipkuS3Client = new S3Client({
+      region,
       endpoint,
+      forcePathStyle: !isR2,
       credentials: { accessKeyId, secretAccessKey },
     });
-    globalR2.__arsipkuR2Key = cacheKey;
+    globalS3.__arsipkuS3Key = cacheKey;
   }
 
-  return { client: globalR2.__arsipkuR2Client, bucket };
+  return { client: globalS3.__arsipkuS3Client, bucket };
 }
 
 function getFilesDir(): string {
   return path.join(getDataDir(), "files");
 }
 
-function toR2ObjectKey(storageKey: string): string {
+function toObjectKey(storageKey: string): string {
   return `files/${path.basename(storageKey)}`;
 }
 
@@ -68,12 +88,12 @@ export async function savePrivateFile(buffer: Buffer, ext: string): Promise<stri
   const safeExt = ext.replace(/[^a-zA-Z0-9.]/g, "").slice(0, 12) || ".bin";
   const storageKey = `${crypto.randomUUID()}${safeExt.startsWith(".") ? safeExt : `.${safeExt}`}`;
 
-  if (getStorageProvider() === "r2") {
-    const { client, bucket } = getR2Client();
+  if (getStorageProvider() !== "local") {
+    const { client, bucket } = getS3Target();
     await client.send(
       new PutObjectCommand({
         Bucket: bucket,
-        Key: toR2ObjectKey(storageKey),
+        Key: toObjectKey(storageKey),
         Body: buffer,
       })
     );
@@ -92,13 +112,13 @@ export async function savePrivateFile(buffer: Buffer, ext: string): Promise<stri
 export async function readPrivateFile(storageKey: string): Promise<Buffer | null> {
   const safeKey = path.basename(storageKey);
 
-  if (getStorageProvider() === "r2") {
-    const { client, bucket } = getR2Client();
+  if (getStorageProvider() !== "local") {
+    const { client, bucket } = getS3Target();
     try {
       const res = await client.send(
         new GetObjectCommand({
           Bucket: bucket,
-          Key: toR2ObjectKey(safeKey),
+          Key: toObjectKey(safeKey),
         })
       );
       if (!res.Body) return null;
@@ -117,13 +137,13 @@ export async function readPrivateFile(storageKey: string): Promise<Buffer | null
 export async function deletePrivateFile(storageKey: string): Promise<void> {
   const safeKey = path.basename(storageKey);
 
-  if (getStorageProvider() === "r2") {
-    const { client, bucket } = getR2Client();
+  if (getStorageProvider() !== "local") {
+    const { client, bucket } = getS3Target();
     await client
       .send(
         new DeleteObjectCommand({
           Bucket: bucket,
-          Key: toR2ObjectKey(safeKey),
+          Key: toObjectKey(safeKey),
         })
       )
       .catch(() => {});
@@ -137,8 +157,8 @@ export async function deletePrivateFile(storageKey: string): Promise<void> {
 }
 
 export async function getPrivateStorageUsedBytes(): Promise<number> {
-  if (getStorageProvider() === "r2") {
-    const { client, bucket } = getR2Client();
+  if (getStorageProvider() !== "local") {
+    const { client, bucket } = getS3Target();
     let total = 0;
     let continuationToken: string | undefined = undefined;
     do {

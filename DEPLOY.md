@@ -12,7 +12,12 @@ Kombinasi **Vercel Hobby (Gratis)** + **Neon PostgreSQL (Gratis 500 MB)** + **Cl
 
 ---
 
-## Langkah 2: Siapkan Bucket Privat di Cloudflare R2
+## Langkah 2: Siapkan Object Storage (Pilih Salah Satu)
+
+### Opsi A: Neon Object Storage (Otomatis Terhubung via `neon init`)
+Jika Anda sudah menjalankan `neon init` pada proyek Neon Anda, bucket privat **`uploads`** dan kredensial S3-nya (`AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`) otomatis ditarik ke `.env.local` dan siap langsung dipakai oleh ARSIPKU tanpa setup Cloudflare.
+
+### Opsi B: Cloudflare R2 (10 GB Gratis, \$0 Egress)
 1. Masuk ke [dash.cloudflare.com](https://dash.cloudflare.com), buka menu **R2 Object Storage**.
 2. Aktifkan R2 (membutuhkan verifikasi kartu debit/kredit online atau PayPal; tetap **\$0/bulan** selama pemakaian <= 10 GB dan tidak memakai akses publik berlebihan).
 3. Klik **Create bucket**, beri nama misalnya `arsipku-private` (biarkan akses publik **OFF / Private** karena seluruh file disajikan lewat *signed URL* terautentikasi `/api/files/[token]`).
@@ -29,10 +34,7 @@ Kombinasi **Vercel Hobby (Gratis)** + **Neon PostgreSQL (Gratis 500 MB)** + **Cl
    - `ARSIPKU_SESSION_SECRET`: string acak minimal 32 karakter (`openssl rand -hex 32`)
    - `CRON_SECRET`: string acak minimal 24 karakter untuk keamanan cron harian
    - `DATABASE_URL`: Connection String dari Neon PostgreSQL
-   - `R2_ACCOUNT_ID`: Account ID Cloudflare
-   - `R2_BUCKET_NAME`: `arsipku-private`
-   - `R2_ACCESS_KEY_ID`: Access Key ID R2
-   - `R2_SECRET_ACCESS_KEY`: Secret Access Key R2
+   - Untuk Storage, pilih **Opsi B Cloudflare R2** (`R2_ACCOUNT_ID`, `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) **atau Opsi A Neon Object Storage** (`AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, opsional `S3_BUCKET_NAME=uploads`)
    - *(Opsional)* `GEMINI_API_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, `TELEGRAM_BOT_TOKEN`
 4. Klik **Deploy**. File `vercel.json` otomatis menjadwalkan pengingat jatuh tempo harian ke `/api/cron/reminders` setiap pukul 08:00 WIB (`0 1 * * *` UTC).
 

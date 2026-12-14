@@ -40,6 +40,9 @@ describe("Cloud Adapters (Neon/R2) & Production Hardening", () => {
     const prevAcc = process.env.R2_ACCOUNT_ID;
     const prevKey = process.env.R2_ACCESS_KEY_ID;
     const prevSec = process.env.R2_SECRET_ACCESS_KEY;
+    const prevS3Endpoint = process.env.AWS_ENDPOINT_URL_S3;
+    const prevS3Key = process.env.AWS_ACCESS_KEY_ID;
+    const prevS3Sec = process.env.AWS_SECRET_ACCESS_KEY;
 
     try {
       delete process.env.DATABASE_URL;
@@ -56,6 +59,11 @@ describe("Cloud Adapters (Neon/R2) & Production Hardening", () => {
       await deletePrivateFile(key);
       expect(await readPrivateFile(key)).toBeNull();
       expect(await getPrivateStorageUsedBytes()).toBe(0);
+
+      process.env.AWS_ENDPOINT_URL_S3 = "https://storage.neon.example";
+      process.env.AWS_ACCESS_KEY_ID = "awskey";
+      process.env.AWS_SECRET_ACCESS_KEY = "awssec";
+      expect(getStorageProvider()).toBe("s3");
 
       process.env.DATABASE_URL = "postgresql://user:pass@localhost:5432/db";
       process.env.R2_BUCKET_NAME = "arsipku-private";
@@ -75,6 +83,12 @@ describe("Cloud Adapters (Neon/R2) & Production Hardening", () => {
       else delete process.env.R2_ACCESS_KEY_ID;
       if (prevSec !== undefined) process.env.R2_SECRET_ACCESS_KEY = prevSec;
       else delete process.env.R2_SECRET_ACCESS_KEY;
+      if (prevS3Endpoint !== undefined) process.env.AWS_ENDPOINT_URL_S3 = prevS3Endpoint;
+      else delete process.env.AWS_ENDPOINT_URL_S3;
+      if (prevS3Key !== undefined) process.env.AWS_ACCESS_KEY_ID = prevS3Key;
+      else delete process.env.AWS_ACCESS_KEY_ID;
+      if (prevS3Sec !== undefined) process.env.AWS_SECRET_ACCESS_KEY = prevS3Sec;
+      else delete process.env.AWS_SECRET_ACCESS_KEY;
     }
   });
 
