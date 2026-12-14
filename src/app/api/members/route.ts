@@ -14,10 +14,10 @@ const createProfileSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   const members = db.familyMembers.map(sanitizeMember);
   return jsonOk({ members });
 }

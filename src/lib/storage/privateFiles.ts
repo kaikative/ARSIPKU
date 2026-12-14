@@ -16,9 +16,12 @@ import type { Asset } from "@/lib/types";
 
 export type StorageProvider = "r2" | "s3" | "local";
 
+const STORAGE_USAGE_CACHE_TTL_MS = 60_000;
+
 const globalS3 = globalThis as unknown as {
   __arsipkuS3Client?: S3Client;
   __arsipkuS3Key?: string;
+  __arsipkuStorageUsage?: { cacheKey: string; bytes: number; expiresAt: number };
 };
 
 export function getStorageProvider(): StorageProvider {
@@ -97,6 +100,7 @@ export async function savePrivateFile(buffer: Buffer, ext: string): Promise<stri
         Body: buffer,
       })
     );
+    globalS3.__arsipkuStorageUsage = undefined;
     return storageKey;
   }
 
@@ -147,6 +151,7 @@ export async function deletePrivateFile(storageKey: string): Promise<void> {
         })
       )
       .catch(() => {});
+    globalS3.__arsipkuStorageUsage = undefined;
     return;
   }
 
@@ -159,6 +164,12 @@ export async function deletePrivateFile(storageKey: string): Promise<void> {
 export async function getPrivateStorageUsedBytes(): Promise<number> {
   if (getStorageProvider() !== "local") {
     const { client, bucket } = getS3Target();
+    const cacheKey = globalS3.__arsipkuS3Key || bucket;
+    const cached = globalS3.__arsipkuStorageUsage;
+    if (cached && cached.cacheKey === cacheKey && Date.now() < cached.expiresAt) {
+      return cached.bytes;
+    }
+
     let total = 0;
     let continuationToken: string | undefined = undefined;
     do {
@@ -174,6 +185,11 @@ export async function getPrivateStorageUsedBytes(): Promise<number> {
       }
       continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
     } while (continuationToken);
+    globalS3.__arsipkuStorageUsage = {
+      cacheKey,
+      bytes: total,
+      expiresAt: Date.now() + STORAGE_USAGE_CACHE_TTL_MS,
+    };
     return total;
   }
 

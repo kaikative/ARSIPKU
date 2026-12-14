@@ -7,7 +7,7 @@ import {
 } from "@/lib/constants";
 import { signPayload, verifySignedPayload, type SignedPayload } from "@/lib/crypto";
 import { readDatabase } from "@/lib/db/store";
-import type { FamilyMember } from "@/lib/types";
+import type { DatabaseState, FamilyMember } from "@/lib/types";
 
 interface SessionPayload extends SignedPayload {
   memberId: string;
@@ -66,8 +66,14 @@ export function getVaultCookieOptions() {
 }
 
 export async function getActorFromRequest(
-  req?: NextRequest
-): Promise<{ actor: FamilyMember | null; vaultUnlocked: boolean; vaultExpiresAt: number | null }> {
+  req?: NextRequest,
+  existingDb?: DatabaseState
+): Promise<{
+  actor: FamilyMember | null;
+  vaultUnlocked: boolean;
+  vaultExpiresAt: number | null;
+  db: DatabaseState | null;
+}> {
   let sessionToken: string | undefined;
   let vaultToken: string | undefined;
 
@@ -82,17 +88,22 @@ export async function getActorFromRequest(
 
   const memberId = verifySessionToken(sessionToken);
   if (!memberId) {
-    return { actor: null, vaultUnlocked: false, vaultExpiresAt: null };
+    return {
+      actor: null,
+      vaultUnlocked: false,
+      vaultExpiresAt: null,
+      db: existingDb ?? null,
+    };
   }
 
-  const db = await readDatabase();
+  const db = existingDb ?? (await readDatabase());
   const actor = db.familyMembers.find((m) => m.id === memberId && m.hasLogin) ?? null;
   if (!actor) {
-    return { actor: null, vaultUnlocked: false, vaultExpiresAt: null };
+    return { actor: null, vaultUnlocked: false, vaultExpiresAt: null, db };
   }
 
   if (actor.role !== "admin") {
-    return { actor, vaultUnlocked: false, vaultExpiresAt: null };
+    return { actor, vaultUnlocked: false, vaultExpiresAt: null, db };
   }
 
   const vaultStatus = verifyVaultToken(vaultToken, actor.id);
@@ -100,5 +111,6 @@ export async function getActorFromRequest(
     actor,
     vaultUnlocked: vaultStatus.unlocked,
     vaultExpiresAt: vaultStatus.expiresAt,
+    db,
   };
 }

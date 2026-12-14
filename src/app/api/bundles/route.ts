@@ -20,10 +20,10 @@ const createBundleSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   const bundles = db.shareBundles
     .filter((b) => actor.role === "admin" || b.createdBy === actor.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))

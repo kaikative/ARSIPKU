@@ -4,7 +4,7 @@ import { readDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 
 export async function GET(req: NextRequest) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
   if (actor.role !== "admin") {
     return jsonError("Hanya Admin Keluarga yang dapat melihat riwayat aktivitas.", 403);
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     ? Math.max(1, Math.min(200, Math.floor(limitRaw)))
     : 50;
 
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   const filtered = prefix
     ? db.activityLogs.filter((entry) => entry.action.startsWith(prefix))
     : db.activityLogs;

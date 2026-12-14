@@ -26,10 +26,10 @@ const assetSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   return jsonOk({
     assets: db.assets.map((asset) => attachAssetPhotoUrl(asset, actor.id)),
   });

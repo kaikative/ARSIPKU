@@ -6,7 +6,7 @@ import { jsonOk } from "@/lib/http";
 export async function GET(req: NextRequest) {
   const db = await readDatabase();
   const initialized = db.familyMembers.some((m) => m.hasLogin);
-  const { actor, vaultUnlocked, vaultExpiresAt } = await getActorFromRequest(req);
+  const { actor, vaultUnlocked, vaultExpiresAt } = await getActorFromRequest(req, db);
 
   if (!actor) {
     return jsonOk({

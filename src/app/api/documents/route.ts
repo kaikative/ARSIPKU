@@ -33,7 +33,7 @@ const createDocumentSchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const sp = req.nextUrl.searchParams;
@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
     emergencyOnly: sp.get("emergencyOnly") === "1",
   };
 
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   const attachmentCountMap = new Map<string, number>();
   for (const att of db.attachments) {
     attachmentCountMap.set(
