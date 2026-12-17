@@ -11,6 +11,7 @@ import { attachAssetPhotoUrl, deletePrivateFile } from "@/lib/storage/privateFil
 
 const assetSchema = z.object({
   type: z.enum(["vehicle", "property", "electronics"]),
+  vehicleCategory: z.enum(["motorcycle", "car"]).nullable().optional(),
   name: z.string().min(2, "Nama aset minimal 2 karakter"),
   plateNumber: z.string().nullable().optional(),
   year: z.number().int().min(1900).max(2100).nullable().optional(),
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
       const intervalStr = formData.get("maintenanceIntervalMonths");
       rawBody = {
         type: formData.get("type"),
+        vehicleCategory: formData.get("vehicleCategory") || null,
         name: formData.get("name"),
         plateNumber: formData.get("plateNumber") || null,
         year: typeof yearStr === "string" && yearStr ? Number(yearStr) : null,
@@ -98,6 +100,8 @@ export async function POST(req: NextRequest) {
     const item = {
       id: crypto.randomUUID(),
       type: parsed.data.type,
+      vehicleCategory:
+        parsed.data.type === "vehicle" ? parsed.data.vehicleCategory ?? null : null,
       name: parsed.data.name.trim(),
       plateNumber: parsed.data.plateNumber?.trim() || null,
       year: parsed.data.year ?? null,

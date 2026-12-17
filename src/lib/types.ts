@@ -1,5 +1,6 @@
 export type FamilyRole = "admin" | "member";
 export type AssetType = "vehicle" | "property" | "electronics";
+export type VehicleCategory = "motorcycle" | "car";
 export type DocumentVisibility = "family_shared" | "owner_only" | "vault_only";
 export type RenewalCycle = "none" | "annual" | "five_year" | "custom_months";
 
@@ -44,6 +45,7 @@ export interface Category {
 export interface Asset {
   id: string;
   type: AssetType;
+  vehicleCategory?: VehicleCategory | null;
   name: string;
   plateNumber: string | null;
   year: number | null;
@@ -249,6 +251,7 @@ export interface DatabaseState {
   vehicleServiceLogs: VehicleServiceLog[];
   vehicleFuelLogs: VehicleFuelLog[];
   fuelPricePresets?: FuelPricePreset[];
+  fuelStations?: string[];
   activityLogs: ActivityLogEntry[];
   pushSubscriptions: PushSubscriptionRecord[];
 }

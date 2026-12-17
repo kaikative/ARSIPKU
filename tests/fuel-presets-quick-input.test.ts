@@ -11,6 +11,7 @@ import { POST as bootstrapAdmin } from "@/app/api/auth/bootstrap/route";
 import { POST as createInvite } from "@/app/api/auth/invites/route";
 import { POST as acceptInvite } from "@/app/api/auth/accept-invite/route";
 import { POST as createAsset } from "@/app/api/assets/route";
+import { PATCH as updateAsset } from "@/app/api/assets/[id]/route";
 import {
   GET as listFuelPresets,
   POST as createFuelPreset,
@@ -20,12 +21,25 @@ import {
   DELETE as deleteFuelPreset,
 } from "@/app/api/vehicles/fuel-presets/[id]/route";
 import {
+  GET as listFuelStations,
+  POST as createFuelStation,
+} from "@/app/api/vehicles/fuel-stations/route";
+import {
   GET as listFuel,
   POST as createFuel,
 } from "@/app/api/assets/[id]/fuel/route";
+import { PATCH as updateFuel } from "@/app/api/assets/[id]/fuel/[logId]/route";
 import {
+  formatNumberDots,
+  formatRupiah,
+  parseFormattedInt,
+} from "@/lib/format";
+import {
+  addUniqueFuelStation,
   computeFuelLitersFromCost,
   computeVehicleFuelAnalytics,
+  getQuickFuelAmountsForVehicle,
+  resolveVehicleCategory,
 } from "@/lib/vehicles/logbook";
 
 describe("Isi Bensin Cepat & Pengaturan Harga BBM", () => {
@@ -386,5 +400,125 @@ describe("Isi Bensin Cepat & Pengaturan Harga BBM", () => {
     expect(sampleAnalytics.monthlyFuelSpend.find((m) => m.monthKey === "2026-10")?.cost).toBe(40000);
     expect(sampleAnalytics.monthlyFuelSpend.find((m) => m.monthKey === "2026-12")?.cost).toBe(158000);
     expect(sampleAnalytics.byFuelType[0].fuelType).toBe("Pertamax");
+  });
+
+  it("mendukung edit riwayat BBM (PATCH), riwayat SPBU tersimpan, vehicleCategory Motor/Mobil, serta format akunting Rp. dan odometer", async () => {
+    // Format akunting & parser
+    expect(formatRupiah(150000)).toBe("Rp. 150.000");
+    expect(formatNumberDots(45400)).toBe("45.400");
+    expect(formatNumberDots("")).toBe("");
+    expect(parseFormattedInt("Rp. 150.000")).toBe(150000);
+    expect(parseFormattedInt("45.400")).toBe(45400);
+    expect(parseFormattedInt("")).toBeNull();
+
+    // Deteksi Motor vs Mobil + batas nominal cepat
+    expect(resolveVehicleCategory({ name: "Honda Vario 160", brandModel: null, vehicleCategory: null })).toBe("motorcycle");
+    expect(resolveVehicleCategory({ name: "Toyota Avanza", brandModel: null, vehicleCategory: null })).toBe("car");
+    expect(resolveVehicleCategory({ name: "Kendaraan Keluarga", brandModel: null, vehicleCategory: "motorcycle" })).toBe("motorcycle");
+
+    const motorAmounts = getQuickFuelAmountsForVehicle("motorcycle");
+    expect(Math.max(...motorAmounts)).toBe(50000);
+    const carAmounts = getQuickFuelAmountsForVehicle("car");
+    expect(Math.max(...carAmounts)).toBe(300000);
+
+    expect(addUniqueFuelStation(["SPBU Pertamina 34"], "spbu pertamina 34")).toEqual([
+      "SPBU Pertamina 34",
+    ]);
+    expect(addUniqueFuelStation([], "SPBU")).toEqual([]);
+
+    // Asset vehicleCategory persist on POST & PATCH
+    const carAssetRes = await createAsset(
+      buildJsonRequest(
+        "http://localhost/api/assets",
+        "POST",
+        { type: "vehicle", vehicleCategory: "car", name: "Brio Kuning" },
+        adminCookies
+      )
+    );
+    expect(carAssetRes.status).toBe(201);
+    const carAsset = (await carAssetRes.json()).asset;
+    expect(carAsset.vehicleCategory).toBe("car");
+
+    const patchAssetRes = await updateAsset(
+      buildJsonRequest(
+        `http://localhost/api/assets/${carAsset.id}`,
+        "PATCH",
+        { vehicleCategory: "motorcycle" },
+        adminCookies
+      ),
+      { params: Promise.resolve({ id: carAsset.id }) }
+    );
+    expect(patchAssetRes.status).toBe(200);
+    expect((await patchAssetRes.json()).asset.vehicleCategory).toBe("motorcycle");
+
+    // Riwayat SPBU API + auto-simpan saat isi bensin & edit BBM
+    const anonStation = await listFuelStations(
+      buildGetRequest("http://localhost/api/vehicles/fuel-stations")
+    );
+    expect(anonStation.status).toBe(401);
+
+    const addStationRes = await createFuelStation(
+      buildJsonRequest(
+        "http://localhost/api/vehicles/fuel-stations",
+        "POST",
+        { name: "Shell Kalimalang" },
+        memberCookies
+      )
+    );
+    expect(addStationRes.status).toBe(201);
+    expect((await addStationRes.json()).stations).toContain("Shell Kalimalang");
+
+    const fillRes = await createFuel(
+      buildJsonRequest(
+        `http://localhost/api/assets/${vehicleId}/fuel`,
+        "POST",
+        {
+          fuelDate: "2026-12-10",
+          stationName: "SPBU Pertamina 34.171",
+          fuelType: "Pertalite",
+          totalCost: 20000,
+          odometerKm: 12000,
+        },
+        memberCookies
+      ),
+      { params: Promise.resolve({ id: vehicleId }) }
+    );
+    expect(fillRes.status).toBe(201);
+    const createdLog = (await fillRes.json()).fuelLog;
+    expect(createdLog.liters).toBe(2);
+
+    // Edit BBM oleh Member: ubah totalCost ke 30000 tanpa liters -> auto recalc 3 L + update station + kembalikan fuelAnalytics
+    const editRes = await updateFuel(
+      buildJsonRequest(
+        `http://localhost/api/assets/${vehicleId}/fuel/${createdLog.id}`,
+        "PATCH",
+        {
+          fuelDate: "2026-12-09",
+          stationName: "SPBU Jl. Ahmad Yani",
+          totalCost: 30000,
+          liters: null,
+          odometerKm: 12150,
+          notes: "Input susulan kemarin",
+        },
+        memberCookies
+      ),
+      { params: Promise.resolve({ id: vehicleId, logId: createdLog.id }) }
+    );
+    expect(editRes.status).toBe(200);
+    const edited = await editRes.json();
+    expect(edited.fuelLog.totalCost).toBe(30000);
+    expect(edited.fuelLog.liters).toBe(3);
+    expect(edited.fuelLog.fuelDate).toBe("2026-12-09");
+    expect(edited.fuelLog.stationName).toBe("SPBU Jl. Ahmad Yani");
+    expect(edited.fuelLog.odometerKm).toBe(12150);
+    expect(edited.fuelAnalytics.allTimeFuelCost).toBe(30000);
+
+    const stationsAfterRes = await listFuelStations(
+      buildGetRequest("http://localhost/api/vehicles/fuel-stations", memberCookies)
+    );
+    const stationsList: string[] = (await stationsAfterRes.json()).stations;
+    expect(stationsList).toContain("Shell Kalimalang");
+    expect(stationsList).toContain("SPBU Pertamina 34.171");
+    expect(stationsList).toContain("SPBU Jl. Ahmad Yani");
   });
 });

@@ -4,7 +4,10 @@ import crypto from "crypto";
 import { Pool } from "pg";
 import { DEFAULT_INDONESIAN_CATEGORIES } from "@/lib/constants";
 import { generateToken } from "@/lib/crypto";
-import { DEFAULT_FUEL_PRICE_PRESETS } from "@/lib/vehicles/logbook";
+import {
+  addUniqueFuelStation,
+  DEFAULT_FUEL_PRICE_PRESETS,
+} from "@/lib/vehicles/logbook";
 import type {
   Category,
   DatabaseState,
@@ -75,6 +78,7 @@ function createInitialState(): DatabaseState {
     vehicleServiceLogs: [],
     vehicleFuelLogs: [],
     fuelPricePresets,
+    fuelStations: [],
     activityLogs: [],
     pushSubscriptions: [],
   };
@@ -139,6 +143,14 @@ function normalizeState(state: DatabaseState): boolean {
   }
   if (!Array.isArray(state.vehicleFuelLogs)) {
     state.vehicleFuelLogs = [];
+    dirty = true;
+  }
+  if (!Array.isArray(state.fuelStations)) {
+    let seeded: string[] = [];
+    for (const log of state.vehicleFuelLogs) {
+      seeded = addUniqueFuelStation(seeded, log.stationName || "");
+    }
+    state.fuelStations = seeded;
     dirty = true;
   }
   if (!Array.isArray(state.activityLogs)) {

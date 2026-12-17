@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { formatRupiah } from "@/lib/format";
 import {
   ChartContainer,
   ChartLegend,
@@ -168,7 +169,7 @@ export function DashboardAnalyticsCharts({
                       <div className="flex w-full items-center justify-between gap-3">
                         <span className="text-muted-foreground">{name}</span>
                         <span className="tabular-nums font-medium">
-                          Rp {Number(val || 0).toLocaleString("id-ID")}
+                          {formatRupiah(Number(val || 0))}
                         </span>
                       </div>
                     )}

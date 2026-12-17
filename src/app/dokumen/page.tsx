@@ -6,15 +6,29 @@ import { AppShell } from "@/components/AppShell";
 import { CameraScanIcon } from "@/components/Icons";
 import { MergePdfModal, type MergeCandidateDoc } from "@/components/MergePdfModal";
 import { PdfViewer } from "@/components/PdfViewer";
+import { Button } from "@/components/ui/button";
+import { CreatableCombobox } from "@/components/ui/creatable-combobox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import type {
   Asset,
+  AssetType,
   Category,
   DocumentAttachment,
   DocumentRecord,
   DocumentVisibility,
   PublicFamilyMember,
   RenewalCycle,
+  VehicleCategory,
 } from "@/lib/types";
 
 interface DocumentListItem extends DocumentRecord {
@@ -121,6 +135,94 @@ function DokumenContent() {
   const [selectMode, setSelectMode] = useState(false);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
   const [showMergeModal, setShowMergeModal] = useState(false);
+
+  // Dialog Tambah Cepat (TomSelect-style) untuk Pemilik Anggota & Aset
+  const [newMemberModalOpen, setNewMemberModalOpen] = useState(false);
+  const [newMemberName, setNewMemberName] = useState("");
+  const [newMemberRel, setNewMemberRel] = useState("Anggota Keluarga");
+  const [savingNewMember, setSavingNewMember] = useState(false);
+
+  const [newAssetModalOpen, setNewAssetModalOpen] = useState(false);
+  const [newAssetType, setNewAssetType] = useState<AssetType>("vehicle");
+  const [newAssetVehicleCat, setNewAssetVehicleCat] = useState<VehicleCategory>("motorcycle");
+  const [newAssetName, setNewAssetName] = useState("");
+  const [newAssetExtra, setNewAssetExtra] = useState("");
+  const [savingNewAsset, setSavingNewAsset] = useState(false);
+
+  async function handleQuickCreateCategory(name: string) {
+    const res = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setFormError(data.error || "Gagal menambah kategori Bantex.");
+      return;
+    }
+    setCategories((prev) => [...prev, data.category]);
+    setCategoryId(data.category.id);
+  }
+
+  async function handleQuickCreateMember(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newMemberName.trim()) return;
+    setSavingNewMember(true);
+    try {
+      const res = await fetch("/api/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: newMemberName.trim(),
+          relationship: newMemberRel.trim() || "Anggota Keluarga",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFormError(data.error || "Gagal menambah anggota keluarga.");
+        return;
+      }
+      setMembers((prev) => [...prev, data.member]);
+      setOwnerId(data.member.id);
+      setNewMemberModalOpen(false);
+      setNewMemberName("");
+    } finally {
+      setSavingNewMember(false);
+    }
+  }
+
+  async function handleQuickCreateAsset(e: React.FormEvent) {
+    e.preventDefault();
+    if (!newAssetName.trim()) return;
+    setSavingNewAsset(true);
+    try {
+      const payload = {
+        type: newAssetType,
+        vehicleCategory: newAssetType === "vehicle" ? newAssetVehicleCat : null,
+        name: newAssetName.trim(),
+        plateNumber: newAssetType === "vehicle" ? newAssetExtra.trim() || null : null,
+        address: newAssetType === "property" ? newAssetExtra.trim() || null : null,
+        brandModel: newAssetType === "electronics" ? newAssetExtra.trim() || null : null,
+      };
+      const res = await fetch("/api/assets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFormError(data.error || "Gagal menambah aset.");
+        return;
+      }
+      setAssets((prev) => [...prev, data.asset]);
+      setAssetId(data.asset.id);
+      setNewAssetModalOpen(false);
+      setNewAssetName("");
+      setNewAssetExtra("");
+    } finally {
+      setSavingNewAsset(false);
+    }
+  }
 
   function toggleSelectDoc(docId: string) {
     setSelectedDocIds((prev) =>
@@ -1015,58 +1117,78 @@ function DokumenContent() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="new-cat" className="block text-xs font-semibold mb-1">
+                  <label className="block text-xs font-semibold mb-1">
                     Kategori Bantex
                   </label>
-                  <select
-                    id="new-cat"
-                    required
+                  <CreatableCombobox
+                    ariaLabel="Kategori Bantex"
+                    options={categories.map((c) => ({ value: c.id, label: c.name }))}
                     value={categoryId}
-                    onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setCategoryId}
+                    placeholder="Pilih kategori Bantex..."
+                    searchPlaceholder="Cari kategori Bantex..."
+                    allowCreate={me?.role === "admin"}
+                    createLabel={(q) => `Tambah Kategori "${q}"`}
+                    onCreateNew={handleQuickCreateCategory}
+                  />
                 </div>
                 <div>
-                  <label htmlFor="new-owner" className="block text-xs font-semibold mb-1">
+                  <label className="block text-xs font-semibold mb-1">
                     Pemilik Dokumen
                   </label>
-                  <select
-                    id="new-owner"
-                    required
+                  <CreatableCombobox
+                    ariaLabel="Pemilik Dokumen"
+                    options={members.map((m) => ({
+                      value: m.id,
+                      label: m.fullName,
+                      description: m.relationship,
+                    }))}
                     value={ownerId}
-                    onChange={(e) => setOwnerId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
-                  >
-                    {members.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.fullName} ({m.relationship})
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setOwnerId}
+                    placeholder="Pilih pemilik dokumen..."
+                    searchPlaceholder="Cari anggota keluarga..."
+                    allowCreate={me?.role === "admin"}
+                    createLabel={(q) => `Tambah Anggota "${q}"`}
+                    onCreateNew={(q) => {
+                      setNewMemberName(q);
+                      setNewMemberRel("Anggota Keluarga");
+                      setNewMemberModalOpen(true);
+                    }}
+                  />
                 </div>
                 <div>
-                  <label htmlFor="new-asset" className="block text-xs font-semibold mb-1">
+                  <label className="block text-xs font-semibold mb-1">
                     Aset Terkait (opsional)
                   </label>
-                  <select
-                    id="new-asset"
+                  <CreatableCombobox
+                    ariaLabel="Aset Terkait"
+                    options={[
+                      { value: "", label: "Tidak ditautkan ke aset" },
+                      ...assets.map((a) => ({
+                        value: a.id,
+                        label: a.name,
+                        description:
+                          a.type === "vehicle"
+                            ? a.plateNumber || "Kendaraan"
+                            : a.type === "property"
+                              ? a.address || "Properti"
+                              : a.brandModel || "Elektronik",
+                      })),
+                    ]}
                     value={assetId}
-                    onChange={(e) => setAssetId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
-                  >
-                    <option value="">Tidak ditautkan ke aset</option>
-                    {assets.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setAssetId}
+                    placeholder="Tidak ditautkan ke aset"
+                    searchPlaceholder="Cari kendaraan, rumah, elektronik..."
+                    allowCreate
+                    createLabel={(q) => `Tambah Aset "${q}"`}
+                    onCreateNew={(q) => {
+                      setNewAssetName(q);
+                      setNewAssetExtra("");
+                      setNewAssetType("vehicle");
+                      setNewAssetVehicleCat("motorcycle");
+                      setNewAssetModalOpen(true);
+                    }}
+                  />
                 </div>
                 <div>
                   <label htmlFor="new-loc" className="block text-xs font-semibold mb-1">
@@ -1310,6 +1432,127 @@ function DokumenContent() {
         initialDocs={selectedMergeDocs}
         onClose={() => setShowMergeModal(false)}
       />
+
+      {/* Dialog Tambah Anggota Baru (Detail Sesuai Menu Keluarga) */}
+      <Dialog open={newMemberModalOpen} onOpenChange={setNewMemberModalOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Tambah Profil Anggota Baru</DialogTitle>
+            <DialogDescription>
+              Tambahkan profil anggota keluarga baru sebagai pemilik dokumen.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleQuickCreateMember} className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Nama Lengkap</Label>
+              <Input
+                required
+                value={newMemberName}
+                onChange={(e) => setNewMemberName(e.target.value)}
+                className="min-h-[44px]"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">Hubungan Keluarga</Label>
+              <Input
+                required
+                value={newMemberRel}
+                onChange={(e) => setNewMemberRel(e.target.value)}
+                placeholder="Contoh: Anak, Pasangan, Orang Tua"
+                className="min-h-[44px]"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setNewMemberModalOpen(false)}
+                className="min-h-[44px]"
+              >
+                Batal
+              </Button>
+              <Button type="submit" disabled={savingNewMember} className="min-h-[44px]">
+                {savingNewMember ? "Menyimpan..." : "Simpan Anggota"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog Tambah Aset Baru (Detail Sesuai Menu Aset) */}
+      <Dialog open={newAssetModalOpen} onOpenChange={setNewAssetModalOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Daftarkan Aset Baru</DialogTitle>
+            <DialogDescription>
+              Buat aset keluarga baru agar langsung tertaut pada dokumen ini.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleQuickCreateAsset} className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-xs">Jenis Aset</Label>
+              <select
+                value={newAssetType}
+                onChange={(e) => setNewAssetType(e.target.value as AssetType)}
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-sm"
+              >
+                <option value="vehicle">Kendaraan</option>
+                <option value="property">Properti</option>
+                <option value="electronics">Elektronik &amp; Garansi</option>
+              </select>
+            </div>
+            {newAssetType === "vehicle" && (
+              <div className="space-y-1">
+                <Label className="text-xs">Kategori Kendaraan</Label>
+                <select
+                  value={newAssetVehicleCat}
+                  onChange={(e) => setNewAssetVehicleCat(e.target.value as VehicleCategory)}
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-sm"
+                >
+                  <option value="motorcycle">Motor</option>
+                  <option value="car">Mobil</option>
+                </select>
+              </div>
+            )}
+            <div className="space-y-1">
+              <Label className="text-xs">Nama Aset</Label>
+              <Input
+                required
+                value={newAssetName}
+                onChange={(e) => setNewAssetName(e.target.value)}
+                className="min-h-[44px]"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-xs">
+                {newAssetType === "vehicle"
+                  ? "Nomor Polisi (opsional)"
+                  : newAssetType === "property"
+                    ? "Alamat Singkat (opsional)"
+                    : "Merk / Model (opsional)"}
+              </Label>
+              <Input
+                value={newAssetExtra}
+                onChange={(e) => setNewAssetExtra(e.target.value)}
+                className="min-h-[44px]"
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setNewAssetModalOpen(false)}
+                className="min-h-[44px]"
+              >
+                Batal
+              </Button>
+              <Button type="submit" disabled={savingNewAsset} className="min-h-[44px]">
+                {savingNewAsset ? "Menyimpan..." : "Simpan Aset"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }

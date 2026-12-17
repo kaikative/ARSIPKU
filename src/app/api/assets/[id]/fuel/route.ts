@@ -6,6 +6,7 @@ import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 import { createSignedReceiptUrl, deletePrivateFile } from "@/lib/storage/privateFiles";
 import {
+  addUniqueFuelStation,
   computeFuelLitersFromCost,
   computeVehicleCostSummary,
   computeVehicleFuelAnalytics,
@@ -123,6 +124,7 @@ export async function POST(
     };
 
     state.vehicleFuelLogs.push(log);
+    state.fuelStations = addUniqueFuelStation(state.fuelStations, log.stationName);
 
     const vehicleServices = state.vehicleServiceLogs.filter((s) => s.assetId === id);
     const vehicleFuel = state.vehicleFuelLogs.filter((f) => f.assetId === id);

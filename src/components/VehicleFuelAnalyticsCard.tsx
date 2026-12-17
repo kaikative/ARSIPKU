@@ -23,6 +23,7 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { Progress } from "@/components/ui/progress";
+import { formatRupiah } from "@/lib/format";
 import type { VehicleFuelAnalytics } from "@/lib/vehicles/logbook";
 
 const monthlyFuelChartConfig = {
@@ -43,10 +44,6 @@ function formatCompactRupiah(value: number): string {
     return `${Math.round(value / 1_000)}rb`;
   }
   return String(value);
-}
-
-function formatRupiah(amount: number): string {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
 export function VehicleFuelAnalyticsCard({
@@ -125,9 +122,9 @@ export function VehicleFuelAnalyticsCard({
             </div>
             <p className="mt-1 text-xs tabular-nums text-muted-foreground">
               {analytics.costPerKm != null
-                ? `≈ Rp ${analytics.costPerKm.toLocaleString("id-ID")}/km`
+                ? `≈ ${formatRupiah(analytics.costPerKm)}/km`
                 : analytics.averagePricePerLiter != null
-                  ? `Rata-rata Rp ${analytics.averagePricePerLiter.toLocaleString("id-ID")}/L`
+                  ? `Rata-rata ${formatRupiah(analytics.averagePricePerLiter)}/L`
                   : "Belum ada data liter"}
             </p>
           </CardContent>

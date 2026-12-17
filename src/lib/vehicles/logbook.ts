@@ -2,6 +2,7 @@ import { diffCalendarDays } from "@/lib/documents/query";
 import type {
   Asset,
   FuelPricePreset,
+  VehicleCategory,
   VehicleFuelLog,
   VehicleServiceCategory,
   VehicleServiceLog,
@@ -309,15 +310,94 @@ export const DEFAULT_FUEL_PRICE_PRESETS: ReadonlyArray<{
   { name: "Pertamax Turbo", pricePerLiter: 19600, sortOrder: 3 },
 ];
 
-export const QUICK_FUEL_AMOUNTS = [
+export const MOTORCYCLE_QUICK_FUEL_AMOUNTS = [
+  10000,
+  15000,
   20000,
+  25000,
   30000,
+  40000,
+  50000,
+] as const;
+
+export const CAR_QUICK_FUEL_AMOUNTS = [
   50000,
   100000,
   150000,
   200000,
+  250000,
   300000,
 ] as const;
+
+export const QUICK_FUEL_AMOUNTS = CAR_QUICK_FUEL_AMOUNTS;
+
+const MOTORCYCLE_NAME_KEYWORDS = [
+  "motor",
+  "vario",
+  "beat",
+  "nmax",
+  "pcx",
+  "scoopy",
+  "supra",
+  "mio",
+  "vespa",
+  "aerox",
+  "lexi",
+  "fazzio",
+  "genio",
+  "revo",
+  "satria",
+  "klx",
+  "crf",
+  "cb150",
+  "cbr",
+  "r15",
+  "vixion",
+  "ninja",
+  "xmax",
+  "adv",
+  "stylo",
+];
+
+/** Menentukan kategori kendaraan (Motor/Mobil) dari field eksplisit atau nama kendaraan. */
+export function resolveVehicleCategory(
+  asset: Pick<Asset, "name" | "brandModel" | "vehicleCategory"> | null | undefined
+): VehicleCategory {
+  if (asset?.vehicleCategory === "motorcycle" || asset?.vehicleCategory === "car") {
+    return asset.vehicleCategory;
+  }
+  const haystack = `${asset?.name || ""} ${asset?.brandModel || ""}`.toLowerCase();
+  if (MOTORCYCLE_NAME_KEYWORDS.some((kw) => haystack.includes(kw))) {
+    return "motorcycle";
+  }
+  return "car";
+}
+
+/** Mengembalikan daftar tombol nominal cepat sesuai kategori Motor (maks 50rb) atau Mobil. */
+export function getQuickFuelAmountsForVehicle(category: VehicleCategory): readonly number[] {
+  return category === "motorcycle" ? MOTORCYCLE_QUICK_FUEL_AMOUNTS : CAR_QUICK_FUEL_AMOUNTS;
+}
+
+/** Menambahkan nama SPBU ke riwayat SPBU tersimpan secara unik (abaikan kosong/"SPBU"). */
+export function addUniqueFuelStation(
+  list: string[] | undefined,
+  rawName: string
+): string[] {
+  const existing = Array.isArray(list) ? list : [];
+  const trimmed = rawName.trim();
+  const seen = new Map<string, string>();
+  for (const item of existing) {
+    const clean = item.trim();
+    if (!clean || clean.toLowerCase() === "spbu") continue;
+    const key = clean.toLowerCase();
+    if (!seen.has(key)) seen.set(key, clean);
+  }
+  if (trimmed && trimmed.toLowerCase() !== "spbu") {
+    const key = trimmed.toLowerCase();
+    if (!seen.has(key)) seen.set(key, trimmed);
+  }
+  return Array.from(seen.values()).sort((a, b) => a.localeCompare(b, "id"));
+}
 
 /** Menghitung jumlah liter otomatis dari total pembayaran dan harga per liter (dibulatkan 2 desimal). */
 export function computeFuelLitersFromCost(

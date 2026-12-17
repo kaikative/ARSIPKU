@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AssetIcon, BinderIcon, SearchIcon } from "@/components/Icons";
+import { EditFuelLogDialog } from "@/components/EditFuelLogDialog";
 import { PdfViewer } from "@/components/PdfViewer";
 import { QuickVehicleLogForm } from "@/components/QuickVehicleLogForm";
+import { formatRupiah } from "@/lib/format";
 import {
   VEHICLE_SERVICE_CATEGORY_LABELS,
   type VehicleCostSummary,
@@ -66,6 +68,7 @@ export default function VehicleQuickLogPage() {
     title: string;
     mimeType?: string | null;
   } | null>(null);
+  const [editingFuelLog, setEditingFuelLog] = useState<VehicleFuelLog | null>(null);
 
   const loadVehicle = useCallback(async () => {
     setLoading(true);
@@ -250,13 +253,13 @@ export default function VehicleQuickLogPage() {
               <div>
                 <div className="text-[11px] text-muted-foreground">BBM Bulan Ini</div>
                 <div className="text-xs font-semibold tabular-nums text-foreground">
-                  Rp {data.summary.monthFuelCost.toLocaleString("id-ID")}
+                  {formatRupiah(data.summary.monthFuelCost)}
                 </div>
               </div>
               <div>
                 <div className="text-[11px] text-muted-foreground">Total Biaya BBM</div>
                 <div className="text-xs font-semibold tabular-nums text-foreground">
-                  Rp {data.summary.allTimeFuelCost.toLocaleString("id-ID")}
+                  {formatRupiah(data.summary.allTimeFuelCost)}
                 </div>
               </div>
             </div>
@@ -325,6 +328,7 @@ export default function VehicleQuickLogPage() {
         {activeTab === "quick" ? (
           <QuickVehicleLogForm
             assetId={data.asset.id}
+            asset={data.asset}
             initialPreset="oil_change"
             showPresetBar={true}
             onSuccess={async (msg) => {
@@ -400,7 +404,7 @@ export default function VehicleQuickLogPage() {
                             </div>
                           </div>
                           <div className="text-xs tabular-nums font-bold text-foreground shrink-0">
-                            Rp {s.totalCost.toLocaleString("id-ID")}
+                            {formatRupiah(s.totalCost)}
                           </div>
                         </div>
 
@@ -410,7 +414,7 @@ export default function VehicleQuickLogPage() {
                               <li key={`${s.id}-${idx}`} className="flex justify-between gap-2">
                                 <span className="text-foreground">{item.name}</span>
                                 <span className="tabular-nums text-muted-foreground shrink-0">
-                                  Rp {item.cost.toLocaleString("id-ID")}
+                                  {formatRupiah(item.cost)}
                                 </span>
                               </li>
                             ))}
@@ -483,14 +487,23 @@ export default function VehicleQuickLogPage() {
                               {f.fuelDate}
                               {f.liters != null ? ` | ${f.liters} L` : ""}
                               {f.pricePerLiter != null
-                                ? ` (@ Rp ${f.pricePerLiter.toLocaleString("id-ID")}/L)`
+                                ? ` (@ ${formatRupiah(f.pricePerLiter)}/L)`
                                 : ""}
                               {f.odometerKm != null ? ` | ${f.odometerKm.toLocaleString("id-ID")} km` : ""}
                               {f.kmPerLiter != null ? ` | ${f.kmPerLiter} km/L` : ""}
                             </div>
                           </div>
-                          <div className="text-xs tabular-nums font-bold text-foreground shrink-0">
-                            Rp {f.totalCost.toLocaleString("id-ID")}
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-xs tabular-nums font-bold text-foreground">
+                              {formatRupiah(f.totalCost)}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setEditingFuelLog(f)}
+                              className="min-h-[36px] px-2.5 rounded-lg border border-border text-[11px] font-semibold text-primary hover:bg-muted"
+                            >
+                              Edit
+                            </button>
                           </div>
                         </div>
                         {f.notes && <p className="text-[11px] text-muted-foreground">{f.notes}</p>}
@@ -575,6 +588,19 @@ export default function VehicleQuickLogPage() {
       </main>
 
       {/* Modal Pratinjau Foto Nota / Struk */}
+      <EditFuelLogDialog
+        assetId={data.asset.id}
+        log={editingFuelLog}
+        open={Boolean(editingFuelLog)}
+        onOpenChange={(open) => {
+          if (!open) setEditingFuelLog(null);
+        }}
+        onSaved={async () => {
+          setSuccessMsg("Riwayat pengisian BBM berhasil diperbarui.");
+          await loadVehicle();
+        }}
+      />
+
       {receiptPreview && (
         <div
           role="dialog"

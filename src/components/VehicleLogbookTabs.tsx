@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { QuickVehicleLogForm } from "@/components/QuickVehicleLogForm";
+import { EditFuelLogDialog } from "@/components/EditFuelLogDialog";
 import { VehicleQrStickerModal } from "@/components/VehicleQrStickerModal";
+import { formatRupiah } from "@/lib/format";
 import {
   computeVehicleFuelAnalytics,
   VEHICLE_SERVICE_CATEGORY_LABELS,
@@ -50,10 +52,6 @@ interface VehicleLogbookTabsProps {
   me: PublicFamilyMember | null;
 }
 
-function formatRupiah(amount: number): string {
-  return `Rp ${amount.toLocaleString("id-ID")}`;
-}
-
 export function VehicleLogbookTabs({
   asset,
   documents,
@@ -69,6 +67,7 @@ export function VehicleLogbookTabs({
   const [error, setError] = useState("");
   const [qrToken, setQrToken] = useState<string | null>(asset.qrToken);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [editingFuelLog, setEditingFuelLog] = useState<VehicleFuelLog | null>(null);
 
   // Filter servis & toggle form ringkas
   const [serviceQuery, setServiceQuery] = useState("");
@@ -281,6 +280,7 @@ export function VehicleLogbookTabs({
           {showServiceForm && (
             <QuickVehicleLogForm
               assetId={asset.id}
+              asset={asset}
               initialPreset="oil_change"
               showPresetBar={true}
               onSuccess={async () => {
@@ -386,6 +386,7 @@ export function VehicleLogbookTabs({
             <div className="lg:col-span-5">
               <QuickVehicleLogForm
                 assetId={asset.id}
+                asset={asset}
                 initialPreset="fuel"
                 showPresetBar={false}
                 onSuccess={async () => {
@@ -424,7 +425,7 @@ export function VehicleLogbookTabs({
                       {f.fuelDate}
                       {f.liters != null ? ` • ${f.liters} L` : ""}
                       {f.pricePerLiter != null
-                        ? ` (@ Rp ${f.pricePerLiter.toLocaleString("id-ID")}/L)`
+                        ? ` (@ ${formatRupiah(f.pricePerLiter)}/L)`
                         : ""}
                       {f.odometerKm != null ? ` • ${f.odometerKm.toLocaleString("id-ID")} km` : ""}
                     </div>
@@ -443,6 +444,13 @@ export function VehicleLogbookTabs({
                         Struk
                       </a>
                     )}
+                    <button
+                      type="button"
+                      onClick={() => setEditingFuelLog(f)}
+                      className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-muted"
+                    >
+                      Edit
+                    </button>
                     {isAdmin && (
                       <button
                         type="button"
@@ -558,6 +566,16 @@ export function VehicleLogbookTabs({
           onQrReset={(newToken) => setQrToken(newToken)}
         />
       )}
+
+      <EditFuelLogDialog
+        assetId={asset.id}
+        log={editingFuelLog}
+        open={Boolean(editingFuelLog)}
+        onOpenChange={(open) => {
+          if (!open) setEditingFuelLog(null);
+        }}
+        onSaved={loadLogbook}
+      />
     </div>
   );
 }

@@ -6,7 +6,8 @@ import { AppShell } from "@/components/AppShell";
 import { AssetIcon } from "@/components/Icons";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import { diffCalendarDays } from "@/lib/documents/query";
-import type { Asset, AssetType, PublicFamilyMember } from "@/lib/types";
+import { resolveVehicleCategory } from "@/lib/vehicles/logbook";
+import type { Asset, AssetType, PublicFamilyMember, VehicleCategory } from "@/lib/types";
 
 interface AssetWithPhoto extends Asset {
   photoUrl?: string | null;
@@ -45,6 +46,7 @@ export default function AsetPage() {
   const [saving, setSaving] = useState(false);
 
   const [type, setType] = useState<AssetType>("vehicle");
+  const [vehicleCategory, setVehicleCategory] = useState<VehicleCategory>("motorcycle");
   const [name, setName] = useState("");
   const [plateNumber, setPlateNumber] = useState("");
   const [year, setYear] = useState("");
@@ -111,6 +113,7 @@ export default function AsetPage() {
     try {
       const payload = {
         type,
+        vehicleCategory: type === "vehicle" ? vehicleCategory : null,
         name,
         plateNumber: type === "vehicle" ? plateNumber || null : null,
         year: type === "vehicle" && year ? Number(year) : null,
@@ -268,7 +271,7 @@ export default function AsetPage() {
                               }`}
                             >
                               {asset.type === "vehicle"
-                                ? "Kendaraan"
+                                ? `Kendaraan · ${resolveVehicleCategory(asset) === "motorcycle" ? "Motor" : "Mobil"}`
                                 : asset.type === "property"
                                   ? "Properti"
                                   : "Elektronik & Garansi"}
@@ -342,6 +345,22 @@ export default function AsetPage() {
                   <option value="electronics">Elektronik & Buku Garansi</option>
                 </select>
               </div>
+              {type === "vehicle" && (
+                <div>
+                  <label htmlFor="asset-vehicle-cat" className="block text-xs font-semibold mb-1">
+                    Kategori Kendaraan
+                  </label>
+                  <select
+                    id="asset-vehicle-cat"
+                    value={vehicleCategory}
+                    onChange={(e) => setVehicleCategory(e.target.value as VehicleCategory)}
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
+                  >
+                    <option value="motorcycle">Motor (nominal cepat maks Rp. 50.000)</option>
+                    <option value="car">Mobil (nominal cepat Rp. 50.000 - 300.000)</option>
+                  </select>
+                </div>
+              )}
               <div>
                 <label htmlFor="asset-name" className="block text-xs font-semibold mb-1">
                   Nama Aset

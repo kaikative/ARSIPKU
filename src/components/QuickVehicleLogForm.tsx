@@ -20,26 +20,37 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  CreatableCombobox,
+  type ComboboxOption,
+} from "@/components/ui/creatable-combobox";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  CurrencyInput,
+  FormattedNumberInput,
+} from "@/components/ui/formatted-inputs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { formatRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import {
   computeFuelLitersFromCost,
   computeSmartNextSchedule,
   DEFAULT_FUEL_PRICE_PRESETS,
+  getQuickFuelAmountsForVehicle,
   NEXT_SCHEDULE_PRESETS,
-  QUICK_FUEL_AMOUNTS,
+  resolveVehicleCategory,
   VEHICLE_SERVICE_CATEGORY_LABELS,
   type NextSchedulePreset,
 } from "@/lib/vehicles/logbook";
 import type {
+  Asset,
   FuelPricePreset,
   VehicleServiceCategory,
   VehicleServiceItem,
@@ -49,6 +60,7 @@ export type QuickLogPreset = "oil_change" | "fuel" | "repair" | "routine_service
 
 interface QuickVehicleLogFormProps {
   assetId: string;
+  asset?: Pick<Asset, "name" | "brandModel" | "vehicleCategory"> | null;
   initialPreset?: QuickLogPreset;
   showPresetBar?: boolean;
   onSuccess: (message: string) => Promise<void> | void;
@@ -63,6 +75,7 @@ const PRESET_TABS: Array<{ key: QuickLogPreset; label: string }> = [
 
 export function QuickVehicleLogForm({
   assetId,
+  asset = null,
   initialPreset = "oil_change",
   showPresetBar = true,
   onSuccess,
@@ -101,7 +114,8 @@ export function QuickVehicleLogForm({
       updatedAt: now,
     }));
   });
-  const [fuelType, setFuelType] = useState("Pertamax");
+  const [fuelType, setFuelType] = useState("Pertalite");
+  const [fuelStations, setFuelStations] = useState<string[]>([]);
   const [fuelCost, setFuelCost] = useState("");
   const [fuelLiters, setFuelLiters] = useState("");
   const [manualLitersOverride, setManualLitersOverride] = useState(false);
@@ -125,13 +139,22 @@ export function QuickVehicleLogForm({
 
   useEffect(() => {
     let active = true;
-    fetch("/api/vehicles/fuel-presets", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.presets) || data.presets.length === 0) {
-          return;
+    Promise.all([
+      fetch("/api/vehicles/fuel-presets", { cache: "no-store" }).then((res) =>
+        res.ok ? res.json() : null
+      ),
+      fetch("/api/vehicles/fuel-stations", { cache: "no-store" }).then((res) =>
+        res.ok ? res.json() : null
+      ),
+    ])
+      .then(([presetData, stationData]) => {
+        if (!active) return;
+        if (presetData && Array.isArray(presetData.presets) && presetData.presets.length > 0) {
+          setFuelPresets(presetData.presets);
         }
-        setFuelPresets(data.presets);
+        if (stationData && Array.isArray(stationData.stations)) {
+          setFuelStations(stationData.stations);
+        }
       })
       .catch(() => {});
     return () => {
@@ -154,6 +177,64 @@ export function QuickVehicleLogForm({
       ) ?? null,
     [fuelPresets, fuelType]
   );
+
+  const vehicleCategory = useMemo(() => resolveVehicleCategory(asset), [asset]);
+  const quickFuelAmounts = useMemo(
+    () => getQuickFuelAmountsForVehicle(vehicleCategory),
+    [vehicleCategory]
+  );
+
+  const fuelComboOptions = useMemo<ComboboxOption[]>(() => {
+    const opts = fuelPresets.map((p) => ({
+      value: p.name,
+      label: p.name,
+      description: `${formatRupiah(p.pricePerLiter)}/L`,
+    }));
+    if (
+      fuelType &&
+      !fuelPresets.some((p) => p.name.trim().toLowerCase() === fuelType.trim().toLowerCase())
+    ) {
+      opts.push({
+        value: fuelType,
+        label: fuelType,
+        description: "Lainnya",
+      });
+    }
+    return opts;
+  }, [fuelPresets, fuelType]);
+
+  const stationComboOptions = useMemo<ComboboxOption[]>(() => {
+    const base: ComboboxOption[] = [
+      { value: "", label: "SPBU (Umum)", description: "Default tanpa nama spesifik" },
+    ];
+    const seen = new Set<string>();
+    for (const st of fuelStations) {
+      if (!st || st.toLowerCase() === "spbu") continue;
+      if (!seen.has(st.toLowerCase())) {
+        seen.add(st.toLowerCase());
+        base.push({ value: st, label: st });
+      }
+    }
+    if (stationName && !seen.has(stationName.toLowerCase())) {
+      base.push({ value: stationName, label: stationName });
+    }
+    return base;
+  }, [fuelStations, stationName]);
+
+  async function handleAddFuelStation(name: string) {
+    const res = await fetch("/api/vehicles/fuel-stations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFuelStations(data.stations || []);
+      setStationName(data.station || name);
+    } else {
+      setStationName(name);
+    }
+  }
 
   const autoLitersPreview = useMemo(
     () => computeFuelLitersFromCost(Number(fuelCost), selectedFuelPreset?.pricePerLiter),
@@ -468,6 +549,14 @@ export function QuickVehicleLogForm({
         return;
       }
 
+      if (stationName.trim() && stationName.trim().toLowerCase() !== "spbu") {
+        const cleanStation = stationName.trim();
+        setFuelStations((prev) =>
+          prev.some((s) => s.toLowerCase() === cleanStation.toLowerCase())
+            ? prev
+            : [...prev, cleanStation].sort((a, b) => a.localeCompare(b, "id"))
+        );
+      }
       setStationName("");
       setFuelCost("");
       setFuelLiters("");
@@ -554,11 +643,27 @@ export function QuickVehicleLogForm({
                   </p>
                 )}
 
-                {/* Langkah 1: Chip Jenis BBM 1-Tap */}
+                {/* Langkah 1: Jenis BBM (Chip 1-Tap + Pencarian/Tambah BBM) */}
                 <div className="space-y-2">
                   <Label className="text-xs font-medium text-muted-foreground">
-                    1. Jenis BBM
+                    1. Jenis BBM (default Pertalite)
                   </Label>
+                  <CreatableCombobox
+                    ariaLabel="Cari atau tambah jenis BBM"
+                    options={fuelComboOptions}
+                    value={fuelType}
+                    onChange={handleSelectFuelType}
+                    placeholder="Pilih jenis BBM..."
+                    searchPlaceholder="Cari Pertalite, Pertamax, Dexlite..."
+                    allowCreate
+                    createLabel={(q) => `Tambah BBM "${q}"`}
+                    onCreateNew={(q) => {
+                      setNewPresetName(q);
+                      setNewPresetPrice("");
+                      setPresetFeedback(null);
+                      setShowFuelManager(true);
+                    }}
+                  />
                   <div
                     className="grid grid-cols-3 gap-2"
                     role="group"
@@ -573,7 +678,7 @@ export function QuickVehicleLogForm({
                           type="button"
                           onClick={() => handleSelectFuelType(p.name)}
                           className={cn(
-                            "min-h-[52px] rounded-xl border px-2.5 py-2 text-left transition-all",
+                            "min-h-[50px] rounded-xl border px-2.5 py-2 text-left transition-all",
                             active
                               ? "border-primary bg-primary text-primary-foreground shadow-xs"
                               : "border-border bg-muted/40 text-foreground hover:bg-muted"
@@ -590,7 +695,7 @@ export function QuickVehicleLogForm({
                                 : "text-muted-foreground"
                             )}
                           >
-                            Rp {p.pricePerLiter.toLocaleString("id-ID")}/L
+                            {formatRupiah(p.pricePerLiter)}/L
                           </span>
                         </button>
                       );
@@ -598,28 +703,28 @@ export function QuickVehicleLogForm({
                   </div>
                 </div>
 
-                {/* Langkah 2: Nominal Cepat + Total Bayar + Preview Liter Live */}
-                <div className="space-y-2">
+                {/* Langkah 2: Nominal Cepat (Motor maks 50rb / Mobil 50-300rb) + Total Bayar + Tanggal */}
+                <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Label
                       htmlFor="qf-cost"
                       className="text-xs font-medium text-muted-foreground"
                     >
-                      2. Total Bayar (Rp)
+                      2. Total Bayar ({vehicleCategory === "motorcycle" ? "Motor" : "Mobil"})
                     </Label>
                     {(manualLitersOverride && fuelLiters) || autoLitersPreview != null ? (
                       <Badge variant="secondary" className="gap-1 text-xs tabular-nums">
                         {manualLitersOverride && fuelLiters
                           ? `Manual: ${fuelLiters} L`
-                          : `≈ ${autoLitersPreview} L @ Rp ${(
+                          : `≈ ${autoLitersPreview} L @ ${formatRupiah(
                               selectedFuelPreset?.pricePerLiter || 0
-                            ).toLocaleString("id-ID")}/L`}
+                            )}/L`}
                       </Badge>
                     ) : null}
                   </div>
 
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nominal Cepat">
-                    {QUICK_FUEL_AMOUNTS.map((amt) => {
+                    {quickFuelAmounts.map((amt) => {
                       const selectedAmt = Number(fuelCost) === amt;
                       return (
                         <button
@@ -639,16 +744,29 @@ export function QuickVehicleLogForm({
                     })}
                   </div>
 
-                  <Input
-                    id="qf-cost"
-                    type="number"
-                    min={1}
-                    required
-                    value={fuelCost}
-                    onChange={(e) => handleChangeFuelCost(e.target.value)}
-                    placeholder="Atau ketik nominal, misal 50000"
-                    className="min-h-[48px] text-base font-semibold tabular-nums"
-                  />
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                    <div className="sm:col-span-7">
+                      <CurrencyInput
+                        id="qf-cost"
+                        required
+                        value={fuelCost}
+                        onValueChange={handleChangeFuelCost}
+                        placeholder={vehicleCategory === "motorcycle" ? "25.000" : "100.000"}
+                        className="min-h-[48px] text-base font-semibold"
+                      />
+                    </div>
+                    <div className="sm:col-span-5 space-y-1">
+                      <Input
+                        id="qf-date"
+                        aria-label="Tanggal pengisian BBM"
+                        type="date"
+                        required
+                        value={fuelDate}
+                        onChange={(e) => setFuelDate(e.target.value)}
+                        className="min-h-[48px] text-sm"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 {/* Tombol Simpan Utama langsung terlihat (2-Tap UX) */}
@@ -669,7 +787,7 @@ export function QuickVehicleLogForm({
                     className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <span>
-                      Detail Opsional (Odometer, SPBU, Liter manual, Full Tank, Struk/AI)
+                      Detail Opsional (Odometer, Riwayat SPBU, Liter manual, Full Tank, Struk/AI)
                     </span>
                     <ChevronDownIcon
                       className={cn(
@@ -686,31 +804,35 @@ export function QuickVehicleLogForm({
                           <Label htmlFor="qf-km" className="text-xs">
                             Odometer KM (opsional)
                           </Label>
-                          <Input
+                          <FormattedNumberInput
                             id="qf-km"
-                            type="number"
-                            min={0}
                             value={fuelOdometer}
-                            onChange={(e) => setFuelOdometer(e.target.value)}
-                            placeholder="45400"
-                            className="min-h-[44px] bg-background tabular-nums"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <Label htmlFor="qf-station" className="text-xs">
-                            Lokasi / Nama SPBU (opsional)
-                          </Label>
-                          <Input
-                            id="qf-station"
-                            value={stationName}
-                            onChange={(e) => setStationName(e.target.value)}
-                            placeholder="Kosongkan = SPBU"
+                            onValueChange={setFuelOdometer}
+                            suffix="km"
+                            placeholder="45.400"
                             className="min-h-[44px] bg-background"
                           />
                         </div>
 
                         <div className="space-y-1">
+                          <Label className="text-xs">
+                            Lokasi / Nama SPBU (riwayat tersimpan)
+                          </Label>
+                          <CreatableCombobox
+                            ariaLabel="Lokasi atau Nama SPBU"
+                            options={stationComboOptions}
+                            value={stationName}
+                            onChange={setStationName}
+                            placeholder="SPBU (Umum) atau pilih riwayat..."
+                            searchPlaceholder="Cari SPBU atau ketik nama baru..."
+                            allowCreate
+                            createLabel={(q) => `Simpan SPBU "${q}"`}
+                            onCreateNew={handleAddFuelStation}
+                            className="bg-background"
+                          />
+                        </div>
+
+                        <div className="space-y-1 sm:col-span-2">
                           <div className="flex items-center justify-between gap-2">
                             <Label htmlFor="qf-liters" className="text-xs">
                               Liter (ubah manual bila perlu)
@@ -743,23 +865,9 @@ export function QuickVehicleLogForm({
                             placeholder={
                               autoLitersPreview != null
                                 ? String(autoLitersPreview)
-                                : "Otomatis dari Rp"
+                                : "Otomatis dari Rp."
                             }
                             className="min-h-[44px] bg-background tabular-nums"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <Label htmlFor="qf-date" className="text-xs">
-                            Tanggal
-                          </Label>
-                          <Input
-                            id="qf-date"
-                            type="date"
-                            required
-                            value={fuelDate}
-                            onChange={(e) => setFuelDate(e.target.value)}
-                            className="min-h-[44px] bg-background"
                           />
                         </div>
                       </div>
@@ -848,19 +956,19 @@ export function QuickVehicleLogForm({
                           }
                           className="col-span-5 min-h-[42px] text-xs"
                         />
-                        <Input
-                          aria-label={`Harga ${item.name} per liter`}
-                          type="number"
-                          min={100}
-                          value={edit.price}
-                          onChange={(e) =>
-                            setPresetEdits((prev) => ({
-                              ...prev,
-                              [item.id]: { ...edit, price: e.target.value },
-                            }))
-                          }
-                          className="col-span-3 min-h-[42px] text-xs tabular-nums"
-                        />
+                        <div className="col-span-4">
+                          <CurrencyInput
+                            aria-label={`Harga ${item.name} per liter`}
+                            value={edit.price}
+                            onValueChange={(digits) =>
+                              setPresetEdits((prev) => ({
+                                ...prev,
+                                [item.id]: { ...edit, price: digits },
+                              }))
+                            }
+                            className="min-h-[42px] text-xs"
+                          />
+                        </div>
                         <Button
                           type="button"
                           size="sm"
@@ -877,7 +985,7 @@ export function QuickVehicleLogForm({
                           aria-label={`Hapus ${item.name}`}
                           disabled={presetBusy || fuelPresets.length <= 1}
                           onClick={() => handleDeleteFuelPreset(item)}
-                          className="col-span-2 min-h-[42px] w-full text-destructive hover:text-destructive"
+                          className="col-span-1 min-h-[42px] w-full text-destructive hover:text-destructive"
                         >
                           <Trash2Icon className="size-4" />
                         </Button>
@@ -896,17 +1004,17 @@ export function QuickVehicleLogForm({
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
                       placeholder="Misal: Dexlite / Shell Super"
-                      className="col-span-6 min-h-[42px] text-xs"
+                      className="col-span-5 min-h-[42px] text-xs"
                     />
-                    <Input
-                      aria-label="Harga BBM baru per liter"
-                      type="number"
-                      min={100}
-                      value={newPresetPrice}
-                      onChange={(e) => setNewPresetPrice(e.target.value)}
-                      placeholder="Harga/L (Rp)"
-                      className="col-span-3 min-h-[42px] text-xs tabular-nums"
-                    />
+                    <div className="col-span-4">
+                      <CurrencyInput
+                        aria-label="Harga BBM baru per liter"
+                        value={newPresetPrice}
+                        onValueChange={setNewPresetPrice}
+                        placeholder="15.800"
+                        className="min-h-[42px] text-xs"
+                      />
+                    </div>
                     <Button
                       type="button"
                       variant="outline"
@@ -959,31 +1067,28 @@ export function QuickVehicleLogForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="qs-cost" className="block text-xs font-semibold mb-1">
-                Total Biaya (Rp)
+                Total Biaya
               </label>
-              <input
+              <CurrencyInput
                 id="qs-cost"
-                type="number"
-                min={0}
                 required={!showItemBreakdown}
                 value={serviceCost}
-                onChange={(e) => setServiceCost(e.target.value)}
-                placeholder={showItemBreakdown ? String(autoItemsSum) : "450000"}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                onValueChange={setServiceCost}
+                placeholder={showItemBreakdown ? String(autoItemsSum) : "450.000"}
+                className="min-h-[44px]"
               />
             </div>
             <div>
               <label htmlFor="qs-km" className="block text-xs font-semibold mb-1">
                 Odometer (KM)
               </label>
-              <input
+              <FormattedNumberInput
                 id="qs-km"
-                type="number"
-                min={0}
                 value={serviceOdometer}
-                onChange={(e) => setServiceOdometer(e.target.value)}
-                placeholder="45000"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                onValueChange={setServiceOdometer}
+                suffix="km"
+                placeholder="45.000"
+                className="min-h-[44px]"
               />
             </div>
             <div>
@@ -1061,14 +1166,13 @@ export function QuickVehicleLogForm({
                 <label htmlFor="qs-next-km" className="block text-[11px] font-semibold mb-1">
                   Target KM Berikutnya
                 </label>
-                <input
+                <FormattedNumberInput
                   id="qs-next-km"
-                  type="number"
-                  min={0}
                   value={nextServiceKm}
-                  onChange={(e) => setNextServiceKm(e.target.value)}
-                  placeholder="50000"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs tabular-nums"
+                  onValueChange={setNextServiceKm}
+                  suffix="km"
+                  placeholder="50.000"
+                  className="min-h-[44px] bg-card text-xs"
                 />
               </div>
             </div>
@@ -1122,21 +1226,21 @@ export function QuickVehicleLogForm({
                       <option value="labor">Jasa</option>
                       <option value="other">Lainnya</option>
                     </select>
-                    <input
-                      aria-label={`Biaya item ${idx + 1}`}
-                      type="number"
-                      min={0}
-                      value={item.cost || ""}
-                      onChange={(e) =>
-                        setServiceItems((prev) =>
-                          prev.map((r, rIdx) =>
-                            rIdx === idx ? { ...r, cost: Number(e.target.value) || 0 } : r
+                    <div className="col-span-5 sm:col-span-2">
+                      <CurrencyInput
+                        aria-label={`Biaya item ${idx + 1}`}
+                        value={item.cost || ""}
+                        onValueChange={(digits) =>
+                          setServiceItems((prev) =>
+                            prev.map((r, rIdx) =>
+                              rIdx === idx ? { ...r, cost: Number(digits) || 0 } : r
+                            )
                           )
-                        )
-                      }
-                      placeholder="Rp"
-                      className="col-span-5 sm:col-span-2 min-h-[44px] px-2 rounded-lg border border-border bg-card text-xs tabular-nums"
-                    />
+                        }
+                        placeholder="0"
+                        className="min-h-[44px] bg-card text-xs"
+                      />
+                    </div>
                     <button
                       type="button"
                       disabled={serviceItems.length === 1}

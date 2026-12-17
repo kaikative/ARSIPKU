@@ -8,6 +8,7 @@ import { jsonError, jsonOk } from "@/lib/http";
 import { attachAssetPhotoUrl, deletePrivateFile } from "@/lib/storage/privateFiles";
 
 const updateAssetSchema = z.object({
+  vehicleCategory: z.enum(["motorcycle", "car"]).nullable().optional(),
   name: z.string().min(2).optional(),
   plateNumber: z.string().nullable().optional(),
   year: z.number().int().min(1900).max(2100).nullable().optional(),
@@ -58,6 +59,10 @@ export async function PATCH(
   const updated = await updateDatabase((state) => {
     const asset = state.assets.find((a) => a.id === id);
     if (!asset) return null;
+    if (parsed.data.vehicleCategory !== undefined) {
+      asset.vehicleCategory =
+        asset.type === "vehicle" ? parsed.data.vehicleCategory ?? null : null;
+    }
     if (parsed.data.name !== undefined) asset.name = parsed.data.name.trim();
     if (parsed.data.plateNumber !== undefined) {
       asset.plateNumber = parsed.data.plateNumber?.trim() || null;
