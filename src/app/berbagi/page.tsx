@@ -157,7 +157,7 @@ export default function BerbagiPage() {
                 required
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs tabular-nums"
               />
             </div>
 
@@ -235,7 +235,7 @@ export default function BerbagiPage() {
                         {b.revokedAt ? "Dicabut" : isExpired ? "Kedaluwarsa" : "Aktif"}
                       </span>
                     </div>
-                    <div className="text-xs font-mono-code bg-background p-2 rounded border border-border break-all">
+                    <div className="text-xs tabular-nums bg-background p-2 rounded border border-border break-all">
                       {fullUrl}
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">

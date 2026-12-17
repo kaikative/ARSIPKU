@@ -342,3 +342,181 @@ export function sortFuelPricePresets(presets: FuelPricePreset[] | undefined): Fu
     (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "id")
   );
 }
+
+export interface VehicleFuelMonthlyPoint {
+  monthKey: string;
+  label: string;
+  cost: number;
+  liters: number;
+  fills: number;
+}
+
+export interface VehicleFuelTypeBreakdown {
+  fuelType: string;
+  fills: number;
+  totalCost: number;
+  totalLiters: number;
+  sharePercent: number;
+}
+
+export interface VehicleFuelAnalytics {
+  monthFuelCost: number;
+  yearFuelCost: number;
+  allTimeFuelCost: number;
+  totalFills: number;
+  totalLiters: number;
+  averageCostPerFill: number;
+  averagePricePerLiter: number | null;
+  costPerKm: number | null;
+  monthlyFuelSpend: VehicleFuelMonthlyPoint[];
+  byFuelType: VehicleFuelTypeBreakdown[];
+}
+
+const FUEL_MONTH_SHORT_ID = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
+/** Menghitung rincian analitik pengeluaran biaya BBM untuk satu kendaraan. */
+export function computeVehicleFuelAnalytics(
+  fuelLogs: VehicleFuelLog[],
+  now = new Date()
+): VehicleFuelAnalytics {
+  const yearPrefix = now.toISOString().slice(0, 4);
+  const monthPrefix = now.toISOString().slice(0, 7);
+
+  let monthFuelCost = 0;
+  let yearFuelCost = 0;
+  let allTimeFuelCost = 0;
+  let totalLitersRaw = 0;
+
+  const monthlyMap = new Map<string, VehicleFuelMonthlyPoint>();
+  const orderedMonths: string[] = [];
+  for (let offset = 5; offset >= 0; offset--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth();
+    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+    orderedMonths.push(key);
+    monthlyMap.set(key, {
+      monthKey: key,
+      label: FUEL_MONTH_SHORT_ID[m],
+      cost: 0,
+      liters: 0,
+      fills: 0,
+    });
+  }
+
+  const byTypeMap = new Map<
+    string,
+    { fuelType: string; fills: number; totalCost: number; totalLitersRaw: number }
+  >();
+
+  for (const log of fuelLogs) {
+    const cost = Number(log.totalCost) || 0;
+    const liters = log.liters != null && Number.isFinite(log.liters) ? log.liters : 0;
+    allTimeFuelCost += cost;
+    totalLitersRaw += liters;
+    if (log.fuelDate.startsWith(yearPrefix)) yearFuelCost += cost;
+    if (log.fuelDate.startsWith(monthPrefix)) monthFuelCost += cost;
+
+    const monthBucket = monthlyMap.get((log.fuelDate || "").slice(0, 7));
+    if (monthBucket) {
+      monthBucket.cost += cost;
+      monthBucket.liters = Number((monthBucket.liters + liters).toFixed(2));
+      monthBucket.fills += 1;
+    }
+
+    const displayType = (log.fuelType || "Lainnya").trim() || "Lainnya";
+    const key = displayType.toLowerCase();
+    const existing = byTypeMap.get(key);
+    if (existing) {
+      existing.fills += 1;
+      existing.totalCost += cost;
+      existing.totalLitersRaw += liters;
+    } else {
+      byTypeMap.set(key, {
+        fuelType: displayType,
+        fills: 1,
+        totalCost: cost,
+        totalLitersRaw: liters,
+      });
+    }
+  }
+
+  const totalFills = fuelLogs.length;
+  const totalLiters = Number(totalLitersRaw.toFixed(2));
+  const averageCostPerFill = totalFills > 0 ? Math.round(allTimeFuelCost / totalFills) : 0;
+  const averagePricePerLiter =
+    totalLiters > 0 ? Math.round(allTimeFuelCost / totalLiters) : null;
+
+  const withOdometer = [...fuelLogs]
+    .filter((f) => typeof f.odometerKm === "number" && Number.isFinite(f.odometerKm))
+    .sort((a, b) => {
+      const dateCmp = a.fuelDate.localeCompare(b.fuelDate);
+      if (dateCmp !== 0) return dateCmp;
+      if ((a.odometerKm ?? 0) !== (b.odometerKm ?? 0)) {
+        return (a.odometerKm ?? 0) - (b.odometerKm ?? 0);
+      }
+      return a.createdAt.localeCompare(b.createdAt);
+    });
+
+  let costPerKm: number | null = null;
+  if (withOdometer.length >= 2) {
+    const firstOdo = withOdometer[0].odometerKm!;
+    const lastOdo = withOdometer[withOdometer.length - 1].odometerKm!;
+    const distance = lastOdo - firstOdo;
+    if (distance > 0) {
+      const firstDate = withOdometer[0].fuelDate;
+      const firstCreated = withOdometer[0].createdAt;
+      const firstId = withOdometer[0].id;
+      const costInSpan = fuelLogs
+        .filter((f) => {
+          if (f.id === firstId) return false;
+          if (f.fuelDate > firstDate) return true;
+          if (f.fuelDate === firstDate && f.createdAt > firstCreated) return true;
+          return false;
+        })
+        .reduce((sum, f) => sum + (Number(f.totalCost) || 0), 0);
+      if (costInSpan > 0) {
+        costPerKm = Math.round(costInSpan / distance);
+      }
+    }
+  }
+
+  const byFuelType: VehicleFuelTypeBreakdown[] = Array.from(byTypeMap.values())
+    .sort((a, b) => b.totalCost - a.totalCost || a.fuelType.localeCompare(b.fuelType, "id"))
+    .map((item) => ({
+      fuelType: item.fuelType,
+      fills: item.fills,
+      totalCost: item.totalCost,
+      totalLiters: Number(item.totalLitersRaw.toFixed(2)),
+      sharePercent:
+        allTimeFuelCost > 0
+          ? Math.round((item.totalCost / allTimeFuelCost) * 100)
+          : 0,
+    }));
+
+  return {
+    monthFuelCost,
+    yearFuelCost,
+    allTimeFuelCost,
+    totalFills,
+    totalLiters,
+    averageCostPerFill,
+    averagePricePerLiter,
+    costPerKm,
+    monthlyFuelSpend: orderedMonths.map((k) => monthlyMap.get(k)!),
+    byFuelType,
+  };
+}

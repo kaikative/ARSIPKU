@@ -23,7 +23,10 @@ import {
   GET as listFuel,
   POST as createFuel,
 } from "@/app/api/assets/[id]/fuel/route";
-import { computeFuelLitersFromCost } from "@/lib/vehicles/logbook";
+import {
+  computeFuelLitersFromCost,
+  computeVehicleFuelAnalytics,
+} from "@/lib/vehicles/logbook";
 
 describe("Isi Bensin Cepat & Pengaturan Harga BBM", () => {
   let dataDir = "";
@@ -292,12 +295,96 @@ describe("Isi Bensin Cepat & Pengaturan Harga BBM", () => {
       { params: Promise.resolve({ id: vehicleId }) }
     );
     expect(historyRes.status).toBe(200);
-    const historyLogs = (await historyRes.json()).fuelLogs;
+    const historyJson = await historyRes.json();
+    const historyLogs = historyJson.fuelLogs;
     const oldPertamax = historyLogs.find((l: { id: string }) => l.id === fill2.id);
     const oldTurbo = historyLogs.find((l: { id: string }) => l.id === fill3.id);
     expect(oldPertamax.pricePerLiter).toBe(15800);
     expect(oldPertamax.liters).toBe(6.33);
     expect(oldTurbo.pricePerLiter).toBe(19600);
     expect(oldTurbo.liters).toBe(5.25);
+
+    // 5. Verifikasi analitik pengeluaran BBM kendaraan dari GET /api/assets/[id]/fuel
+    expect(historyJson.fuelAnalytics).toBeDefined();
+    expect(historyJson.fuelAnalytics.monthFuelCost).toBe(250000);
+    expect(historyJson.fuelAnalytics.yearFuelCost).toBe(250000);
+    expect(historyJson.fuelAnalytics.allTimeFuelCost).toBe(250000);
+    expect(historyJson.fuelAnalytics.totalFills).toBe(3);
+    expect(historyJson.fuelAnalytics.totalLiters).toBe(16.58);
+    expect(historyJson.fuelAnalytics.averageCostPerFill).toBe(Math.round(250000 / 3));
+    expect(historyJson.fuelAnalytics.costPerKm).toBe(400);
+    expect(historyJson.fuelAnalytics.monthlyFuelSpend).toHaveLength(6);
+    expect(historyJson.fuelAnalytics.byFuelType).toHaveLength(3);
+    const shareSum = historyJson.fuelAnalytics.byFuelType.reduce(
+      (s: number, i: { sharePercent: number }) => s + i.sharePercent,
+      0
+    );
+    expect(shareSum).toBe(100);
+  });
+
+  it("menghitung analitik BBM kosong & beberapa bulan dengan akurat di computeVehicleFuelAnalytics", () => {
+    const refNow = new Date("2026-12-17T10:00:00Z");
+    const emptyAnalytics = computeVehicleFuelAnalytics([], refNow);
+    expect(emptyAnalytics.allTimeFuelCost).toBe(0);
+    expect(emptyAnalytics.totalFills).toBe(0);
+    expect(emptyAnalytics.totalLiters).toBe(0);
+    expect(emptyAnalytics.averageCostPerFill).toBe(0);
+    expect(emptyAnalytics.averagePricePerLiter).toBeNull();
+    expect(emptyAnalytics.costPerKm).toBeNull();
+    expect(emptyAnalytics.monthlyFuelSpend).toHaveLength(6);
+    expect(emptyAnalytics.byFuelType).toEqual([]);
+
+    const sampleAnalytics = computeVehicleFuelAnalytics(
+      [
+        {
+          id: "f1",
+          assetId: "v1",
+          fuelDate: "2026-10-12",
+          stationName: "SPBU",
+          fuelType: "Pertalite",
+          totalCost: 40000,
+          liters: 4,
+          pricePerLiter: 10000,
+          odometerKm: 10000,
+          isFullTank: false,
+          notes: "",
+          receiptStorageKey: null,
+          receiptFileName: null,
+          receiptMimeType: null,
+          createdBy: "u1",
+          createdAt: "2026-10-12T08:00:00Z",
+          updatedAt: "2026-10-12T08:00:00Z",
+        },
+        {
+          id: "f2",
+          assetId: "v1",
+          fuelDate: "2026-12-03",
+          stationName: "SPBU",
+          fuelType: "Pertamax",
+          totalCost: 158000,
+          liters: 10,
+          pricePerLiter: 15800,
+          odometerKm: 10316,
+          isFullTank: true,
+          notes: "",
+          receiptStorageKey: null,
+          receiptFileName: null,
+          receiptMimeType: null,
+          createdBy: "u1",
+          createdAt: "2026-12-03T08:00:00Z",
+          updatedAt: "2026-12-03T08:00:00Z",
+        },
+      ],
+      refNow
+    );
+
+    expect(sampleAnalytics.monthFuelCost).toBe(158000);
+    expect(sampleAnalytics.yearFuelCost).toBe(198000);
+    expect(sampleAnalytics.allTimeFuelCost).toBe(198000);
+    expect(sampleAnalytics.totalLiters).toBe(14);
+    expect(sampleAnalytics.costPerKm).toBe(500);
+    expect(sampleAnalytics.monthlyFuelSpend.find((m) => m.monthKey === "2026-10")?.cost).toBe(40000);
+    expect(sampleAnalytics.monthlyFuelSpend.find((m) => m.monthKey === "2026-12")?.cost).toBe(158000);
+    expect(sampleAnalytics.byFuelType[0].fuelType).toBe("Pertamax");
   });
 });

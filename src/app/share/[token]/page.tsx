@@ -121,7 +121,7 @@ export default function PublicSharePage() {
           <div className="space-y-4">
             <div className="p-5 bg-card rounded-xl border border-border space-y-1">
               <h2 className="text-lg font-bold text-foreground">{bundle.title}</h2>
-              <p className="text-xs text-muted-foreground font-mono-code">
+              <p className="text-xs text-muted-foreground tabular-nums">
                 Watermark: {bundle.watermarkText}
               </p>
               <p className="text-xs text-muted-foreground">

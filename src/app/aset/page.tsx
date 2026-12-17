@@ -276,7 +276,7 @@ export default function AsetPage() {
                             {asset.type === "electronics" && renderWarrantyBadge(asset.warrantyExpiryDate)}
                           </div>
                           <div className="font-bold text-sm text-foreground">{asset.name}</div>
-                          <div className="text-xs text-muted-foreground font-mono-code">
+                          <div className="text-xs text-muted-foreground tabular-nums">
                             {asset.type === "vehicle"
                               ? `No. Polisi: ${asset.plateNumber || "-"} | Tahun ${asset.year || "-"}`
                               : asset.type === "property"
@@ -284,7 +284,7 @@ export default function AsetPage() {
                                 : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
                           </div>
                           {asset.type === "electronics" && (asset.purchaseDate || asset.nextMaintenanceDate) && (
-                            <div className="text-[11px] text-muted-foreground font-mono-code">
+                            <div className="text-[11px] text-muted-foreground tabular-nums">
                               {asset.purchaseDate ? `Beli: ${asset.purchaseDate}` : ""}
                               {asset.purchaseDate && asset.nextMaintenanceDate ? " | " : ""}
                               {asset.nextMaintenanceDate
@@ -373,7 +373,7 @@ export default function AsetPage() {
                       value={plateNumber}
                       onChange={(e) => setPlateNumber(e.target.value)}
                       placeholder="B 1234 XYZ"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                     />
                   </div>
                   <div>
@@ -386,7 +386,7 @@ export default function AsetPage() {
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
                       placeholder="2022"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                     />
                   </div>
                 </div>
@@ -411,7 +411,7 @@ export default function AsetPage() {
                       id="asset-nop"
                       value={nopPbb}
                       onChange={(e) => setNopPbb(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                     />
                   </div>
                 </>
@@ -439,7 +439,7 @@ export default function AsetPage() {
                         value={serialNumber}
                         onChange={(e) => setSerialNumber(e.target.value)}
                         placeholder="SN-88210"
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                       />
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export default function AsetPage() {
                         type="date"
                         value={purchaseDate}
                         onChange={(e) => setPurchaseDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                       />
                     </div>
                     <div>
@@ -465,7 +465,7 @@ export default function AsetPage() {
                         type="date"
                         value={warrantyExpiryDate}
                         onChange={(e) => setWarrantyExpiryDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                       />
                     </div>
                   </div>
@@ -478,7 +478,7 @@ export default function AsetPage() {
                       type="date"
                       value={nextMaintenanceDate}
                       onChange={(e) => setNextMaintenanceDate(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                     />
                   </div>
                 </>

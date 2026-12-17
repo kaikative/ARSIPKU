@@ -150,7 +150,7 @@ export default function AssetDetailPage() {
                 </div>
 
                 <h2 className="text-lg font-bold text-foreground">{asset.name}</h2>
-                <div className="text-sm text-muted-foreground font-mono-code">
+                <div className="text-sm text-muted-foreground tabular-nums">
                   {asset.type === "vehicle"
                     ? `Nomor Polisi: ${asset.plateNumber || "-"} | Tahun: ${asset.year || "-"}`
                     : asset.type === "property"
@@ -158,7 +158,7 @@ export default function AssetDetailPage() {
                       : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
                 </div>
                 {asset.type === "electronics" && (
-                  <div className="text-xs text-muted-foreground font-mono-code">
+                  <div className="text-xs text-muted-foreground tabular-nums">
                     Beli: {asset.purchaseDate || "-"} | Garansi s.d.: {asset.warrantyExpiryDate || "-"}
                     {asset.nextMaintenanceDate ? ` | Perawatan: ${asset.nextMaintenanceDate}` : ""}
                   </div>
@@ -225,7 +225,7 @@ export default function AssetDetailPage() {
                     <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                       <div>
                         <div className="text-sm font-semibold text-foreground">{doc.title}</div>
-                        <div className="text-xs text-muted-foreground font-mono-code">
+                        <div className="text-xs text-muted-foreground tabular-nums">
                           {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                         </div>
                       </div>

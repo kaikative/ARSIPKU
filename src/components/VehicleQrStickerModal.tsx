@@ -159,7 +159,7 @@ export function VehicleQrStickerModal({
 
             <div>
               <div className="text-base font-bold text-foreground">{asset.name}</div>
-              <div className="text-sm font-bold font-mono-code text-amber-700 dark:text-amber-400">
+              <div className="text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400">
                 {asset.plateNumber || "Tanpa Nomor Polisi"}
               </div>
               <p className="text-[11px] text-muted-foreground mt-1">
@@ -170,7 +170,7 @@ export function VehicleQrStickerModal({
         </div>
 
         {shareUrl && (
-          <div className="text-[11px] font-mono-code text-muted-foreground bg-background p-2.5 rounded-lg border border-border break-all print:hidden">
+          <div className="text-[11px] tabular-nums text-muted-foreground bg-background p-2.5 rounded-lg border border-border break-all print:hidden">
             {shareUrl}
           </div>
         )}

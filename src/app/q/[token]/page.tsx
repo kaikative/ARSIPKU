@@ -225,26 +225,40 @@ export default function VehicleQuickLogPage() {
           <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
             <div>
               <div className="text-[11px] text-muted-foreground">Nomor Polisi</div>
-              <div className="text-sm font-bold font-mono-code text-foreground truncate">
+              <div className="text-sm font-bold tabular-nums text-foreground truncate">
                 {data.asset.plateNumber || "Tanpa Plat"}
               </div>
             </div>
             <div>
               <div className="text-[11px] text-muted-foreground">Odometer</div>
-              <div className="text-sm font-bold font-mono-code text-primary">
+              <div className="text-sm font-bold tabular-nums text-primary">
                 {data.summary.latestOdometerKm != null
                   ? `${data.summary.latestOdometerKm.toLocaleString("id-ID")} km`
                   : "Belum dicatat"}
               </div>
             </div>
-            <div className="col-span-2 text-[11px] font-mono-code text-muted-foreground">
+            <div className="col-span-2 text-xs tabular-nums text-muted-foreground">
               Konsumsi rata-rata:{" "}
-              <span className="font-bold text-foreground">
+              <span className="font-semibold text-foreground">
                 {data.summary.averageKmPerLiter != null
                   ? `${data.summary.averageKmPerLiter} km/L`
                   : "-"}
               </span>{" "}
               | {allServices.length} servis | {allFuel.length} isi BBM
+            </div>
+            <div className="col-span-2 grid grid-cols-2 gap-2 pt-2 border-t border-border">
+              <div>
+                <div className="text-[11px] text-muted-foreground">BBM Bulan Ini</div>
+                <div className="text-xs font-semibold tabular-nums text-foreground">
+                  Rp {data.summary.monthFuelCost.toLocaleString("id-ID")}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-muted-foreground">Total Biaya BBM</div>
+                <div className="text-xs font-semibold tabular-nums text-foreground">
+                  Rp {data.summary.allTimeFuelCost.toLocaleString("id-ID")}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -253,7 +267,7 @@ export default function VehicleQuickLogPage() {
           <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-700 dark:text-amber-400 space-y-1">
             <div className="font-bold">Pengingat Jadwal Perawatan:</div>
             {urgentAlerts.map((a) => (
-              <div key={a.serviceLogId} className="font-mono-code">
+              <div key={a.serviceLogId} className="tabular-nums">
                 {a.categoryLabel}: Target {a.nextServiceDate || "-"} |{" "}
                 {a.nextServiceKm != null ? `${a.nextServiceKm.toLocaleString("id-ID")} km` : "-"}
               </div>
@@ -380,12 +394,12 @@ export default function VehicleQuickLogPage() {
                             <div className="text-xs font-bold text-primary">
                               {VEHICLE_SERVICE_CATEGORY_LABELS[s.category]} | {s.workshopName}
                             </div>
-                            <div className="text-[11px] font-mono-code text-muted-foreground">
+                            <div className="text-[11px] tabular-nums text-muted-foreground">
                               {s.serviceDate}
                               {s.odometerKm != null ? ` | ${s.odometerKm.toLocaleString("id-ID")} km` : ""}
                             </div>
                           </div>
-                          <div className="text-xs font-mono-code font-bold text-foreground shrink-0">
+                          <div className="text-xs tabular-nums font-bold text-foreground shrink-0">
                             Rp {s.totalCost.toLocaleString("id-ID")}
                           </div>
                         </div>
@@ -395,7 +409,7 @@ export default function VehicleQuickLogPage() {
                             {s.items.map((item, idx) => (
                               <li key={`${s.id}-${idx}`} className="flex justify-between gap-2">
                                 <span className="text-foreground">{item.name}</span>
-                                <span className="font-mono-code text-muted-foreground shrink-0">
+                                <span className="tabular-nums text-muted-foreground shrink-0">
                                   Rp {item.cost.toLocaleString("id-ID")}
                                 </span>
                               </li>
@@ -404,7 +418,7 @@ export default function VehicleQuickLogPage() {
                         )}
 
                         {(s.nextServiceDate || s.nextServiceKm != null) && (
-                          <div className="text-[11px] font-mono-code text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/50 px-2.5 py-1.5 rounded-lg">
+                          <div className="text-[11px] tabular-nums text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/50 px-2.5 py-1.5 rounded-lg">
                             Jadwal Berikutnya: {s.nextServiceDate || "-"} |{" "}
                             {s.nextServiceKm != null
                               ? `${s.nextServiceKm.toLocaleString("id-ID")} km`
@@ -465,7 +479,7 @@ export default function VehicleQuickLogPage() {
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] font-mono-code text-muted-foreground">
+                            <div className="text-[11px] tabular-nums text-muted-foreground">
                               {f.fuelDate}
                               {f.liters != null ? ` | ${f.liters} L` : ""}
                               {f.pricePerLiter != null
@@ -475,7 +489,7 @@ export default function VehicleQuickLogPage() {
                               {f.kmPerLiter != null ? ` | ${f.kmPerLiter} km/L` : ""}
                             </div>
                           </div>
-                          <div className="text-xs font-mono-code font-bold text-foreground shrink-0">
+                          <div className="text-xs tabular-nums font-bold text-foreground shrink-0">
                             Rp {f.totalCost.toLocaleString("id-ID")}
                           </div>
                         </div>
@@ -535,7 +549,7 @@ export default function VehicleQuickLogPage() {
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-mono-code text-muted-foreground">
+                          <div className="text-[11px] tabular-nums text-muted-foreground">
                             No: {doc.documentNumber || "-"} | Tempo: {doc.expiryDate || "-"}
                           </div>
                           {doc.physicalLocation && (

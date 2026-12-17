@@ -8,6 +8,7 @@ import { createSignedReceiptUrl, deletePrivateFile } from "@/lib/storage/private
 import {
   computeFuelLitersFromCost,
   computeVehicleCostSummary,
+  computeVehicleFuelAnalytics,
   computeVehicleMaintenanceAlerts,
   enrichFuelLogsWithEfficiency,
 } from "@/lib/vehicles/logbook";
@@ -55,6 +56,7 @@ export async function GET(
   return jsonOk({
     fuelLogs: enriched,
     summary: computeVehicleCostSummary(allServices, allFuel),
+    fuelAnalytics: computeVehicleFuelAnalytics(allFuel),
     alerts: computeVehicleMaintenanceAlerts(asset, allServices, allFuel),
   });
 }
@@ -135,7 +137,11 @@ export async function POST(
       vehicleFuel
     );
 
-    return { log: enrichedItem, alerts };
+    return {
+      log: enrichedItem,
+      alerts,
+      fuelAnalytics: computeVehicleFuelAnalytics(vehicleFuel),
+    };
   });
 
   if ("error" in result) {
@@ -155,6 +161,7 @@ export async function POST(
           : null,
       },
       alerts: result.alerts,
+      fuelAnalytics: result.fuelAnalytics,
     },
     201
   );

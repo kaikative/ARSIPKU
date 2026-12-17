@@ -1,6 +1,34 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  CameraIcon,
+  ChevronDownIcon,
+  FuelIcon,
+  RotateCcwIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  Trash2Icon,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import {
   computeFuelLitersFromCost,
@@ -84,8 +112,9 @@ export function QuickVehicleLogForm({
   const [fuelAiBusy, setFuelAiBusy] = useState(false);
   const [savingFuel, setSavingFuel] = useState(false);
 
-  // Panel Atur Harga BBM
+  // Panel Atur Harga BBM & Detail Opsional
   const [showFuelManager, setShowFuelManager] = useState(false);
+  const [showFuelDetails, setShowFuelDetails] = useState(false);
   const [presetEdits, setPresetEdits] = useState<Record<string, { name: string; price: string }>>({});
   const [newPresetName, setNewPresetName] = useState("");
   const [newPresetPrice, setNewPresetPrice] = useState("");
@@ -333,7 +362,13 @@ export function QuickVehicleLogForm({
         } else {
           syncLitersIfAuto(nextCostStr, nextType, false);
         }
-        if (d.odometerKm != null) setFuelOdometer(String(d.odometerKm));
+        if (d.odometerKm != null) {
+          setFuelOdometer(String(d.odometerKm));
+          setShowFuelDetails(true);
+        }
+        if (d.stationName || d.liters != null) {
+          setShowFuelDetails(true);
+        }
         setFuelAiMsg("Draf struk SPBU terisi dari AI. Periksa kembali sebelum simpan.");
       }
     } catch {
@@ -484,104 +519,325 @@ export function QuickVehicleLogForm({
       )}
 
       {preset === "fuel" ? (
-        <form onSubmit={handleSaveFuel} className="p-5 bg-card rounded-xl border border-border space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-foreground">Catat Cepat Isi Bensin (SPBU)</h3>
-            <div className="flex flex-wrap gap-2">
-              <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-background text-xs font-semibold">
-                <span>{fuelReceipt ? fuelReceipt.name : "Foto Struk"}</span>
-                <input
-                  type="file"
-                  accept="image/*,application/pdf"
-                  capture="environment"
-                  className="sr-only"
-                  onChange={(e) => handleReceiptPick(e.target.files, setFuelReceipt)}
-                />
-              </label>
-              <button
+        <>
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
+              <div className="space-y-0.5">
+                <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                  <FuelIcon className="size-4 text-primary" />
+                  <span>Catat Cepat Isi Bensin</span>
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Pilih BBM &amp; nominal bayar, liter dihitung otomatis.
+                </CardDescription>
+              </div>
+              <Button
                 type="button"
-                disabled={fuelAiBusy}
-                onClick={() => handleScanReceiptAi("fuel")}
-                className="min-h-[44px] px-3 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-xs font-semibold"
-              >
-                {fuelAiBusy ? "Membaca..." : "Scan Struk AI"}
-              </button>
-            </div>
-          </div>
-
-          {fuelAiMsg && (
-            <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded border border-amber-200 dark:border-amber-900">
-              {fuelAiMsg}
-            </p>
-          )}
-
-          {/* 1. Pilih Jenis BBM (1-Tap Chips + Atur Harga) */}
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-foreground">1. Pilih Jenis BBM</span>
-              <button
-                type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => {
-                  setShowFuelManager((v) => !v);
                   setPresetFeedback(null);
+                  setShowFuelManager(true);
                 }}
-                className="min-h-[36px] px-2.5 rounded-lg border border-border bg-background text-[11px] font-semibold text-primary hover:bg-muted"
+                className="min-h-[38px] gap-1.5 text-xs"
               >
-                {showFuelManager ? "Tutup Pengaturan BBM" : "Atur Harga BBM"}
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Pilihan Jenis BBM">
-              {fuelPresets.map((p) => {
-                const active = p.name.trim().toLowerCase() === fuelType.trim().toLowerCase();
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleSelectFuelType(p.name)}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-left transition-colors ${
-                      active
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background text-foreground border-border hover:bg-muted"
-                    }`}
-                  >
-                    <span className="block text-xs font-bold leading-tight">{p.name}</span>
-                    <span
-                      className={`block text-[11px] font-mono-code ${
-                        active ? "text-primary-foreground/85" : "text-muted-foreground"
-                      }`}
-                    >
-                      Rp {p.pricePerLiter.toLocaleString("id-ID")}/L
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                <SlidersHorizontalIcon className="size-3.5" />
+                <span>Atur Harga</span>
+              </Button>
+            </CardHeader>
 
-            {showFuelManager && (
-              <div className="p-3.5 rounded-xl bg-background border border-border space-y-3">
-                <div className="text-xs font-bold text-foreground">
-                  Daftar & Harga BBM Keluarga
+            <CardContent>
+              <form onSubmit={handleSaveFuel} className="space-y-4">
+                {fuelAiMsg && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
+                    {fuelAiMsg}
+                  </p>
+                )}
+
+                {/* Langkah 1: Chip Jenis BBM 1-Tap */}
+                <div className="space-y-2">
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    1. Jenis BBM
+                  </Label>
+                  <div
+                    className="grid grid-cols-3 gap-2"
+                    role="group"
+                    aria-label="Pilihan Jenis BBM"
+                  >
+                    {fuelPresets.map((p) => {
+                      const active =
+                        p.name.trim().toLowerCase() === fuelType.trim().toLowerCase();
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => handleSelectFuelType(p.name)}
+                          className={cn(
+                            "min-h-[52px] rounded-xl border px-2.5 py-2 text-left transition-all",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                              : "border-border bg-muted/40 text-foreground hover:bg-muted"
+                          )}
+                        >
+                          <span className="block truncate text-xs font-semibold leading-tight">
+                            {p.name}
+                          </span>
+                          <span
+                            className={cn(
+                              "mt-0.5 block text-[11px] tabular-nums",
+                              active
+                                ? "text-primary-foreground/80"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            Rp {p.pricePerLiter.toLocaleString("id-ID")}/L
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {/* Langkah 2: Nominal Cepat + Total Bayar + Preview Liter Live */}
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label
+                      htmlFor="qf-cost"
+                      className="text-xs font-medium text-muted-foreground"
+                    >
+                      2. Total Bayar (Rp)
+                    </Label>
+                    {(manualLitersOverride && fuelLiters) || autoLitersPreview != null ? (
+                      <Badge variant="secondary" className="gap-1 text-xs tabular-nums">
+                        {manualLitersOverride && fuelLiters
+                          ? `Manual: ${fuelLiters} L`
+                          : `≈ ${autoLitersPreview} L @ Rp ${(
+                              selectedFuelPreset?.pricePerLiter || 0
+                            ).toLocaleString("id-ID")}/L`}
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nominal Cepat">
+                    {QUICK_FUEL_AMOUNTS.map((amt) => {
+                      const selectedAmt = Number(fuelCost) === amt;
+                      return (
+                        <button
+                          key={amt}
+                          type="button"
+                          onClick={() => handleChangeFuelCost(String(amt))}
+                          className={cn(
+                            "min-h-[40px] rounded-lg border px-3 text-xs font-medium tabular-nums transition-colors",
+                            selectedAmt
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-background text-foreground hover:bg-muted"
+                          )}
+                        >
+                          {amt / 1000}rb
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <Input
+                    id="qf-cost"
+                    type="number"
+                    min={1}
+                    required
+                    value={fuelCost}
+                    onChange={(e) => handleChangeFuelCost(e.target.value)}
+                    placeholder="Atau ketik nominal, misal 50000"
+                    className="min-h-[48px] text-base font-semibold tabular-nums"
+                  />
+                </div>
+
+                {/* Tombol Simpan Utama langsung terlihat (2-Tap UX) */}
+                <Button
+                  type="submit"
+                  disabled={savingFuel}
+                  className="min-h-[46px] w-full text-sm font-semibold"
+                >
+                  {savingFuel ? "Menyimpan..." : "Simpan Isi Bensin"}
+                </Button>
+
+                {/* Lipatan Detail Opsional */}
+                <div className="border-t pt-3">
+                  <button
+                    type="button"
+                    aria-expanded={showFuelDetails}
+                    onClick={() => setShowFuelDetails((v) => !v)}
+                    className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  >
+                    <span>
+                      Detail Opsional (Odometer, SPBU, Liter manual, Full Tank, Struk/AI)
+                    </span>
+                    <ChevronDownIcon
+                      className={cn(
+                        "size-4 shrink-0 transition-transform",
+                        showFuelDetails && "rotate-180"
+                      )}
+                    />
+                  </button>
+
+                  {showFuelDetails && (
+                    <div className="mt-3 space-y-3 rounded-xl border bg-muted/30 p-3.5">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="space-y-1">
+                          <Label htmlFor="qf-km" className="text-xs">
+                            Odometer KM (opsional)
+                          </Label>
+                          <Input
+                            id="qf-km"
+                            type="number"
+                            min={0}
+                            value={fuelOdometer}
+                            onChange={(e) => setFuelOdometer(e.target.value)}
+                            placeholder="45400"
+                            className="min-h-[44px] bg-background tabular-nums"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label htmlFor="qf-station" className="text-xs">
+                            Lokasi / Nama SPBU (opsional)
+                          </Label>
+                          <Input
+                            id="qf-station"
+                            value={stationName}
+                            onChange={(e) => setStationName(e.target.value)}
+                            placeholder="Kosongkan = SPBU"
+                            className="min-h-[44px] bg-background"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <Label htmlFor="qf-liters" className="text-xs">
+                              Liter (ubah manual bila perlu)
+                            </Label>
+                            {manualLitersOverride && autoLitersPreview != null && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setManualLitersOverride(false);
+                                  setFuelLiters(String(autoLitersPreview));
+                                }}
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary underline"
+                              >
+                                <RotateCcwIcon className="size-3" />
+                                Hitung ulang ({autoLitersPreview} L)
+                              </button>
+                            )}
+                          </div>
+                          <Input
+                            id="qf-liters"
+                            type="number"
+                            step="0.01"
+                            min={0}
+                            value={fuelLiters}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setFuelLiters(val);
+                              setManualLitersOverride(val.trim() !== "");
+                            }}
+                            placeholder={
+                              autoLitersPreview != null
+                                ? String(autoLitersPreview)
+                                : "Otomatis dari Rp"
+                            }
+                            className="min-h-[44px] bg-background tabular-nums"
+                          />
+                        </div>
+
+                        <div className="space-y-1">
+                          <Label htmlFor="qf-date" className="text-xs">
+                            Tanggal
+                          </Label>
+                          <Input
+                            id="qf-date"
+                            type="date"
+                            required
+                            value={fuelDate}
+                            onChange={(e) => setFuelDate(e.target.value)}
+                            className="min-h-[44px] bg-background"
+                          />
+                        </div>
+                      </div>
+
+                      <label className="flex min-h-[40px] items-center gap-2 text-xs font-medium">
+                        <input
+                          type="checkbox"
+                          checked={isFullTank}
+                          onChange={(e) => setIsFullTank(e.target.checked)}
+                          className="size-4 accent-primary"
+                        />
+                        <span>Isi Penuh (Full Tank) untuk hitung otomatis km/liter</span>
+                      </label>
+
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <label className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border bg-background px-3 text-xs font-medium hover:bg-muted">
+                          <CameraIcon className="size-3.5" />
+                          <span>{fuelReceipt ? fuelReceipt.name : "Foto Struk"}</span>
+                          <input
+                            type="file"
+                            accept="image/*,application/pdf"
+                            capture="environment"
+                            className="sr-only"
+                            onChange={(e) => handleReceiptPick(e.target.files, setFuelReceipt)}
+                          />
+                        </label>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={fuelAiBusy}
+                          onClick={() => handleScanReceiptAi("fuel")}
+                          className="min-h-[40px] gap-1.5 text-xs"
+                        >
+                          <SparklesIcon className="size-3.5" />
+                          <span>{fuelAiBusy ? "Membaca..." : "Scan Struk AI"}</span>
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          {/* Modal Dialog Atur Harga BBM */}
+          <Dialog open={showFuelManager} onOpenChange={setShowFuelManager}>
+            <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Atur Jenis &amp; Harga BBM</DialogTitle>
+                <DialogDescription>
+                  Perubahan harga berlaku untuk seluruh kendaraan keluarga dan tidak mengubah riwayat lama.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4">
                 {presetFeedback && (
                   <div
-                    className={`p-2 rounded-lg text-[11px] border ${
+                    className={cn(
+                      "rounded-lg border p-2.5 text-xs",
                       presetFeedback.type === "ok"
-                        ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-300"
-                        : "bg-destructive/10 border-destructive/30 text-destructive"
-                    }`}
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                        : "border-destructive/30 bg-destructive/10 text-destructive"
+                    )}
                   >
                     {presetFeedback.text}
                   </div>
                 )}
-                <div className="space-y-2">
+
+                <div className="space-y-2.5">
                   {fuelPresets.map((item) => {
                     const edit = presetEdits[item.id] || {
                       name: item.name,
                       price: String(item.pricePerLiter),
                     };
                     return (
-                      <div key={item.id} className="grid grid-cols-12 gap-1.5 items-center">
-                        <input
+                      <div key={item.id} className="grid grid-cols-12 items-center gap-2">
+                        <Input
                           aria-label={`Nama BBM ${item.name}`}
                           value={edit.name}
                           onChange={(e) =>
@@ -590,9 +846,9 @@ export function QuickVehicleLogForm({
                               [item.id]: { ...edit, name: e.target.value },
                             }))
                           }
-                          className="col-span-5 sm:col-span-5 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs"
+                          className="col-span-5 min-h-[42px] text-xs"
                         />
-                        <input
+                        <Input
                           aria-label={`Harga ${item.name} per liter`}
                           type="number"
                           min={100}
@@ -603,200 +859,69 @@ export function QuickVehicleLogForm({
                               [item.id]: { ...edit, price: e.target.value },
                             }))
                           }
-                          className="col-span-4 sm:col-span-3 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
+                          className="col-span-3 min-h-[42px] text-xs tabular-nums"
                         />
-                        <button
+                        <Button
                           type="button"
+                          size="sm"
                           disabled={presetBusy}
                           onClick={() => handleUpdateFuelPreset(item)}
-                          className="col-span-3 sm:col-span-2 min-h-[44px] px-2 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90"
+                          className="col-span-2 min-h-[42px] text-xs"
                         >
                           Simpan
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="icon"
+                          aria-label={`Hapus ${item.name}`}
                           disabled={presetBusy || fuelPresets.length <= 1}
                           onClick={() => handleDeleteFuelPreset(item)}
-                          className="col-span-12 sm:col-span-2 min-h-[40px] px-2 rounded-lg border border-border bg-card text-[11px] font-semibold text-destructive disabled:opacity-40"
+                          className="col-span-2 min-h-[42px] w-full text-destructive hover:text-destructive"
                         >
-                          Hapus
-                        </button>
+                          <Trash2Icon className="size-4" />
+                        </Button>
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="pt-2 border-t border-border space-y-1.5">
-                  <div className="text-[11px] font-semibold text-muted-foreground">
+                <div className="space-y-2 border-t pt-3">
+                  <Label className="text-xs font-medium text-muted-foreground">
                     Tambah Jenis BBM Baru
-                  </div>
-                  <div className="grid grid-cols-12 gap-1.5 items-center">
-                    <input
+                  </Label>
+                  <div className="grid grid-cols-12 items-center gap-2">
+                    <Input
                       aria-label="Nama BBM baru"
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
                       placeholder="Misal: Dexlite / Shell Super"
-                      className="col-span-6 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs"
+                      className="col-span-6 min-h-[42px] text-xs"
                     />
-                    <input
+                    <Input
                       aria-label="Harga BBM baru per liter"
                       type="number"
                       min={100}
                       value={newPresetPrice}
                       onChange={(e) => setNewPresetPrice(e.target.value)}
                       placeholder="Harga/L (Rp)"
-                      className="col-span-3 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
+                      className="col-span-3 min-h-[42px] text-xs tabular-nums"
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
                       disabled={presetBusy}
                       onClick={handleAddFuelPreset}
-                      className="col-span-3 min-h-[44px] px-2 rounded-lg border border-primary bg-card text-primary text-[11px] font-bold hover:bg-muted"
+                      className="col-span-3 min-h-[42px] text-xs"
                     >
                       + Tambah
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-
-          {/* 2. Nominal Bayar Cepat + Total Bayar (Rp) */}
-          <div className="space-y-2">
-            <label htmlFor="qf-cost" className="block text-xs font-semibold text-foreground">
-              2. Total Bayar (Rp)
-            </label>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nominal Cepat">
-              {QUICK_FUEL_AMOUNTS.map((amt) => {
-                const selectedAmt = Number(fuelCost) === amt;
-                const label = `${amt / 1000}rb`;
-                return (
-                  <button
-                    key={amt}
-                    type="button"
-                    onClick={() => handleChangeFuelCost(String(amt))}
-                    className={`min-h-[40px] px-3 rounded-lg border text-xs font-mono-code font-semibold transition-colors ${
-                      selectedAmt
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background text-foreground border-border hover:bg-muted"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-            <input
-              id="qf-cost"
-              type="number"
-              min={1}
-              required
-              value={fuelCost}
-              onChange={(e) => handleChangeFuelCost(e.target.value)}
-              placeholder="Atau ketik nominal, misal 50000"
-              className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <label htmlFor="qf-liters" className="block text-xs font-semibold">
-                  Liter (otomatis terhitung)
-                </label>
-                {manualLitersOverride && autoLitersPreview != null && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setManualLitersOverride(false);
-                      setFuelLiters(String(autoLitersPreview));
-                    }}
-                    className="text-[11px] font-semibold text-primary underline"
-                  >
-                    Hitung ulang ({autoLitersPreview} L)
-                  </button>
-                )}
-              </div>
-              <input
-                id="qf-liters"
-                type="number"
-                step="0.01"
-                min={0}
-                value={fuelLiters}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setFuelLiters(val);
-                  setManualLitersOverride(val.trim() !== "");
-                }}
-                placeholder={autoLitersPreview != null ? String(autoLitersPreview) : "Otomatis dari Rp"}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
-              />
-              {selectedFuelPreset && autoLitersPreview != null && !manualLitersOverride && (
-                <p className="text-[11px] font-mono-code text-muted-foreground mt-1">
-                  ≈ {autoLitersPreview} L (@ Rp{" "}
-                  {selectedFuelPreset.pricePerLiter.toLocaleString("id-ID")}/L)
-                </p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="qf-km" className="block text-xs font-semibold mb-1">
-                Odometer KM (opsional)
-              </label>
-              <input
-                id="qf-km"
-                type="number"
-                min={0}
-                value={fuelOdometer}
-                onChange={(e) => setFuelOdometer(e.target.value)}
-                placeholder="45400"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
-              />
-            </div>
-            <div>
-              <label htmlFor="qf-station" className="block text-xs font-semibold mb-1">
-                Lokasi / Nama SPBU (opsional)
-              </label>
-              <input
-                id="qf-station"
-                value={stationName}
-                onChange={(e) => setStationName(e.target.value)}
-                placeholder="Kosongkan = SPBU"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
-              />
-            </div>
-            <div>
-              <label htmlFor="qf-date" className="block text-xs font-semibold mb-1">
-                Tanggal
-              </label>
-              <input
-                id="qf-date"
-                type="date"
-                required
-                value={fuelDate}
-                onChange={(e) => setFuelDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
-              />
-            </div>
-          </div>
-
-          <label className="flex items-center gap-2 text-xs font-semibold min-h-[44px]">
-            <input
-              type="checkbox"
-              checked={isFullTank}
-              onChange={(e) => setIsFullTank(e.target.checked)}
-              className="w-4 h-4"
-            />
-            <span>Isi Penuh (Full Tank) untuk hitung otomatis km/liter</span>
-          </label>
-
-          <button
-            type="submit"
-            disabled={savingFuel}
-            className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
-          >
-            {savingFuel ? "Menyimpan..." : "Simpan Catatan BBM"}
-          </button>
-        </form>
+            </DialogContent>
+          </Dialog>
+        </>
       ) : (
         <form onSubmit={handleSaveService} className="p-5 bg-card rounded-xl border border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -844,7 +969,7 @@ export function QuickVehicleLogForm({
                 value={serviceCost}
                 onChange={(e) => setServiceCost(e.target.value)}
                 placeholder={showItemBreakdown ? String(autoItemsSum) : "450000"}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
               />
             </div>
             <div>
@@ -858,7 +983,7 @@ export function QuickVehicleLogForm({
                 value={serviceOdometer}
                 onChange={(e) => setServiceOdometer(e.target.value)}
                 placeholder="45000"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
               />
             </div>
             <div>
@@ -943,7 +1068,7 @@ export function QuickVehicleLogForm({
                   value={nextServiceKm}
                   onChange={(e) => setNextServiceKm(e.target.value)}
                   placeholder="50000"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs font-mono-code"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs tabular-nums"
                 />
               </div>
             </div>
@@ -1010,7 +1135,7 @@ export function QuickVehicleLogForm({
                         )
                       }
                       placeholder="Rp"
-                      className="col-span-5 sm:col-span-2 min-h-[44px] px-2 rounded-lg border border-border bg-card text-xs font-mono-code"
+                      className="col-span-5 sm:col-span-2 min-h-[44px] px-2 rounded-lg border border-border bg-card text-xs tabular-nums"
                     />
                     <button
                       type="button"

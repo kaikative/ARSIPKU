@@ -1,10 +1,26 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { QuickVehicleLogForm } from "@/components/QuickVehicleLogForm";
 import { VehicleQrStickerModal } from "@/components/VehicleQrStickerModal";
-import { VEHICLE_SERVICE_CATEGORY_LABELS } from "@/lib/vehicles/logbook";
+import {
+  computeVehicleFuelAnalytics,
+  VEHICLE_SERVICE_CATEGORY_LABELS,
+  type VehicleFuelAnalytics,
+} from "@/lib/vehicles/logbook";
+
+const VehicleFuelAnalyticsCard = dynamic(
+  () =>
+    import("@/components/VehicleFuelAnalyticsCard").then(
+      (mod) => mod.VehicleFuelAnalyticsCard
+    ),
+  {
+    ssr: false,
+    loading: () => <div className="h-[180px] rounded-xl border bg-muted/40" />,
+  }
+);
 import type {
   Asset,
   DocumentRecord,
@@ -47,6 +63,7 @@ export function VehicleLogbookTabs({
   const [services, setServices] = useState<ServiceLogWithUrls[]>([]);
   const [fuelLogs, setFuelLogs] = useState<FuelLogWithUrls[]>([]);
   const [summary, setSummary] = useState<VehicleCostSummary | null>(null);
+  const [fuelAnalytics, setFuelAnalytics] = useState<VehicleFuelAnalytics | null>(null);
   const [alerts, setAlerts] = useState<VehicleMaintenanceAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -75,8 +92,12 @@ export function VehicleLogbookTabs({
       }
       const [svcData, fuelData] = await Promise.all([svcRes.json(), fuelRes.json()]);
       setServices(svcData.services || []);
-      setFuelLogs(fuelData.fuelLogs || []);
+      const nextFuel = fuelData.fuelLogs || [];
+      setFuelLogs(nextFuel);
       setSummary(fuelData.summary || svcData.summary || null);
+      setFuelAnalytics(
+        fuelData.fuelAnalytics || computeVehicleFuelAnalytics(nextFuel)
+      );
       setAlerts(fuelData.alerts || svcData.alerts || []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Terjadi kesalahan memuat logbook.");
@@ -113,7 +134,7 @@ export function VehicleLogbookTabs({
         <div className="flex flex-wrap gap-6 text-xs">
           <div>
             <span className="text-muted-foreground block">Odometer Terakhir</span>
-            <span className="font-mono-code font-bold text-sm text-primary">
+            <span className="tabular-nums font-bold text-sm text-primary">
               {summary?.latestOdometerKm != null
                 ? `${summary.latestOdometerKm.toLocaleString("id-ID")} km`
                 : "Belum dicatat"}
@@ -121,7 +142,7 @@ export function VehicleLogbookTabs({
           </div>
           <div>
             <span className="text-muted-foreground block">Rata-rata Konsumsi</span>
-            <span className="font-mono-code font-bold text-sm text-foreground">
+            <span className="tabular-nums font-bold text-sm text-foreground">
               {summary?.averageKmPerLiter != null
                 ? `${summary.averageKmPerLiter} km/L`
                 : "Belum ada data Full Tank"}
@@ -206,7 +227,7 @@ export function VehicleLogbookTabs({
                 <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-foreground">{doc.title}</div>
-                    <div className="text-xs text-muted-foreground font-mono-code">
+                    <div className="text-xs text-muted-foreground tabular-nums">
                       {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                     </div>
                   </div>
@@ -285,13 +306,13 @@ export function VehicleLogbookTabs({
                         {VEHICLE_SERVICE_CATEGORY_LABELS[s.category]}
                       </span>
                       <h4 className="text-sm font-bold text-foreground mt-1">{s.workshopName}</h4>
-                      <div className="text-xs font-mono-code text-muted-foreground">
+                      <div className="text-xs tabular-nums text-muted-foreground">
                         {s.serviceDate} •{" "}
                         {s.odometerKm != null ? `${s.odometerKm.toLocaleString("id-ID")} km` : "KM tidak dicatat"}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold font-mono-code text-foreground">
+                      <div className="text-sm font-bold tabular-nums text-foreground">
                         {formatRupiah(s.totalCost)}
                       </div>
                       {isAdmin && (
@@ -317,14 +338,14 @@ export function VehicleLogbookTabs({
                       {s.items.map((item, idx) => (
                         <li key={idx} className="flex justify-between gap-2">
                           <span>{item.name}</span>
-                          <span className="font-mono-code">{formatRupiah(item.cost)}</span>
+                          <span className="tabular-nums">{formatRupiah(item.cost)}</span>
                         </li>
                       ))}
                     </ul>
                   )}
 
                   {(s.nextServiceDate || s.nextServiceKm != null) && (
-                    <div className="text-xs text-amber-700 dark:text-amber-400 font-mono-code">
+                    <div className="text-xs text-amber-700 dark:text-amber-400 tabular-nums">
                       Target berikutnya: {s.nextServiceDate || "-"} |{" "}
                       {s.nextServiceKm != null
                         ? `${s.nextServiceKm.toLocaleString("id-ID")} km`
@@ -353,20 +374,28 @@ export function VehicleLogbookTabs({
 
       {/* TAB 3: RIWAYAT ISI BENSIN (BBM) */}
       {activeTab === "bbm" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div className="lg:col-span-5">
-            <QuickVehicleLogForm
-              assetId={asset.id}
-              initialPreset="fuel"
-              showPresetBar={false}
-              onSuccess={async () => {
-                await loadLogbook();
-              }}
+        <div className="space-y-5">
+          {fuelAnalytics && (
+            <VehicleFuelAnalyticsCard
+              analytics={fuelAnalytics}
+              vehicleName={asset.name}
             />
-          </div>
+          )}
 
-          <div className="lg:col-span-7 space-y-3">
-            <h3 className="text-sm font-bold text-foreground">Riwayat Pengisian BBM</h3>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-5">
+              <QuickVehicleLogForm
+                assetId={asset.id}
+                initialPreset="fuel"
+                showPresetBar={false}
+                onSuccess={async () => {
+                  await loadLogbook();
+                }}
+              />
+            </div>
+
+            <div className="lg:col-span-7 space-y-3">
+              <h3 className="text-sm font-bold text-foreground">Riwayat Pengisian BBM</h3>
             {fuelLogs.length === 0 ? (
               <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                 Belum ada catatan pengisian bensin untuk kendaraan ini.
@@ -386,12 +415,12 @@ export function VehicleLogbookTabs({
                         </span>
                       )}
                       {f.kmPerLiter != null && (
-                        <span className="text-[11px] font-bold font-mono-code px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:text-amber-400">
+                        <span className="text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:text-amber-400">
                           {f.kmPerLiter} km/L
                         </span>
                       )}
                     </div>
-                    <div className="text-xs font-mono-code text-muted-foreground mt-1">
+                    <div className="text-xs tabular-nums text-muted-foreground mt-1">
                       {f.fuelDate}
                       {f.liters != null ? ` • ${f.liters} L` : ""}
                       {f.pricePerLiter != null
@@ -401,7 +430,7 @@ export function VehicleLogbookTabs({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="text-sm font-bold font-mono-code text-foreground">
+                    <div className="text-sm font-bold tabular-nums text-foreground">
                       {formatRupiah(f.totalCost)}
                     </div>
                     {f.receiptPreviewUrl && (
@@ -427,6 +456,7 @@ export function VehicleLogbookTabs({
                 </div>
               ))
             )}
+            </div>
           </div>
         </div>
       )}
@@ -439,13 +469,13 @@ export function VehicleLogbookTabs({
               <div className="text-xs font-semibold text-muted-foreground">Bulan Berjalan</div>
               <div className="text-xs text-muted-foreground">
                 Servis & Sparepart:{" "}
-                <span className="font-mono-code font-bold text-foreground">
+                <span className="tabular-nums font-bold text-foreground">
                   {formatRupiah(summary.monthServiceCost)}
                 </span>
               </div>
               <div className="text-xs text-muted-foreground">
                 BBM:{" "}
-                <span className="font-mono-code font-bold text-foreground">
+                <span className="tabular-nums font-bold text-foreground">
                   {formatRupiah(summary.monthFuelCost)}
                 </span>
               </div>
@@ -455,13 +485,13 @@ export function VehicleLogbookTabs({
               <div className="text-xs font-semibold text-muted-foreground">Tahun Berjalan</div>
               <div className="text-xs text-muted-foreground">
                 Servis & Sparepart:{" "}
-                <span className="font-mono-code font-bold text-foreground">
+                <span className="tabular-nums font-bold text-foreground">
                   {formatRupiah(summary.yearServiceCost)}
                 </span>
               </div>
               <div className="text-xs text-muted-foreground">
                 BBM:{" "}
-                <span className="font-mono-code font-bold text-foreground">
+                <span className="tabular-nums font-bold text-foreground">
                   {formatRupiah(summary.yearFuelCost)}
                 </span>
               </div>
@@ -471,13 +501,13 @@ export function VehicleLogbookTabs({
               <div className="text-xs font-semibold text-muted-foreground">Sepanjang Waktu</div>
               <div className="text-xs text-muted-foreground">
                 Servis ({summary.totalServiceVisits}x):{" "}
-                <span className="font-mono-code font-bold text-primary">
+                <span className="tabular-nums font-bold text-primary">
                   {formatRupiah(summary.allTimeServiceCost)}
                 </span>
               </div>
               <div className="text-xs text-muted-foreground">
                 BBM ({summary.totalFuelFills}x):{" "}
-                <span className="font-mono-code font-bold text-primary">
+                <span className="tabular-nums font-bold text-primary">
                   {formatRupiah(summary.allTimeFuelCost)}
                 </span>
               </div>
@@ -496,7 +526,7 @@ export function VehicleLogbookTabs({
                   <li key={a.serviceLogId} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
                       <div className="font-bold text-foreground">{a.categoryLabel}</div>
-                      <div className="text-muted-foreground font-mono-code">
+                      <div className="text-muted-foreground tabular-nums">
                         Target Tanggal: {a.nextServiceDate || "-"} • Target KM:{" "}
                         {a.nextServiceKm != null
                           ? `${a.nextServiceKm.toLocaleString("id-ID")} km`

@@ -690,7 +690,7 @@ function DokumenContent() {
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-xs text-muted-foreground font-mono-code">
+                    <div className="mt-1 text-xs text-muted-foreground tabular-nums">
                       {doc.documentNumber || "Tanpa nomor"} • {doc.attachmentCount} lampiran
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5 items-center">
@@ -737,7 +737,7 @@ function DokumenContent() {
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                   <div>
                     <h2 className="text-lg font-bold text-foreground">{detailDoc.title}</h2>
-                    <p className="text-xs text-muted-foreground font-mono-code mt-0.5">
+                    <p className="text-xs text-muted-foreground tabular-nums mt-0.5">
                       No: {detailDoc.documentNumber || "-"} • Fisik: {detailDoc.physicalLocation || "-"}
                     </p>
                   </div>
@@ -798,11 +798,11 @@ function DokumenContent() {
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Tanggal Terbit</dt>
-                    <dd className="font-mono-code">{detailDoc.issueDate || "-"}</dd>
+                    <dd className="tabular-nums">{detailDoc.issueDate || "-"}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Jatuh Tempo</dt>
-                    <dd className="font-mono-code">{detailDoc.expiryDate || "-"}</dd>
+                    <dd className="tabular-nums">{detailDoc.expiryDate || "-"}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground">Visibilitas</dt>
@@ -1011,7 +1011,7 @@ function DokumenContent() {
                     value={documentNumber}
                     onChange={(e) => setDocumentNumber(e.target.value)}
                     placeholder="NIK / No. Sertifikat / No. Polisi"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                   />
                 </div>
                 <div>
@@ -1273,7 +1273,7 @@ function DokumenContent() {
                   id="wm-text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
                 />
               </div>
               <div className="flex flex-wrap gap-2">

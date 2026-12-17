@@ -149,11 +149,11 @@ export default function DaruratPage() {
                     {doc.categoryName}
                   </span>
                   <h2 className="text-base font-bold text-foreground mt-1.5">{doc.title}</h2>
-                  <div className="text-xs font-mono-code text-muted-foreground">
+                  <div className="text-xs tabular-nums text-muted-foreground">
                     No: {doc.documentNumber || "-"} • Pemilik: {doc.ownerName}
                   </div>
                   {doc.expiryDate && (
-                    <div className="text-xs font-mono-code text-amber-700 dark:text-amber-400 mt-0.5">
+                    <div className="text-xs tabular-nums text-amber-700 dark:text-amber-400 mt-0.5">
                       Jatuh tempo: {doc.expiryDate}
                     </div>
                   )}

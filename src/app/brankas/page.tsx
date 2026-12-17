@@ -131,7 +131,7 @@ export default function BrankasPage() {
                   required
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border font-mono-code text-base tracking-widest"
+                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border tabular-nums text-base tracking-widest"
                 />
               </div>
               <button
@@ -159,7 +159,7 @@ export default function BrankasPage() {
                   required
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border font-mono-code text-base tracking-widest"
+                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border tabular-nums text-base tracking-widest"
                 />
               </div>
               <button
@@ -176,7 +176,7 @@ export default function BrankasPage() {
                   <div className="text-sm font-bold text-amber-700 dark:text-amber-400">Brankas Terbuka Sementara</div>
                   <div className="text-xs text-amber-700 dark:text-amber-400">
                     Otomatis terkunci pada{" "}
-                    <span className="font-mono-code">
+                    <span className="tabular-nums">
                       {expiresAt ? new Date(expiresAt).toLocaleTimeString("id-ID") : "-"}
                     </span>
                   </div>
@@ -204,7 +204,7 @@ export default function BrankasPage() {
                       <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                         <div>
                           <div className="text-sm font-semibold text-foreground">{doc.title}</div>
-                          <div className="text-xs text-muted-foreground font-mono-code">
+                          <div className="text-xs text-muted-foreground tabular-nums">
                             {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "-"}
                           </div>
                         </div>
@@ -238,7 +238,7 @@ export default function BrankasPage() {
                     required
                     value={currentPin}
                     onChange={(e) => setCurrentPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border tabular-nums"
                   />
                 </div>
                 <div>
@@ -254,7 +254,7 @@ export default function BrankasPage() {
                     required
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border tabular-nums"
                   />
                 </div>
               </div>

@@ -191,7 +191,7 @@ export function MergePdfModal({
                       </span>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-foreground truncate">{doc.title}</div>
-                        <div className="text-[11px] font-mono-code text-muted-foreground truncate">
+                        <div className="text-[11px] tabular-nums text-muted-foreground truncate">
                           {doc.documentNumber || "Tanpa nomor"}
                           {typeof doc.attachmentCount === "number" ? ` | ${doc.attachmentCount} file` : ""}
                         </div>
@@ -243,7 +243,7 @@ export function MergePdfModal({
                 onChange={(e) => setWatermarkText(e.target.value)}
                 placeholder="Kosongkan bila tanpa watermark"
                 maxLength={120}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
               />
             </div>
             <div>
@@ -256,7 +256,7 @@ export function MergePdfModal({
                 onChange={(e) => setFileName(e.target.value)}
                 placeholder="gabungan-arsipku"
                 maxLength={80}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
               />
             </div>
           </div>

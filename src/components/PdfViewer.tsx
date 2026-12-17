@@ -184,7 +184,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
           >
             Sebelumnya
           </button>
-          <span className="px-2 text-xs font-mono-code font-semibold text-foreground">
+          <span className="px-2 text-xs tabular-nums font-semibold text-foreground">
             Hal. {numPages > 0 ? pageNumber : 0} / {numPages}
           </span>
           <button
@@ -210,7 +210,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
           <button
             type="button"
             onClick={() => setScale(1)}
-            className="min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
+            className="min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs tabular-nums"
           >
             {Math.round(scale * 100)}%
           </button>

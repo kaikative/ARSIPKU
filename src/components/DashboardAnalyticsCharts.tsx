@@ -167,7 +167,7 @@ export function DashboardAnalyticsCharts({
                     formatter={(val, name) => (
                       <div className="flex w-full items-center justify-between gap-3">
                         <span className="text-muted-foreground">{name}</span>
-                        <span className="font-mono-code font-medium">
+                        <span className="tabular-nums font-medium">
                           Rp {Number(val || 0).toLocaleString("id-ID")}
                         </span>
                       </div>

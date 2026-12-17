@@ -276,7 +276,7 @@ export default function PengaturanPage() {
                 value={telegramChatId}
                 onChange={(e) => setTelegramChatId(e.target.value)}
                 placeholder="Contoh: -1001234567890"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
               />
             </div>
 
@@ -298,7 +298,7 @@ export default function PengaturanPage() {
                 Aktifkan notifikasi browser/HP agar pengingat dokumen tampil langsung sebagai notifikasi.
               </p>
             </div>
-            <div className="text-xs font-mono-code text-muted-foreground">
+            <div className="text-xs tabular-nums text-muted-foreground">
               Status izin perangkat:{" "}
               <span className="font-bold text-foreground">{notifPermission}</span> | Langganan Push Server:{" "}
               <span className="font-bold text-foreground">{pushSubscribed ? "Terdaftar" : "Belum terdaftar"}</span>
@@ -397,7 +397,7 @@ export default function PengaturanPage() {
                         {log.detail ? ` | ${log.detail}` : ""}
                       </div>
                     </div>
-                    <time className="text-[11px] font-mono-code text-muted-foreground shrink-0">
+                    <time className="text-[11px] tabular-nums text-muted-foreground shrink-0">
                       {new Date(log.createdAt).toLocaleString("id-ID")}
                     </time>
                   </li>

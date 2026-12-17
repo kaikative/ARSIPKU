@@ -210,7 +210,7 @@ function LoginContent() {
                     value={inviteToken}
                     onChange={(e) => setInviteToken(e.target.value)}
                     placeholder="Tempel token undangan dari Admin"
-                    className="min-h-[44px] font-mono-code"
+                    className="min-h-[44px] font-mono"
                   />
                 </div>
                 <div className="space-y-1.5">

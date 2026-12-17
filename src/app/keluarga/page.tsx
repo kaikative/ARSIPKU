@@ -228,7 +228,7 @@ export default function KeluargaPage() {
                         <li key={doc.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                           <div>
                             <div className="font-semibold text-foreground">{doc.title}</div>
-                            <div className="text-muted-foreground font-mono-code">
+                            <div className="text-muted-foreground tabular-nums">
                               {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                             </div>
                           </div>

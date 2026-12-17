@@ -156,7 +156,7 @@ export default function CeklisPage() {
               <span className="font-semibold text-foreground">
                 Kelengkapan: {completedCount} dari {resolvedItems.length} syarat siap
               </span>
-              <span className="font-mono-code font-bold text-primary">{progressPct}%</span>
+              <span className="tabular-nums font-bold text-primary">{progressPct}%</span>
             </div>
             <div className="w-full h-2.5 rounded-full bg-muted overflow-hidden">
               <div
@@ -186,7 +186,7 @@ export default function CeklisPage() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono-code font-bold text-muted-foreground">
+                        <span className="text-xs tabular-nums font-bold text-muted-foreground">
                           #{idx + 1}
                         </span>
                         <h3 className="text-sm font-bold text-foreground">{row.item.label}</h3>

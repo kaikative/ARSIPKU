@@ -486,7 +486,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
                 <div className="flex h-8 w-full items-center rounded-lg border border-border/70 bg-muted/30 pl-8 pr-12 text-left text-sm text-muted-foreground transition-colors hover:bg-muted/50">
                   Cari dokumen...
                 </div>
-                <kbd className="pointer-events-none absolute right-2 top-1/2 flex h-5 -translate-y-1/2 items-center rounded border bg-background px-1.5 text-[10px] font-mono-code font-medium text-muted-foreground">
+                <kbd className="pointer-events-none absolute right-2 top-1/2 flex h-5 -translate-y-1/2 items-center rounded border bg-background px-1.5 text-[10px] font-mono font-medium text-muted-foreground">
                   Ctrl K
                 </kbd>
               </button>

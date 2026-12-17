@@ -237,13 +237,13 @@ export default function DashboardPage() {
               <div className="grid grid-cols-3 divide-x rounded-2xl border bg-card p-3.5 text-center text-card-foreground shadow-sm">
                 <Link href="/dokumen" className="flex min-h-[44px] flex-col justify-center px-1 py-1">
                   <span className="text-[11px] font-medium text-muted-foreground">Dokumen</span>
-                  <span className="font-mono-code text-lg font-bold text-foreground">
+                  <span className="tabular-nums text-lg font-bold text-foreground">
                     {docs.length}
                   </span>
                 </Link>
                 <Link href="/aset" className="flex min-h-[44px] flex-col justify-center px-1 py-1">
                   <span className="text-[11px] font-medium text-muted-foreground">Aset</span>
-                  <span className="font-mono-code text-lg font-bold text-foreground">
+                  <span className="tabular-nums text-lg font-bold text-foreground">
                     {assets.length}
                   </span>
                 </Link>
@@ -254,7 +254,7 @@ export default function DashboardPage() {
                   <span className="text-[11px] font-medium text-muted-foreground">Pengingat</span>
                   <span
                     className={cn(
-                      "font-mono-code text-lg font-bold",
+                      "tabular-nums text-lg font-bold",
                       totalAlerts > 0
                         ? "text-amber-600 dark:text-amber-400"
                         : "text-foreground"
@@ -335,7 +335,7 @@ export default function DashboardPage() {
                         >
                           {doc.title}
                         </Link>
-                        <div className="font-mono-code text-xs text-destructive">
+                        <div className="tabular-nums text-xs text-destructive">
                           {doc.expiryDate}
                         </div>
                       </div>
@@ -370,7 +370,7 @@ export default function DashboardPage() {
                         >
                           {doc.title}
                         </Link>
-                        <div className="font-mono-code text-xs text-amber-700 dark:text-amber-400">
+                        <div className="tabular-nums text-xs text-amber-700 dark:text-amber-400">
                           {doc.expiryDate}
                         </div>
                       </div>
@@ -403,7 +403,7 @@ export default function DashboardPage() {
                           {alert.assetName}
                           {alert.plateNumber ? ` (${alert.plateNumber})` : ""}
                         </div>
-                        <div className="truncate font-mono-code text-xs text-amber-700 dark:text-amber-400">
+                        <div className="truncate tabular-nums text-xs text-amber-700 dark:text-amber-400">
                           {alert.categoryLabel} | {alert.nextServiceDate || "-"}
                         </div>
                       </div>
@@ -442,7 +442,7 @@ export default function DashboardPage() {
                       <div className="line-clamp-2 text-xs font-semibold text-foreground">
                         {cat.name}
                       </div>
-                      <div className="mt-2 font-mono-code text-xs text-muted-foreground">
+                      <div className="mt-2 tabular-nums text-xs text-muted-foreground">
                         {count} berkas
                       </div>
                     </Link>
@@ -495,7 +495,7 @@ export default function DashboardPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="font-mono-code text-2xl font-semibold tracking-tight">
+                    <div className="tabular-nums text-2xl font-semibold tracking-tight">
                       {docs.length}
                     </div>
                     <div className="mt-2 flex items-center gap-1.5 text-xs">
@@ -526,7 +526,7 @@ export default function DashboardPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="font-mono-code text-2xl font-semibold tracking-tight">
+                    <div className="tabular-nums text-2xl font-semibold tracking-tight">
                       {assets.length}
                     </div>
                     <div className="mt-2 text-xs text-muted-foreground">
@@ -549,7 +549,7 @@ export default function DashboardPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="font-mono-code text-2xl font-semibold tracking-tight">
+                    <div className="tabular-nums text-2xl font-semibold tracking-tight">
                       {totalAlerts}
                     </div>
                     <div className="mt-2 flex items-center gap-1.5 text-xs">
@@ -585,12 +585,12 @@ export default function DashboardPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="font-mono-code text-2xl font-semibold tracking-tight">
+                    <div className="tabular-nums text-2xl font-semibold tracking-tight">
                       {storageUsedText}
                     </div>
                     <div className="mt-2 space-y-1.5">
                       <Progress value={storagePercent} className="h-1.5" />
-                      <div className="flex justify-between text-[11px] font-mono-code text-muted-foreground">
+                      <div className="flex justify-between text-[11px] tabular-nums text-muted-foreground">
                         <span>dari {storageQuotaText}</span>
                         <span>{storagePercent}%</span>
                       </div>
@@ -646,7 +646,7 @@ export default function DashboardPage() {
                               <div className="text-[13px] font-semibold leading-snug text-foreground">
                                 {cat.name}
                               </div>
-                              <div className="mt-0.5 font-mono-code text-xs text-muted-foreground">
+                              <div className="mt-0.5 tabular-nums text-xs text-muted-foreground">
                                 {count} dokumen
                               </div>
                             </div>
@@ -758,7 +758,7 @@ export default function DashboardPage() {
                             >
                               {doc.title}
                             </Link>
-                            <div className="font-mono-code text-[11px] text-destructive">
+                            <div className="tabular-nums text-[11px] text-destructive">
                               Lewat tempo: {doc.expiryDate}
                             </div>
                           </div>
@@ -782,7 +782,7 @@ export default function DashboardPage() {
                             >
                               {doc.title}
                             </Link>
-                            <div className="font-mono-code text-[11px] text-amber-700 dark:text-amber-400">
+                            <div className="tabular-nums text-[11px] text-amber-700 dark:text-amber-400">
                               Segera: {doc.expiryDate}
                             </div>
                           </div>
@@ -806,7 +806,7 @@ export default function DashboardPage() {
                             <div className="truncate text-xs font-semibold text-foreground">
                               {alert.assetName} | {alert.categoryLabel}
                             </div>
-                            <div className="font-mono-code text-[11px] text-amber-700 dark:text-amber-400">
+                            <div className="tabular-nums text-[11px] text-amber-700 dark:text-amber-400">
                               Target: {alert.nextServiceDate || "-"}
                             </div>
                           </div>
@@ -856,7 +856,7 @@ export default function DashboardPage() {
                               {log.targetLabel} | {log.actorName}
                             </div>
                           </div>
-                          <time className="shrink-0 font-mono-code text-[11px] text-muted-foreground">
+                          <time className="shrink-0 tabular-nums text-[11px] text-muted-foreground">
                             {formatRelativeTimeId(log.createdAt)}
                           </time>
                         </li>

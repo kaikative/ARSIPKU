@@ -262,7 +262,7 @@ export default function KalenderPage() {
                           : "border-border bg-card text-foreground hover:bg-background"
                     }`}
                   >
-                    <span className="text-xs font-bold font-mono-code">
+                    <span className="text-xs font-bold tabular-nums">
                       {Number(isoDate.slice(-2))}
                     </span>
                     {dayEvents.length > 0 && (
@@ -279,7 +279,7 @@ export default function KalenderPage() {
                           }`}
                         />
                         {dayEvents.length > 1 && (
-                          <span className="text-[10px] font-mono-code font-bold">
+                          <span className="text-[10px] tabular-nums font-bold">
                             {dayEvents.length}
                           </span>
                         )}
@@ -333,7 +333,7 @@ export default function KalenderPage() {
                     className="p-3 rounded-xl border border-border bg-background space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono-code font-bold text-primary">
+                      <span className="text-xs tabular-nums font-bold text-primary">
                         {ev.date}
                       </span>
                       {renderUrgencyBadge(ev.urgency)}
