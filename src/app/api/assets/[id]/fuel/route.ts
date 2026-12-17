@@ -6,6 +6,7 @@ import { readDatabase, updateDatabase } from "@/lib/db/store";
 import { jsonError, jsonOk } from "@/lib/http";
 import { createSignedReceiptUrl, deletePrivateFile } from "@/lib/storage/privateFiles";
 import {
+  computeFuelLitersFromCost,
   computeVehicleCostSummary,
   computeVehicleMaintenanceAlerts,
   enrichFuelLogsWithEfficiency,
@@ -14,10 +15,11 @@ import { parseLogWithOptionalReceipt } from "@/lib/vehicles/parseLogRequest";
 
 const createFuelSchema = z.object({
   fuelDate: z.string().min(8, "Tanggal isi bensin wajib diisi"),
-  stationName: z.string().min(2, "Lokasi / nama SPBU wajib diisi"),
+  stationName: z.string().trim().optional().default(""),
   fuelType: z.string().min(2, "Jenis BBM wajib diisi"),
   totalCost: z.number().min(1, "Total rupiah wajib diisi"),
   liters: z.number().positive().nullable().optional(),
+  pricePerLiter: z.number().positive().nullable().optional(),
   odometerKm: z.number().int().min(0).nullable().optional(),
   isFullTank: z.boolean().default(false),
   notes: z.string().default(""),
@@ -27,11 +29,11 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { actor } = await getActorFromRequest(req);
+  const { actor, db: actorDb } = await getActorFromRequest(req);
   if (!actor) return jsonError("Silakan login terlebih dahulu.", 401);
 
   const { id } = await context.params;
-  const db = await readDatabase();
+  const db = actorDb ?? (await readDatabase());
   const asset = db.assets.find((a) => a.id === id);
   if (!asset) return jsonError("Aset tidak ditemukan.", 404);
   if (asset.type !== "vehicle") {
@@ -84,17 +86,29 @@ export async function POST(
       return { error: "Riwayat isi bensin hanya untuk aset Kendaraan.", status: 400 as const };
     }
 
+    const cleanFuelType = parsed.data.fuelType.trim();
+    const matchedPreset = (state.fuelPricePresets || []).find(
+      (p) => p.name.trim().toLowerCase() === cleanFuelType.toLowerCase()
+    );
+    const resolvedPricePerLiter =
+      parsed.data.pricePerLiter != null
+        ? Math.round(parsed.data.pricePerLiter)
+        : matchedPreset?.pricePerLiter ?? null;
+    const totalCostRounded = Math.round(parsed.data.totalCost);
+    const resolvedLiters =
+      parsed.data.liters != null
+        ? Number(parsed.data.liters.toFixed(2))
+        : computeFuelLitersFromCost(totalCostRounded, resolvedPricePerLiter);
+
     const log = {
       id: crypto.randomUUID(),
       assetId: id,
       fuelDate: parsed.data.fuelDate.slice(0, 10),
-      stationName: parsed.data.stationName.trim(),
-      fuelType: parsed.data.fuelType.trim(),
-      totalCost: Math.round(parsed.data.totalCost),
-      liters:
-        parsed.data.liters != null
-          ? Number(parsed.data.liters.toFixed(2))
-          : null,
+      stationName: parsed.data.stationName.trim() || "SPBU",
+      fuelType: cleanFuelType,
+      totalCost: totalCostRounded,
+      liters: resolvedLiters,
+      pricePerLiter: resolvedPricePerLiter,
       odometerKm: parsed.data.odometerKm ?? null,
       isFullTank: parsed.data.isFullTank,
       notes: parsed.data.notes.trim(),

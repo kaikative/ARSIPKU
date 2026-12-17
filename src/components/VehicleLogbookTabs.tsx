@@ -394,6 +394,9 @@ export function VehicleLogbookTabs({
                     <div className="text-xs font-mono-code text-[#4B5563] mt-1">
                       {f.fuelDate}
                       {f.liters != null ? ` • ${f.liters} L` : ""}
+                      {f.pricePerLiter != null
+                        ? ` (@ Rp ${f.pricePerLiter.toLocaleString("id-ID")}/L)`
+                        : ""}
                       {f.odometerKm != null ? ` • ${f.odometerKm.toLocaleString("id-ID")} km` : ""}
                     </div>
                   </div>

@@ -1,0 +1,303 @@
+import { NextRequest } from "next/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  buildGetRequest,
+  buildJsonRequest,
+  cleanupDataDir,
+  createIsolatedDataDir,
+  extractCookies,
+} from "./helpers/testEnv";
+import { POST as bootstrapAdmin } from "@/app/api/auth/bootstrap/route";
+import { POST as createInvite } from "@/app/api/auth/invites/route";
+import { POST as acceptInvite } from "@/app/api/auth/accept-invite/route";
+import { POST as createAsset } from "@/app/api/assets/route";
+import {
+  GET as listFuelPresets,
+  POST as createFuelPreset,
+} from "@/app/api/vehicles/fuel-presets/route";
+import {
+  PATCH as updateFuelPreset,
+  DELETE as deleteFuelPreset,
+} from "@/app/api/vehicles/fuel-presets/[id]/route";
+import {
+  GET as listFuel,
+  POST as createFuel,
+} from "@/app/api/assets/[id]/fuel/route";
+import { computeFuelLitersFromCost } from "@/lib/vehicles/logbook";
+
+describe("Isi Bensin Cepat & Pengaturan Harga BBM", () => {
+  let dataDir = "";
+  let adminCookies: Record<string, string> = {};
+  let memberCookies: Record<string, string> = {};
+  let vehicleId = "";
+
+  beforeEach(async () => {
+    dataDir = createIsolatedDataDir();
+
+    const bootRes = await bootstrapAdmin(
+      buildJsonRequest("http://localhost/api/auth/bootstrap", "POST", {
+        email: "ayah@keluarga.id",
+        password: "PasswordKuat123",
+        fullName: "Ayah Budi",
+      })
+    );
+    adminCookies = extractCookies(bootRes);
+
+    const invRes = await createInvite(
+      buildJsonRequest(
+        "http://localhost/api/auth/invites",
+        "POST",
+        { email: "ibu@keluarga.id", fullName: "Ibu Ani", role: "member" },
+        adminCookies
+      )
+    );
+    const { inviteToken } = await invRes.json();
+    const accRes = await acceptInvite(
+      buildJsonRequest("http://localhost/api/auth/accept-invite", "POST", {
+        token: inviteToken,
+        password: "PasswordIbu123",
+      })
+    );
+    memberCookies = extractCookies(accRes);
+
+    const assetRes = await createAsset(
+      buildJsonRequest(
+        "http://localhost/api/assets",
+        "POST",
+        {
+          type: "vehicle",
+          name: "Honda Vario 160",
+          plateNumber: "B 1234 XYZ",
+          year: 2023,
+        },
+        adminCookies
+      )
+    );
+    vehicleId = (await assetRes.json()).asset.id;
+  });
+
+  afterEach(() => {
+    cleanupDataDir(dataDir);
+  });
+
+  it("menyediakan 3 preset default (Pertalite, Pertamax, Pertamax Turbo) dan CRUD penuh oleh Admin maupun Member", async () => {
+    const anonRes = await listFuelPresets(
+      buildGetRequest("http://localhost/api/vehicles/fuel-presets")
+    );
+    expect(anonRes.status).toBe(401);
+
+    const listRes = await listFuelPresets(
+      buildGetRequest("http://localhost/api/vehicles/fuel-presets", memberCookies)
+    );
+    expect(listRes.status).toBe(200);
+    const listData = await listRes.json();
+    expect(listData.presets).toHaveLength(3);
+    expect(
+      listData.presets.map((p: { name: string; pricePerLiter: number }) => ({
+        name: p.name,
+        pricePerLiter: p.pricePerLiter,
+      }))
+    ).toEqual([
+      { name: "Pertalite", pricePerLiter: 10000 },
+      { name: "Pertamax", pricePerLiter: 15800 },
+      { name: "Pertamax Turbo", pricePerLiter: 19600 },
+    ]);
+
+    // Member dapat menambah jenis BBM baru
+    const addRes = await createFuelPreset(
+      buildJsonRequest(
+        "http://localhost/api/vehicles/fuel-presets",
+        "POST",
+        { name: "Shell Super", pricePerLiter: 16200 },
+        memberCookies
+      )
+    );
+    expect(addRes.status).toBe(201);
+    const added = await addRes.json();
+    expect(added.presets).toHaveLength(4);
+
+    // Duplikat case-insensitive ditolak 409
+    const dupRes = await createFuelPreset(
+      buildJsonRequest(
+        "http://localhost/api/vehicles/fuel-presets",
+        "POST",
+        { name: "pertalite", pricePerLiter: 10000 },
+        adminCookies
+      )
+    );
+    expect(dupRes.status).toBe(409);
+
+    // Harga <= 0 atau < 100 ditolak 400
+    const badPriceRes = await createFuelPreset(
+      buildJsonRequest(
+        "http://localhost/api/vehicles/fuel-presets",
+        "POST",
+        { name: "Dexlite", pricePerLiter: 0 },
+        adminCookies
+      )
+    );
+    expect(badPriceRes.status).toBe(400);
+
+    // Member & Admin dapat mengubah harga preset
+    const pertamax = listData.presets.find((p: { name: string }) => p.name === "Pertamax");
+    const patchRes = await updateFuelPreset(
+      buildJsonRequest(
+        `http://localhost/api/vehicles/fuel-presets/${pertamax.id}`,
+        "PATCH",
+        { pricePerLiter: 16100 },
+        memberCookies
+      ),
+      { params: Promise.resolve({ id: pertamax.id }) }
+    );
+    expect(patchRes.status).toBe(200);
+    const patched = await patchRes.json();
+    expect(patched.preset.pricePerLiter).toBe(16100);
+
+    // Hapus hingga tinggal 1 preset, preset terakhir wajib ditolak (400)
+    const afterPatchPresets: Array<{ id: string; name: string }> = patched.presets;
+    for (let i = 0; i < afterPatchPresets.length - 1; i++) {
+      const delRes = await deleteFuelPreset(
+        buildJsonRequest(
+          `http://localhost/api/vehicles/fuel-presets/${afterPatchPresets[i].id}`,
+          "DELETE",
+          {},
+          adminCookies
+        ),
+        { params: Promise.resolve({ id: afterPatchPresets[i].id }) }
+      );
+      expect(delRes.status).toBe(200);
+    }
+
+    const lastOne = afterPatchPresets[afterPatchPresets.length - 1];
+    const blockLastDel = await deleteFuelPreset(
+      buildJsonRequest(
+        `http://localhost/api/vehicles/fuel-presets/${lastOne.id}`,
+        "DELETE",
+        {},
+        adminCookies
+      ),
+      { params: Promise.resolve({ id: lastOne.id }) }
+    );
+    expect(blockLastDel.status).toBe(400);
+  });
+
+  it("menghitung liter otomatis dari total Rp & harga preset, menyimpan snapshot harga historis, mendukung SPBU opsional & efisiensi km/L", async () => {
+    expect(computeFuelLitersFromCost(100000, 15800)).toBe(6.33);
+    expect(computeFuelLitersFromCost(50000, 10000)).toBe(5);
+    expect(computeFuelLitersFromCost(50000, 0)).toBeNull();
+    expect(computeFuelLitersFromCost(0, 15800)).toBeNull();
+
+    // 1. Isi Pertalite Rp 50.000 tanpa mengetik liter & tanpa nama SPBU -> default "SPBU", liter = 5 L
+    const fill1Res = await createFuel(
+      buildJsonRequest(
+        `http://localhost/api/assets/${vehicleId}/fuel`,
+        "POST",
+        {
+          fuelDate: "2026-12-01",
+          stationName: "",
+          fuelType: "Pertalite",
+          totalCost: 50000,
+          odometerKm: 1000,
+          isFullTank: true,
+        },
+        memberCookies
+      ),
+      { params: Promise.resolve({ id: vehicleId }) }
+    );
+    expect(fill1Res.status).toBe(201);
+    const fill1 = (await fill1Res.json()).fuelLog;
+    expect(fill1.stationName).toBe("SPBU");
+    expect(fill1.liters).toBe(5);
+    expect(fill1.pricePerLiter).toBe(10000);
+
+    // 2. Isi Pertamax Rp 100.000 otomatis 6.33 L pada Full Tank odometer 1300 -> 300 / 6.33 = 47.39 km/L
+    const fill2Res = await createFuel(
+      buildJsonRequest(
+        `http://localhost/api/assets/${vehicleId}/fuel`,
+        "POST",
+        {
+          fuelDate: "2026-12-05",
+          fuelType: "Pertamax",
+          totalCost: 100000,
+          odometerKm: 1300,
+          isFullTank: true,
+        },
+        adminCookies
+      ),
+      { params: Promise.resolve({ id: vehicleId }) }
+    );
+    expect(fill2Res.status).toBe(201);
+    const fill2 = (await fill2Res.json()).fuelLog;
+    expect(fill2.stationName).toBe("SPBU");
+    expect(fill2.liters).toBe(6.33);
+    expect(fill2.pricePerLiter).toBe(15800);
+    expect(fill2.kmPerLiter).toBe(Number((300 / 6.33).toFixed(2)));
+
+    // 3. Edit manual liter tetap dipertahankan (tidak ditimpa oleh perhitungan otomatis)
+    const fill3Res = await createFuel(
+      buildJsonRequest(
+        `http://localhost/api/assets/${vehicleId}/fuel`,
+        "POST",
+        {
+          fuelDate: "2026-12-08",
+          stationName: "SPBU Pertamina 34",
+          fuelType: "Pertamax Turbo",
+          totalCost: 100000,
+          liters: 5.25,
+          odometerKm: 1500,
+          isFullTank: false,
+        },
+        adminCookies
+      ),
+      { params: Promise.resolve({ id: vehicleId }) }
+    );
+    expect(fill3Res.status).toBe(201);
+    const fill3 = (await fill3Res.json()).fuelLog;
+    expect(fill3.liters).toBe(5.25);
+    expect(fill3.pricePerLiter).toBe(19600);
+
+    // 4. Ubah harga Pertamax & hapus Pertamax Turbo -> snapshot historis TIDAK ikut berubah
+    const presetsRes = await listFuelPresets(
+      buildGetRequest("http://localhost/api/vehicles/fuel-presets", adminCookies)
+    );
+    const presets: Array<{ id: string; name: string }> = (await presetsRes.json()).presets;
+    const pertamax = presets.find((p) => p.name === "Pertamax")!;
+    const turbo = presets.find((p) => p.name === "Pertamax Turbo")!;
+
+    await updateFuelPreset(
+      new NextRequest(`http://localhost/api/vehicles/fuel-presets/${pertamax.id}`, {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+          cookie: Object.entries(adminCookies)
+            .map(([k, v]) => `${k}=${v}`)
+            .join("; "),
+        },
+        body: JSON.stringify({ pricePerLiter: 17000 }),
+      }),
+      { params: Promise.resolve({ id: pertamax.id }) }
+    );
+    await deleteFuelPreset(
+      buildJsonRequest(
+        `http://localhost/api/vehicles/fuel-presets/${turbo.id}`,
+        "DELETE",
+        {},
+        adminCookies
+      ),
+      { params: Promise.resolve({ id: turbo.id }) }
+    );
+
+    const historyRes = await listFuel(
+      buildGetRequest(`http://localhost/api/assets/${vehicleId}/fuel`, adminCookies),
+      { params: Promise.resolve({ id: vehicleId }) }
+    );
+    expect(historyRes.status).toBe(200);
+    const historyLogs = (await historyRes.json()).fuelLogs;
+    const oldPertamax = historyLogs.find((l: { id: string }) => l.id === fill2.id);
+    const oldTurbo = historyLogs.find((l: { id: string }) => l.id === fill3.id);
+    expect(oldPertamax.pricePerLiter).toBe(15800);
+    expect(oldPertamax.liters).toBe(6.33);
+    expect(oldTurbo.pricePerLiter).toBe(19600);
+    expect(oldTurbo.liters).toBe(5.25);
+  });
+});

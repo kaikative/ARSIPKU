@@ -4,7 +4,14 @@ import crypto from "crypto";
 import { Pool } from "pg";
 import { DEFAULT_INDONESIAN_CATEGORIES } from "@/lib/constants";
 import { generateToken } from "@/lib/crypto";
-import type { Category, DatabaseState, FamilyMember, PublicFamilyMember } from "@/lib/types";
+import { DEFAULT_FUEL_PRICE_PRESETS } from "@/lib/vehicles/logbook";
+import type {
+  Category,
+  DatabaseState,
+  FamilyMember,
+  FuelPricePreset,
+  PublicFamilyMember,
+} from "@/lib/types";
 
 export type DatabaseProvider = "postgres" | "local";
 
@@ -39,6 +46,15 @@ function createInitialState(): DatabaseState {
     createdAt: now,
   }));
 
+  const fuelPricePresets: FuelPricePreset[] = DEFAULT_FUEL_PRICE_PRESETS.map((seed) => ({
+    id: crypto.randomUUID(),
+    name: seed.name,
+    pricePerLiter: seed.pricePerLiter,
+    sortOrder: seed.sortOrder,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
   return {
     familyMembers: [],
     invites: [],
@@ -58,6 +74,7 @@ function createInitialState(): DatabaseState {
     reminderLogs: [],
     vehicleServiceLogs: [],
     vehicleFuelLogs: [],
+    fuelPricePresets,
     activityLogs: [],
     pushSubscriptions: [],
   };
@@ -90,8 +107,28 @@ export function ensureDefaultCategories(state: DatabaseState): boolean {
   return changed;
 }
 
+/** Memastikan preset jenis & harga BBM default tersedia saat database belum memilikinya. */
+export function ensureDefaultFuelPricePresets(state: DatabaseState): boolean {
+  if (Array.isArray(state.fuelPricePresets) && state.fuelPricePresets.length > 0) {
+    return false;
+  }
+  const now = new Date().toISOString();
+  state.fuelPricePresets = DEFAULT_FUEL_PRICE_PRESETS.map((seed) => ({
+    id: crypto.randomUUID(),
+    name: seed.name,
+    pricePerLiter: seed.pricePerLiter,
+    sortOrder: seed.sortOrder,
+    createdAt: now,
+    updatedAt: now,
+  }));
+  return true;
+}
+
 function normalizeState(state: DatabaseState): boolean {
   let dirty = ensureDefaultCategories(state);
+  if (ensureDefaultFuelPricePresets(state)) {
+    dirty = true;
+  }
   if (!Array.isArray(state.assets)) {
     state.assets = [];
     dirty = true;

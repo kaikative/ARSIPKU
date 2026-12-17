@@ -1,6 +1,7 @@
 import { diffCalendarDays } from "@/lib/documents/query";
 import type {
   Asset,
+  FuelPricePreset,
   VehicleFuelLog,
   VehicleServiceCategory,
   VehicleServiceLog,
@@ -296,4 +297,48 @@ export function computeSmartNextSchedule(
         ? Math.round(currentOdometerKm + config.kmDelta)
         : null,
   };
+}
+
+export const DEFAULT_FUEL_PRICE_PRESETS: ReadonlyArray<{
+  name: string;
+  pricePerLiter: number;
+  sortOrder: number;
+}> = [
+  { name: "Pertalite", pricePerLiter: 10000, sortOrder: 1 },
+  { name: "Pertamax", pricePerLiter: 15800, sortOrder: 2 },
+  { name: "Pertamax Turbo", pricePerLiter: 19600, sortOrder: 3 },
+];
+
+export const QUICK_FUEL_AMOUNTS = [
+  20000,
+  30000,
+  50000,
+  100000,
+  150000,
+  200000,
+  300000,
+] as const;
+
+/** Menghitung jumlah liter otomatis dari total pembayaran dan harga per liter (dibulatkan 2 desimal). */
+export function computeFuelLitersFromCost(
+  totalCost: number,
+  pricePerLiter: number | null | undefined
+): number | null {
+  if (
+    !Number.isFinite(totalCost) ||
+    totalCost <= 0 ||
+    pricePerLiter == null ||
+    !Number.isFinite(pricePerLiter) ||
+    pricePerLiter <= 0
+  ) {
+    return null;
+  }
+  return Number((totalCost / pricePerLiter).toFixed(2));
+}
+
+/** Mengurutkan preset BBM berdasarkan sortOrder lalu nama secara deterministik. */
+export function sortFuelPricePresets(presets: FuelPricePreset[] | undefined): FuelPricePreset[] {
+  return [...(presets || [])].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "id")
+  );
 }

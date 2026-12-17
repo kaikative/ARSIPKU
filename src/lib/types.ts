@@ -159,6 +159,15 @@ export interface VehicleServiceLog {
   updatedAt: string;
 }
 
+export interface FuelPricePreset {
+  id: string;
+  name: string;
+  pricePerLiter: number;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface VehicleFuelLog {
   id: string;
   assetId: string;
@@ -167,6 +176,7 @@ export interface VehicleFuelLog {
   fuelType: string;
   totalCost: number;
   liters: number | null;
+  pricePerLiter?: number | null;
   odometerKm: number | null;
   isFullTank: boolean;
   notes: string;
@@ -238,6 +248,7 @@ export interface DatabaseState {
   reminderLogs: ReminderLog[];
   vehicleServiceLogs: VehicleServiceLog[];
   vehicleFuelLogs: VehicleFuelLog[];
+  fuelPricePresets?: FuelPricePreset[];
   activityLogs: ActivityLogEntry[];
   pushSubscriptions: PushSubscriptionRecord[];
 }

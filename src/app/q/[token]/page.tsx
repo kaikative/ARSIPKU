@@ -464,6 +464,9 @@ export default function VehicleQuickLogPage() {
                             <div className="text-[11px] font-mono-code text-[#4B5563]">
                               {f.fuelDate}
                               {f.liters != null ? ` | ${f.liters} L` : ""}
+                              {f.pricePerLiter != null
+                                ? ` (@ Rp ${f.pricePerLiter.toLocaleString("id-ID")}/L)`
+                                : ""}
                               {f.odometerKm != null ? ` | ${f.odometerKm.toLocaleString("id-ID")} km` : ""}
                               {f.kmPerLiter != null ? ` | ${f.kmPerLiter} km/L` : ""}
                             </div>
