@@ -71,12 +71,12 @@ export function PwaInstallBanner() {
   }
 
   return (
-    <div className="mx-4 mt-4 md:mx-0 md:mt-0 p-3.5 rounded-2xl bg-[#FEF3C7] border border-amber-300 flex flex-wrap items-center justify-between gap-2.5">
+    <div className="mx-4 mt-4 md:mx-0 md:mt-0 p-3.5 rounded-2xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 flex flex-wrap items-center justify-between gap-2.5">
       <div className="min-w-0 flex-1">
-        <div className="text-xs font-bold text-[#92400E]">
+        <div className="text-xs font-bold text-amber-700 dark:text-amber-400">
           Pasang ARSIPKU di Layar Utama HP
         </div>
-        <div className="text-[11px] text-[#4B5563]">
+        <div className="text-[11px] text-muted-foreground">
           {deferredPrompt
             ? "Buka secepat aplikasi bawaan tanpa address bar browser."
             : "Di Safari iOS: ketuk Bagikan lalu pilih Tambah ke Layar Utama."}
@@ -87,7 +87,7 @@ export function PwaInstallBanner() {
           <button
             type="button"
             onClick={installApp}
-            className="min-h-[44px] px-3.5 rounded-xl bg-[#1E3A5F] text-white text-xs font-semibold"
+            className="min-h-[44px] px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold"
           >
             Pasang Sekarang
           </button>
@@ -95,7 +95,7 @@ export function PwaInstallBanner() {
         <button
           type="button"
           onClick={dismiss}
-          className="min-h-[44px] px-3 rounded-xl border border-amber-300 bg-white text-xs font-semibold text-[#1F2937]"
+          className="min-h-[44px] px-3 rounded-xl border border-amber-300 dark:border-amber-800 bg-card text-xs font-semibold text-foreground"
         >
           Nanti
         </button>

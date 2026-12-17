@@ -128,30 +128,30 @@ export default function KeluargaPage() {
   return (
     <AppShell title="Anggota Keluarga">
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat data anggota keluarga...</p>
+        <p className="text-sm text-muted-foreground">Memuat data anggota keluarga...</p>
       ) : error ? (
-        <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-[#B91C1C]">
+        <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-sm text-destructive">
           {error}
         </div>
       ) : (
         <div className="space-y-6">
           {actionError && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {actionError}
             </div>
           )}
 
           {inviteResult && (
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 break-all">
+            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-900 dark:text-emerald-300 break-all">
               {inviteResult}
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-3">
-              <h2 className="text-sm font-bold text-[#1F2937]">Daftar Profil & Akun Keluarga</h2>
+              <h2 className="text-sm font-bold text-foreground">Daftar Profil & Akun Keluarga</h2>
               {members.length === 0 ? (
-                <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+                <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                   Belum ada profil anggota keluarga.
                 </div>
               ) : (
@@ -159,16 +159,16 @@ export default function KeluargaPage() {
                   {members.map((m) => (
                     <div
                       key={m.id}
-                      className={`p-4 bg-white rounded-xl border transition-colors ${
+                      className={`p-4 bg-card rounded-xl border transition-colors ${
                         selectedMember?.id === m.id
-                          ? "border-[#1E3A5F]"
-                          : "border-[#E5E0D8]"
+                          ? "border-primary"
+                          : "border-border"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="font-semibold text-sm text-[#1F2937]">{m.fullName}</div>
-                          <div className="text-xs text-[#4B5563]">
+                          <div className="font-semibold text-sm text-foreground">{m.fullName}</div>
+                          <div className="text-xs text-muted-foreground">
                             {m.relationship} • {m.hasLogin ? `Akun Aktif (${m.email})` : "Profil Tanpa Akun Login"}
                           </div>
                         </div>
@@ -176,8 +176,8 @@ export default function KeluargaPage() {
                           <span
                             className={`text-[11px] font-semibold px-2.5 py-1 rounded-md ${
                               m.role === "admin"
-                                ? "bg-[#1E3A5F] text-white"
-                                : "bg-[#F2EFE9] text-[#1F2937]"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-foreground"
                             }`}
                           >
                             {m.role === "admin" ? "Admin Keluarga" : "Anggota"}
@@ -185,7 +185,7 @@ export default function KeluargaPage() {
                           <button
                             type="button"
                             onClick={() => selectMember(m)}
-                            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold hover:bg-[#FAF8F5]"
+                            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-border text-xs font-semibold hover:bg-background"
                           >
                             Lihat Dokumen
                           </button>
@@ -193,7 +193,7 @@ export default function KeluargaPage() {
                             <button
                               type="button"
                               onClick={() => toggleRole(m)}
-                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[#E5E0D8] text-xs font-medium text-[#4B5563] hover:bg-[#FAF8F5]"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:bg-background"
                             >
                               Ubah Peran
                             </button>
@@ -206,35 +206,35 @@ export default function KeluargaPage() {
               )}
 
               {selectedMember && (
-                <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+                <div className="p-5 bg-card rounded-xl border border-border space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#1F2937]">
+                    <h3 className="text-sm font-bold text-foreground">
                       Dokumen Milik {selectedMember.fullName}
                     </h3>
                     <Link
                       href={`/dokumen?ownerId=${selectedMember.id}`}
-                      className="text-xs font-semibold text-[#1E3A5F] hover:underline"
+                      className="text-xs font-semibold text-primary hover:underline"
                     >
                       Buka di Bantex Dokumen
                     </Link>
                   </div>
                   {linkedDocs.length === 0 ? (
-                    <p className="text-xs text-[#4B5563]">
+                    <p className="text-xs text-muted-foreground">
                       Belum ada dokumen yang ditautkan ke anggota ini.
                     </p>
                   ) : (
-                    <ul className="divide-y divide-[#E5E0D8]">
+                    <ul className="divide-y divide-border">
                       {linkedDocs.map((doc) => (
                         <li key={doc.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                           <div>
-                            <div className="font-semibold text-[#1F2937]">{doc.title}</div>
-                            <div className="text-[#4B5563] font-mono-code">
+                            <div className="font-semibold text-foreground">{doc.title}</div>
+                            <div className="text-muted-foreground font-mono-code">
                               {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                             </div>
                           </div>
                           <Link
                             href={`/dokumen?selected=${doc.id}`}
-                            className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] font-semibold text-[#1E3A5F]"
+                            className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border font-semibold text-primary"
                           >
                             Buka
                           </Link>
@@ -248,9 +248,9 @@ export default function KeluargaPage() {
 
             {isAdmin && (
               <div className="space-y-5">
-                <form onSubmit={handleAddProfile} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
-                  <h2 className="text-sm font-bold text-[#1F2937]">Tambah Profil Tanpa Login</h2>
-                  <p className="text-xs text-[#4B5563]">
+                <form onSubmit={handleAddProfile} className="p-5 bg-card rounded-xl border border-border space-y-3">
+                  <h2 className="text-sm font-bold text-foreground">Tambah Profil Tanpa Login</h2>
+                  <p className="text-xs text-muted-foreground">
                     Untuk anak kecil atau lansia agar Akta, KIA, Rapor, dan Kartu Imunisasi tetap rapi.
                   </p>
                   <div>
@@ -263,7 +263,7 @@ export default function KeluargaPage() {
                       value={profileName}
                       onChange={(e) => setProfileName(e.target.value)}
                       placeholder="Contoh: Raka Pratama"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <div>
@@ -275,7 +275,7 @@ export default function KeluargaPage() {
                       required
                       value={profileRel}
                       onChange={(e) => setProfileRel(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <div>
@@ -287,19 +287,19 @@ export default function KeluargaPage() {
                       type="date"
                       value={profileBirth}
                       onChange={(e) => setProfileBirth(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                    className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
                   >
                     Simpan Profil Anggota
                   </button>
                 </form>
 
-                <form onSubmit={handleInvite} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
-                  <h2 className="text-sm font-bold text-[#1F2937]">Undang Anggota (Akun Login)</h2>
+                <form onSubmit={handleInvite} className="p-5 bg-card rounded-xl border border-border space-y-3">
+                  <h2 className="text-sm font-bold text-foreground">Undang Anggota (Akun Login)</h2>
                   <div>
                     <label htmlFor="inv-email" className="block text-xs font-semibold mb-1">
                       Email Anggota
@@ -310,7 +310,7 @@ export default function KeluargaPage() {
                       required
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <div>
@@ -322,7 +322,7 @@ export default function KeluargaPage() {
                       required
                       value={inviteName}
                       onChange={(e) => setInviteName(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -335,7 +335,7 @@ export default function KeluargaPage() {
                         required
                         value={inviteRel}
                         onChange={(e) => setInviteRel(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                       />
                     </div>
                     <div>
@@ -346,7 +346,7 @@ export default function KeluargaPage() {
                         id="inv-role"
                         value={inviteRole}
                         onChange={(e) => setInviteRole(e.target.value as "admin" | "member")}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                       >
                         <option value="member">Anggota</option>
                         <option value="admin">Admin Keluarga</option>
@@ -355,7 +355,7 @@ export default function KeluargaPage() {
                   </div>
                   <button
                     type="submit"
-                    className="w-full min-h-[44px] rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold hover:bg-[#F2EFE9]"
+                    className="w-full min-h-[44px] rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-muted"
                   >
                     Buat Tautan Undangan Privat
                   </button>

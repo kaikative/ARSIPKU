@@ -108,17 +108,17 @@ export default function KategoriPage() {
   return (
     <AppShell title="Kategori Bantex Indonesia">
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat kategori Bantex...</p>
+        <p className="text-sm text-muted-foreground">Memuat kategori Bantex...</p>
       ) : (
         <div className="space-y-6">
           {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
             </div>
           )}
 
           {isAdmin && (
-            <form onSubmit={handleAdd} className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-col sm:flex-row gap-3">
+            <form onSubmit={handleAdd} className="p-4 bg-card rounded-xl border border-border flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
                 <label htmlFor="cat-name" className="sr-only">
                   Nama Kategori Kustom Baru
@@ -129,12 +129,12 @@ export default function KategoriPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Tambah kategori kustom (misal: Haji & Umrah, Koleksi)"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
               >
                 + Tambah Kategori
               </button>
@@ -145,7 +145,7 @@ export default function KategoriPage() {
             {categories.map((cat, idx) => (
               <div
                 key={cat.id}
-                className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex items-center justify-between gap-3"
+                className="p-4 bg-card rounded-xl border border-border flex items-center justify-between gap-3"
               >
                 <div className="min-w-0 flex-1">
                   {editingId === cat.id ? (
@@ -154,12 +154,12 @@ export default function KategoriPage() {
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         aria-label="Ubah nama kategori"
-                        className="flex-1 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-sm"
+                        className="flex-1 min-h-[44px] px-2.5 rounded-lg border border-border text-sm"
                       />
                       <button
                         type="button"
                         onClick={() => handleRename(cat.id)}
-                        className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                        className="min-h-[44px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                       >
                         Simpan
                       </button>
@@ -168,11 +168,11 @@ export default function KategoriPage() {
                     <>
                       <Link
                         href={`/dokumen?categoryId=${cat.id}`}
-                        className="font-semibold text-sm text-[#1F2937] hover:text-[#1E3A5F] block truncate"
+                        className="font-semibold text-sm text-foreground hover:text-primary block truncate"
                       >
                         {idx + 1}. {cat.name}
                       </Link>
-                      <span className="text-[11px] text-[#4B5563]">
+                      <span className="text-[11px] text-muted-foreground">
                         {cat.isDefault ? "Kategori Standar Indonesia" : "Kategori Kustom"}
                       </span>
                     </>
@@ -186,7 +186,7 @@ export default function KategoriPage() {
                       onClick={() => handleMove(idx, -1)}
                       disabled={idx === 0}
                       aria-label={`Naikkan urutan ${cat.name}`}
-                      className="min-h-[44px] min-w-[44px] rounded-lg border border-[#E5E0D8] text-xs font-semibold disabled:opacity-40"
+                      className="min-h-[44px] min-w-[44px] rounded-lg border border-border text-xs font-semibold disabled:opacity-40"
                     >
                       Naik
                     </button>
@@ -195,7 +195,7 @@ export default function KategoriPage() {
                       onClick={() => handleMove(idx, 1)}
                       disabled={idx === categories.length - 1}
                       aria-label={`Turunkan urutan ${cat.name}`}
-                      className="min-h-[44px] min-w-[44px] rounded-lg border border-[#E5E0D8] text-xs font-semibold disabled:opacity-40"
+                      className="min-h-[44px] min-w-[44px] rounded-lg border border-border text-xs font-semibold disabled:opacity-40"
                     >
                       Turun
                     </button>
@@ -205,7 +205,7 @@ export default function KategoriPage() {
                         setEditingId(cat.id);
                         setEditName(cat.name);
                       }}
-                      className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                      className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold"
                     >
                       Ubah
                     </button>
@@ -213,7 +213,7 @@ export default function KategoriPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(cat.id)}
-                        className="min-h-[44px] px-3 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                        className="min-h-[44px] px-3 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
                       >
                         Hapus
                       </button>

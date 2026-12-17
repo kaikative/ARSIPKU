@@ -145,6 +145,11 @@ describe("Redesign Dashboard & Sidebar Desktop Modern", () => {
     expect(memberSum.urgentAlertCount).toBe(1);
     expect(memberSum.recentActivities).toHaveLength(1);
     expect(memberSum.recentActivities[0].targetLabel).toBe("Paspor Ayah Budi");
+    const memberIdentitas = memberSum.categoryDistribution.find(
+      (c: { categoryId: string }) => c.categoryId === catIdentitasId
+    );
+    expect(memberIdentitas.count).toBe(1);
+    expect(memberSum.monthlyVehicleSpend).toHaveLength(6);
 
     // Admin melihat semua aktivitas terbaru termasuk Vault & owner_only (tanpa PIN)
     const adminSumRes = await getDashboardSummary(
@@ -154,6 +159,10 @@ describe("Redesign Dashboard & Sidebar Desktop Modern", () => {
     const adminSum = await adminSumRes.json();
 
     expect(adminSum.newDocumentsLast30Days).toBe(2);
+    const adminIdentitas = adminSum.categoryDistribution.find(
+      (c: { categoryId: string }) => c.categoryId === catIdentitasId
+    );
+    expect(adminIdentitas.count).toBe(2);
     expect(adminSum.recentActivities).toHaveLength(4);
     expect(adminSum.recentActivities[0].action).toBe("vault.unlock");
     expect(JSON.stringify(adminSum.recentActivities)).not.toContain("112244");

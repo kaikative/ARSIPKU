@@ -211,26 +211,26 @@ export default function PengaturanPage() {
   return (
     <AppShell title="Pengaturan & Backup Keluarga">
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat pengaturan...</p>
+        <p className="text-sm text-muted-foreground">Memuat pengaturan...</p>
       ) : forbidden ? (
-        <div role="alert" className="p-4 bg-white rounded-xl border border-red-200 text-sm text-[#B91C1C]">
+        <div role="alert" className="p-4 bg-card rounded-xl border border-destructive/30 text-sm text-destructive">
           Hanya Admin Keluarga yang dapat mengakses pengaturan notifikasi, audit log, dan backup penuh.
         </div>
       ) : (
         <div className="space-y-6 max-w-3xl">
           {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
             </div>
           )}
           {notice && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-900 dark:text-emerald-300">
               {notice}
             </div>
           )}
 
-          <form onSubmit={handleSave} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
-            <h2 className="text-sm font-bold text-[#1F2937]">
+          <form onSubmit={handleSave} className="p-5 bg-card rounded-xl border border-border space-y-4">
+            <h2 className="text-sm font-bold text-foreground">
               Pengingat Jatuh Tempo Otomatis (H-30, H-7, H-1)
             </h2>
 
@@ -253,7 +253,7 @@ export default function PengaturanPage() {
                 value={emailRecipientsText}
                 onChange={(e) => setEmailRecipientsText(e.target.value)}
                 placeholder="ayah@keluarga.id, ibu@keluarga.id"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
 
@@ -276,46 +276,46 @@ export default function PengaturanPage() {
                 value={telegramChatId}
                 onChange={(e) => setTelegramChatId(e.target.value)}
                 placeholder="Contoh: -1001234567890"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
 
             <button
               type="submit"
-              className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+              className="min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
             >
               Simpan Pengaturan Pengingat
             </button>
           </form>
 
           {/* PWA & Notifikasi Push Perangkat */}
-          <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+          <section className="p-5 bg-card rounded-xl border border-border space-y-3">
             <div>
-              <h2 className="text-sm font-bold text-[#1F2937]">
+              <h2 className="text-sm font-bold text-foreground">
                 Aplikasi HP (PWA) & Notifikasi Push Perangkat
               </h2>
-              <p className="text-xs text-[#4B5563] mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Aktifkan notifikasi browser/HP agar pengingat dokumen tampil langsung sebagai notifikasi.
               </p>
             </div>
-            <div className="text-xs font-mono-code text-[#4B5563]">
+            <div className="text-xs font-mono-code text-muted-foreground">
               Status izin perangkat:{" "}
-              <span className="font-bold text-[#1F2937]">{notifPermission}</span> | Langganan Push Server:{" "}
-              <span className="font-bold text-[#1F2937]">{pushSubscribed ? "Terdaftar" : "Belum terdaftar"}</span>
+              <span className="font-bold text-foreground">{notifPermission}</span> | Langganan Push Server:{" "}
+              <span className="font-bold text-foreground">{pushSubscribed ? "Terdaftar" : "Belum terdaftar"}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 disabled={pushBusy}
                 onClick={handleEnableDeviceNotifications}
-                className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+                className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
               >
                 Aktifkan Notifikasi Perangkat
               </button>
               <button
                 type="button"
                 onClick={handleTestDeviceNotification}
-                className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1F2937] hover:bg-[#F2EFE9]"
+                className="min-h-[44px] px-4 rounded-lg border border-border bg-background text-xs font-semibold text-foreground hover:bg-muted"
               >
                 Kirim Tes Notifikasi
               </button>
@@ -324,7 +324,7 @@ export default function PengaturanPage() {
                   type="button"
                   disabled={pushBusy}
                   onClick={handleUnsubscribePush}
-                  className="min-h-[44px] px-4 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                  className="min-h-[44px] px-4 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
                 >
                   Putuskan Push
                 </button>
@@ -333,20 +333,20 @@ export default function PengaturanPage() {
           </section>
 
           {/* Riwayat Aktivitas & Audit Keamanan Keluarga */}
-          <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+          <section className="p-5 bg-card rounded-xl border border-border space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-[#1F2937]">
+                <h2 className="text-sm font-bold text-foreground">
                   Riwayat Aktivitas & Audit Keamanan Keluarga
                 </h2>
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-muted-foreground">
                   Catatan aksi penting anggota keluarga tanpa menyimpan PIN atau kata sandi.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => loadAuditLogs(auditPrefix)}
-                className="min-h-[44px] px-3.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#FAF8F5]"
+                className="min-h-[44px] px-3.5 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-background"
               >
                 Muat Ulang
               </button>
@@ -370,8 +370,8 @@ export default function PengaturanPage() {
                   }}
                   className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold border ${
                     auditPrefix === opt.id
-                      ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                      : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8]"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-background text-foreground border-border"
                   }`}
                 >
                   {opt.label}
@@ -380,24 +380,24 @@ export default function PengaturanPage() {
             </div>
 
             {auditLoading ? (
-              <p className="text-xs text-[#4B5563]">Memuat riwayat aktivitas...</p>
+              <p className="text-xs text-muted-foreground">Memuat riwayat aktivitas...</p>
             ) : auditLogs.length === 0 ? (
-              <p className="text-xs text-[#4B5563]">Belum ada catatan aktivitas pada filter ini.</p>
+              <p className="text-xs text-muted-foreground">Belum ada catatan aktivitas pada filter ini.</p>
             ) : (
-              <ul className="divide-y divide-[#E5E0D8] max-h-96 overflow-y-auto">
+              <ul className="divide-y divide-border max-h-96 overflow-y-auto">
                 {auditLogs.map((log) => (
                   <li key={log.id} className="py-3 flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#1F2937]">
+                      <div className="text-xs font-bold text-foreground">
                         {ACTIVITY_ACTION_LABELS[log.action] || log.action}:{" "}
-                        <span className="text-[#1E3A5F]">{log.targetLabel}</span>
+                        <span className="text-primary">{log.targetLabel}</span>
                       </div>
-                      <div className="text-[11px] text-[#4B5563]">
+                      <div className="text-[11px] text-muted-foreground">
                         Oleh <span className="font-semibold">{log.actorName}</span>
                         {log.detail ? ` | ${log.detail}` : ""}
                       </div>
                     </div>
-                    <time className="text-[11px] font-mono-code text-[#4B5563] shrink-0">
+                    <time className="text-[11px] font-mono-code text-muted-foreground shrink-0">
                       {new Date(log.createdAt).toLocaleString("id-ID")}
                     </time>
                   </li>
@@ -407,10 +407,10 @@ export default function PengaturanPage() {
           </section>
 
           {/* Export Backup Penuh ZIP */}
-          <section className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+          <section className="p-5 bg-card rounded-xl border border-border space-y-4">
             <div>
-              <h2 className="text-sm font-bold text-[#1F2937]">Export Backup Penuh Keluarga (ZIP)</h2>
-              <p className="text-xs text-[#4B5563] mt-1">
+              <h2 className="text-sm font-bold text-foreground">Export Backup Penuh Keluarga (ZIP)</h2>
+              <p className="text-xs text-muted-foreground mt-1">
                 Unduh seluruh lampiran dokumen tersusun per kategori Bantex beserta file metadata JSON dan CSV untuk cadangan offline mandiri.
               </p>
             </div>
@@ -426,7 +426,7 @@ export default function PengaturanPage() {
             </label>
 
             {includeVaultBackup && !vaultUnlocked && (
-              <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-[#92400E]">
+              <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-700 dark:text-amber-400">
                 Sesi Brankas saat ini terkunci.{" "}
                 <Link href="/brankas" className="font-bold underline">
                   Buka PIN Brankas terlebih dahulu
@@ -437,7 +437,7 @@ export default function PengaturanPage() {
 
             <a
               href={`/api/backup/export?includeVault=${includeVaultBackup ? "true" : "false"}`}
-              className="min-h-[44px] inline-flex items-center px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+              className="min-h-[44px] inline-flex items-center px-5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
             >
               Unduh Arsip Backup (ZIP)
             </a>

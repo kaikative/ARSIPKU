@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { AssetIcon, BinderIcon, SearchIcon } from "@/components/Icons";
 import { PdfViewer } from "@/components/PdfViewer";
 import { QuickVehicleLogForm } from "@/components/QuickVehicleLogForm";
@@ -153,23 +154,23 @@ export default function VehicleQuickLogPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-6">
-        <p className="text-sm text-[#4B5563]">Membuka Catat Cepat ARSIPKU...</p>
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <p className="text-sm text-muted-foreground">Membuka Catat Cepat ARSIPKU...</p>
       </div>
     );
   }
 
   if (notFoundError || !data) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white rounded-xl border border-[#E5E0D8] p-6 space-y-4">
-          <h1 className="text-base font-bold text-[#B91C1C]">Stiker QR Tidak Berlaku</h1>
-          <p className="text-sm text-[#4B5563]">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-card rounded-xl border border-border p-6 space-y-4">
+          <h1 className="text-base font-bold text-destructive">Stiker QR Tidak Berlaku</h1>
+          <p className="text-sm text-muted-foreground">
             {notFoundError || "Stiker QR tidak ditemukan atau sudah di-reset oleh Admin Keluarga."}
           </p>
           <Link
             href="/aset"
-            className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+            className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
           >
             Buka Daftar Aset Keluarga
           </Link>
@@ -181,8 +182,8 @@ export default function VehicleQuickLogPage() {
   const urgentAlerts = data.alerts.filter((a) => a.isUrgent);
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-[#1F2937] pb-10">
-      <header className="bg-[#1E3A5F] text-white px-4 py-3.5">
+    <div className="min-h-screen bg-background text-foreground pb-10">
+      <header className="bg-primary text-primary-foreground px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <BinderIcon className="w-5 h-5 shrink-0" />
@@ -191,28 +192,31 @@ export default function VehicleQuickLogPage() {
               <h1 className="text-base font-bold truncate">{data.asset.name}</h1>
             </div>
           </div>
-          <Link
-            href={`/aset/${data.asset.id}`}
-            className="min-h-[44px] inline-flex items-center px-3 rounded-lg bg-white/15 text-white text-xs font-semibold shrink-0"
-          >
-            Detail Lengkap
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle compact />
+            <Link
+              href={`/aset/${data.asset.id}`}
+              className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-primary-foreground/20 bg-primary-foreground/15 text-primary-foreground text-xs font-semibold shrink-0"
+            >
+              Detail Lengkap
+            </Link>
+          </div>
         </div>
       </header>
 
       <main className="max-w-xl mx-auto px-4 py-5 space-y-4">
         {/* Ringkasan Kendaraan + Foto */}
-        <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex items-center gap-3.5">
+        <div className="p-4 bg-card rounded-xl border border-border flex items-center gap-3.5">
           {data.asset.photoUrl ? (
             <img
               src={data.asset.photoUrl}
               alt={data.asset.name}
-              className="w-20 h-20 rounded-xl object-cover border border-[#E5E0D8] bg-[#FAF8F5] shrink-0"
+              className="w-20 h-20 rounded-xl object-cover border border-border bg-background shrink-0"
             />
           ) : (
             <div
               aria-hidden="true"
-              className="w-20 h-20 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] flex items-center justify-center text-[#1E3A5F] shrink-0"
+              className="w-20 h-20 rounded-xl bg-muted border border-border flex items-center justify-center text-primary shrink-0"
             >
               <AssetIcon className="w-7 h-7" />
             </div>
@@ -220,22 +224,22 @@ export default function VehicleQuickLogPage() {
 
           <div className="flex-1 min-w-0 grid grid-cols-2 gap-2">
             <div>
-              <div className="text-[11px] text-[#4B5563]">Nomor Polisi</div>
-              <div className="text-sm font-bold font-mono-code text-[#1F2937] truncate">
+              <div className="text-[11px] text-muted-foreground">Nomor Polisi</div>
+              <div className="text-sm font-bold font-mono-code text-foreground truncate">
                 {data.asset.plateNumber || "Tanpa Plat"}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-[#4B5563]">Odometer</div>
-              <div className="text-sm font-bold font-mono-code text-[#1E3A5F]">
+              <div className="text-[11px] text-muted-foreground">Odometer</div>
+              <div className="text-sm font-bold font-mono-code text-primary">
                 {data.summary.latestOdometerKm != null
                   ? `${data.summary.latestOdometerKm.toLocaleString("id-ID")} km`
                   : "Belum dicatat"}
               </div>
             </div>
-            <div className="col-span-2 text-[11px] font-mono-code text-[#4B5563]">
+            <div className="col-span-2 text-[11px] font-mono-code text-muted-foreground">
               Konsumsi rata-rata:{" "}
-              <span className="font-bold text-[#1F2937]">
+              <span className="font-bold text-foreground">
                 {data.summary.averageKmPerLiter != null
                   ? `${data.summary.averageKmPerLiter} km/L`
                   : "-"}
@@ -246,7 +250,7 @@ export default function VehicleQuickLogPage() {
         </div>
 
         {urgentAlerts.length > 0 && (
-          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#92400E] space-y-1">
+          <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-xs text-amber-700 dark:text-amber-400 space-y-1">
             <div className="font-bold">Pengingat Jadwal Perawatan:</div>
             {urgentAlerts.map((a) => (
               <div key={a.serviceLogId} className="font-mono-code">
@@ -261,7 +265,7 @@ export default function VehicleQuickLogPage() {
         <div
           role="tablist"
           aria-label="Mode QR Kendaraan"
-          className="grid grid-cols-2 gap-2 bg-[#F2EFE9] p-1 rounded-xl border border-[#E5E0D8]"
+          className="grid grid-cols-2 gap-2 bg-muted p-1 rounded-xl border border-border"
         >
           <button
             type="button"
@@ -270,8 +274,8 @@ export default function VehicleQuickLogPage() {
             onClick={() => setActiveTab("quick")}
             className={`min-h-[44px] rounded-lg text-xs font-bold transition-colors ${
               activeTab === "quick"
-                ? "bg-[#1E3A5F] text-white shadow-sm"
-                : "text-[#1F2937] hover:bg-white/60"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-foreground hover:bg-card/60"
             }`}
           >
             Catat Cepat
@@ -283,8 +287,8 @@ export default function VehicleQuickLogPage() {
             onClick={() => setActiveTab("history")}
             className={`min-h-[44px] rounded-lg text-xs font-bold transition-colors ${
               activeTab === "history"
-                ? "bg-[#1E3A5F] text-white shadow-sm"
-                : "text-[#1F2937] hover:bg-white/60"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-foreground hover:bg-card/60"
             }`}
           >
             Riwayat Lengkap ({allServices.length + allFuel.length})
@@ -292,7 +296,7 @@ export default function VehicleQuickLogPage() {
         </div>
 
         {successMsg && (
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+          <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-900 dark:text-emerald-300 flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">{successMsg}</span>
             <button
               type="button"
@@ -317,16 +321,16 @@ export default function VehicleQuickLogPage() {
         ) : (
           <div className="space-y-4">
             {/* Pencarian & Sub-Filter Riwayat */}
-            <div className="p-3.5 bg-white rounded-xl border border-[#E5E0D8] space-y-2.5">
-              <div className="flex items-center gap-2 px-3 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] min-h-[44px]">
-                <SearchIcon className="w-4 h-4 text-[#4B5563] shrink-0" />
+            <div className="p-3.5 bg-card rounded-xl border border-border space-y-2.5">
+              <div className="flex items-center gap-2 px-3 rounded-lg border border-border bg-background min-h-[44px]">
+                <SearchIcon className="w-4 h-4 text-muted-foreground shrink-0" />
                 <input
                   type="search"
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
                   aria-label="Cari riwayat sparepart, bengkel, BBM, atau dokumen"
                   placeholder="Cari vanbelt, kampas, bengkel, SPBU, STNK..."
-                  className="w-full bg-transparent text-xs text-[#1F2937] focus:outline-none min-h-[44px]"
+                  className="w-full bg-transparent text-xs text-foreground focus:outline-none min-h-[44px]"
                 />
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -344,8 +348,8 @@ export default function VehicleQuickLogPage() {
                     onClick={() => setHistoryFilter(pill.id)}
                     className={`min-h-[40px] px-2 rounded-lg text-[11px] font-semibold border transition-colors truncate ${
                       historyFilter === pill.id
-                        ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                        : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8]"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground border-border"
                     }`}
                   >
                     {pill.label}
@@ -357,11 +361,11 @@ export default function VehicleQuickLogPage() {
             {/* Daftar Riwayat Servis */}
             {(historyFilter === "all" || historyFilter === "service") && (
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[#4B5563]">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                   Riwayat Servis & Penggantian Sparepart ({filteredServices.length})
                 </h2>
                 {filteredServices.length === 0 ? (
-                  <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] text-xs text-[#4B5563]">
+                  <div className="p-4 bg-card rounded-xl border border-border text-xs text-muted-foreground">
                     Tidak ada catatan servis yang cocok.
                   </div>
                 ) : (
@@ -369,29 +373,29 @@ export default function VehicleQuickLogPage() {
                     {filteredServices.map((s) => (
                       <div
                         key={s.id}
-                        className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-2"
+                        className="p-4 bg-card rounded-xl border border-border space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <div className="text-xs font-bold text-[#1E3A5F]">
+                            <div className="text-xs font-bold text-primary">
                               {VEHICLE_SERVICE_CATEGORY_LABELS[s.category]} | {s.workshopName}
                             </div>
-                            <div className="text-[11px] font-mono-code text-[#4B5563]">
+                            <div className="text-[11px] font-mono-code text-muted-foreground">
                               {s.serviceDate}
                               {s.odometerKm != null ? ` | ${s.odometerKm.toLocaleString("id-ID")} km` : ""}
                             </div>
                           </div>
-                          <div className="text-xs font-mono-code font-bold text-[#1F2937] shrink-0">
+                          <div className="text-xs font-mono-code font-bold text-foreground shrink-0">
                             Rp {s.totalCost.toLocaleString("id-ID")}
                           </div>
                         </div>
 
                         {s.items.length > 0 && (
-                          <ul className="bg-[#FAF8F5] rounded-lg p-2.5 space-y-1 text-[11px]">
+                          <ul className="bg-background rounded-lg p-2.5 space-y-1 text-[11px]">
                             {s.items.map((item, idx) => (
                               <li key={`${s.id}-${idx}`} className="flex justify-between gap-2">
-                                <span className="text-[#1F2937]">{item.name}</span>
-                                <span className="font-mono-code text-[#4B5563] shrink-0">
+                                <span className="text-foreground">{item.name}</span>
+                                <span className="font-mono-code text-muted-foreground shrink-0">
                                   Rp {item.cost.toLocaleString("id-ID")}
                                 </span>
                               </li>
@@ -400,7 +404,7 @@ export default function VehicleQuickLogPage() {
                         )}
 
                         {(s.nextServiceDate || s.nextServiceKm != null) && (
-                          <div className="text-[11px] font-mono-code text-[#92400E] bg-[#FEF3C7]/60 px-2.5 py-1.5 rounded-lg">
+                          <div className="text-[11px] font-mono-code text-amber-700 dark:text-amber-400 bg-amber-100/70 dark:bg-amber-950/50 px-2.5 py-1.5 rounded-lg">
                             Jadwal Berikutnya: {s.nextServiceDate || "-"} |{" "}
                             {s.nextServiceKm != null
                               ? `${s.nextServiceKm.toLocaleString("id-ID")} km`
@@ -408,7 +412,7 @@ export default function VehicleQuickLogPage() {
                           </div>
                         )}
 
-                        {s.notes && <p className="text-[11px] text-[#4B5563]">{s.notes}</p>}
+                        {s.notes && <p className="text-[11px] text-muted-foreground">{s.notes}</p>}
 
                         {s.receiptUrl && (
                           <button
@@ -420,7 +424,7 @@ export default function VehicleQuickLogPage() {
                                 mimeType: s.receiptMimeType,
                               })
                             }
-                            className="min-h-[44px] px-3.5 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold hover:bg-[#FAF8F5]"
+                            className="min-h-[44px] px-3.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-background"
                           >
                             Lihat Foto Nota
                           </button>
@@ -435,11 +439,11 @@ export default function VehicleQuickLogPage() {
             {/* Daftar Riwayat BBM */}
             {(historyFilter === "all" || historyFilter === "fuel") && (
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[#4B5563]">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                   Riwayat Pengisian BBM ({filteredFuel.length})
                 </h2>
                 {filteredFuel.length === 0 ? (
-                  <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] text-xs text-[#4B5563]">
+                  <div className="p-4 bg-card rounded-xl border border-border text-xs text-muted-foreground">
                     Tidak ada catatan BBM yang cocok.
                   </div>
                 ) : (
@@ -447,21 +451,21 @@ export default function VehicleQuickLogPage() {
                     {filteredFuel.map((f) => (
                       <div
                         key={f.id}
-                        className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-2"
+                        className="p-4 bg-card rounded-xl border border-border space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-bold text-[#1F2937]">
+                              <span className="text-xs font-bold text-foreground">
                                 {f.fuelType} | {f.stationName}
                               </span>
                               {f.isFullTank && (
-                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300">
                                   Full Tank
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] font-mono-code text-[#4B5563]">
+                            <div className="text-[11px] font-mono-code text-muted-foreground">
                               {f.fuelDate}
                               {f.liters != null ? ` | ${f.liters} L` : ""}
                               {f.pricePerLiter != null
@@ -471,11 +475,11 @@ export default function VehicleQuickLogPage() {
                               {f.kmPerLiter != null ? ` | ${f.kmPerLiter} km/L` : ""}
                             </div>
                           </div>
-                          <div className="text-xs font-mono-code font-bold text-[#1F2937] shrink-0">
+                          <div className="text-xs font-mono-code font-bold text-foreground shrink-0">
                             Rp {f.totalCost.toLocaleString("id-ID")}
                           </div>
                         </div>
-                        {f.notes && <p className="text-[11px] text-[#4B5563]">{f.notes}</p>}
+                        {f.notes && <p className="text-[11px] text-muted-foreground">{f.notes}</p>}
                         {f.receiptUrl && (
                           <button
                             type="button"
@@ -486,7 +490,7 @@ export default function VehicleQuickLogPage() {
                                 mimeType: f.receiptMimeType,
                               })
                             }
-                            className="min-h-[44px] px-3.5 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold hover:bg-[#FAF8F5]"
+                            className="min-h-[44px] px-3.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-background"
                           >
                             Lihat Struk BBM
                           </button>
@@ -501,11 +505,11 @@ export default function VehicleQuickLogPage() {
             {/* Daftar Dokumen Kendaraan (Non-Brankas) */}
             {(historyFilter === "all" || historyFilter === "docs") && (
               <section className="space-y-2.5">
-                <h2 className="text-xs font-bold uppercase tracking-wide text-[#4B5563]">
+                <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
                   Dokumen Kendaraan Terkait ({filteredDocs.length})
                 </h2>
                 {filteredDocs.length === 0 ? (
-                  <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] text-xs text-[#4B5563]">
+                  <div className="p-4 bg-card rounded-xl border border-border text-xs text-muted-foreground">
                     Belum ada dokumen kendaraan non-Brankas yang ditautkan ke kendaraan ini.
                   </div>
                 ) : (
@@ -513,36 +517,36 @@ export default function VehicleQuickLogPage() {
                     {filteredDocs.map((doc) => (
                       <div
                         key={doc.id}
-                        className="p-3.5 bg-white rounded-xl border border-[#E5E0D8] flex items-center justify-between gap-3"
+                        className="p-3.5 bg-card rounded-xl border border-border flex items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs font-bold text-[#1F2937] truncate">
+                            <span className="text-xs font-bold text-foreground truncate">
                               {doc.title}
                             </span>
                             {doc.expiryStatus === "overdue" && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-red-100 text-[#B91C1C]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-destructive/15 text-destructive">
                                 Lewat Tempo
                               </span>
                             )}
                             {doc.expiryStatus === "due_soon" && (
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E]">
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
                                 Segera Habis
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] font-mono-code text-[#4B5563]">
+                          <div className="text-[11px] font-mono-code text-muted-foreground">
                             No: {doc.documentNumber || "-"} | Tempo: {doc.expiryDate || "-"}
                           </div>
                           {doc.physicalLocation && (
-                            <div className="text-[11px] text-[#4B5563]">
+                            <div className="text-[11px] text-muted-foreground">
                               Fisik: {doc.physicalLocation}
                             </div>
                           )}
                         </div>
                         <Link
                           href={`/dokumen?selected=${doc.id}`}
-                          className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold shrink-0"
+                          className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-primary text-primary text-xs font-semibold shrink-0"
                         >
                           Buka
                         </Link>
@@ -564,15 +568,15 @@ export default function VehicleQuickLogPage() {
           aria-labelledby="qr-receipt-title"
           className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E5E0D8] px-4 py-3.5 shrink-0">
-              <h2 id="qr-receipt-title" className="text-xs font-bold text-[#1F2937] truncate">
+          <div className="bg-card rounded-t-2xl sm:rounded-xl border border-border w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3.5 shrink-0">
+              <h2 id="qr-receipt-title" className="text-xs font-bold text-foreground truncate">
                 {receiptPreview.title}
               </h2>
               <button
                 type="button"
                 onClick={() => setReceiptPreview(null)}
-                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold shrink-0"
+                className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold shrink-0"
               >
                 Tutup
               </button>
@@ -584,7 +588,7 @@ export default function VehicleQuickLogPage() {
                 <img
                   src={receiptPreview.url}
                   alt={receiptPreview.title}
-                  className="w-full h-auto rounded-lg border border-[#E5E0D8] object-contain"
+                  className="w-full h-auto rounded-lg border border-border object-contain"
                 />
               )}
             </div>

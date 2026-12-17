@@ -121,30 +121,30 @@ export function VehicleQrStickerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="qr-modal-title"
-      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto print:bg-white print:p-0"
+      className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4 overflow-y-auto print:bg-card print:p-0"
     >
-      <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-md p-5 space-y-4 print:border-0 print:shadow-none">
+      <div className="bg-card rounded-xl border border-border w-full max-w-md p-5 space-y-4 print:border-0 print:shadow-none">
         <div className="flex items-center justify-between print:hidden">
-          <h2 id="qr-modal-title" className="text-base font-bold text-[#1F2937]">
+          <h2 id="qr-modal-title" className="text-base font-bold text-foreground">
             Stiker QR Kendaraan
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+            className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold"
           >
             Tutup
           </button>
         </div>
 
         {/* Kartu Stiker Siap Cetak */}
-        <div className="rounded-xl border-2 border-[#1E3A5F] bg-[#FAF8F5] overflow-hidden text-center">
-          <div className="bg-[#1E3A5F] text-white py-2.5 px-4 text-xs font-bold tracking-wide">
+        <div className="rounded-xl border-2 border-primary bg-background overflow-hidden text-center">
+          <div className="bg-primary text-primary-foreground py-2.5 px-4 text-xs font-bold tracking-wide">
             ARSIPKU | STIKER KENDARAAN
           </div>
           <div className="p-5 space-y-3">
             {qrDataUrl ? (
-              <div className="inline-block p-2.5 bg-white rounded-lg border border-[#E5E0D8]">
+              <div className="inline-block p-2.5 bg-card rounded-lg border border-border">
                 <img
                   src={qrDataUrl}
                   alt={`QR Code untuk ${asset.name}`}
@@ -154,15 +154,15 @@ export function VehicleQrStickerModal({
                 />
               </div>
             ) : (
-              <div className="py-12 text-xs text-[#4B5563]">Menyiapkan QR Code...</div>
+              <div className="py-12 text-xs text-muted-foreground">Menyiapkan QR Code...</div>
             )}
 
             <div>
-              <div className="text-base font-bold text-[#1F2937]">{asset.name}</div>
-              <div className="text-sm font-bold font-mono-code text-[#B45309]">
+              <div className="text-base font-bold text-foreground">{asset.name}</div>
+              <div className="text-sm font-bold font-mono-code text-amber-700 dark:text-amber-400">
                 {asset.plateNumber || "Tanpa Nomor Polisi"}
               </div>
-              <p className="text-[11px] text-[#4B5563] mt-1">
+              <p className="text-[11px] text-muted-foreground mt-1">
                 Scan dengan kamera HP untuk Catat Servis, Ganti Oli & Isi Bensin
               </p>
             </div>
@@ -170,13 +170,13 @@ export function VehicleQrStickerModal({
         </div>
 
         {shareUrl && (
-          <div className="text-[11px] font-mono-code text-[#4B5563] bg-[#FAF8F5] p-2.5 rounded-lg border border-[#E5E0D8] break-all print:hidden">
+          <div className="text-[11px] font-mono-code text-muted-foreground bg-background p-2.5 rounded-lg border border-border break-all print:hidden">
             {shareUrl}
           </div>
         )}
 
         {error && (
-          <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C] print:hidden">
+          <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive print:hidden">
             {error}
           </div>
         )}
@@ -186,14 +186,14 @@ export function VehicleQrStickerModal({
             type="button"
             onClick={handleDownloadStickerPng}
             disabled={!qrDataUrl}
-            className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+            className="min-h-[44px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             Unduh Stiker (PNG)
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="min-h-[44px] px-3 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold hover:bg-[#FAF8F5]"
+            className="min-h-[44px] px-3 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-background"
           >
             Cetak Stiker
           </button>
@@ -203,7 +203,7 @@ export function VehicleQrStickerModal({
           {asset.qrToken && (
             <Link
               href={`/q/${asset.qrToken}`}
-              className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1F2937]"
+              className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-foreground"
             >
               Buka Halaman Catat Cepat
             </Link>
@@ -213,7 +213,7 @@ export function VehicleQrStickerModal({
               type="button"
               onClick={handleResetQr}
               disabled={resetting}
-              className="min-h-[44px] px-3 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+              className="min-h-[44px] px-3 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
             >
               {resetting ? "Mereset..." : "Reset QR Code"}
             </button>

@@ -93,36 +93,36 @@ export default function AssetDetailPage() {
   return (
     <AppShell title={asset ? asset.name : "Detail Aset"}>
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat detail aset...</p>
+        <p className="text-sm text-muted-foreground">Memuat detail aset...</p>
       ) : error && !asset ? (
-        <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-[#B91C1C]">
+        <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-sm text-destructive">
           {error || "Aset tidak ditemukan."}
         </div>
       ) : asset ? (
         <div className="space-y-6">
           {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
             </div>
           )}
           {photoNotice && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-900 dark:text-emerald-300">
               {photoNotice}
             </div>
           )}
 
-          <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+          <div className="p-5 bg-card rounded-xl border border-border space-y-4">
             <div className="flex flex-wrap items-start gap-4">
               {asset.photoUrl ? (
                 <img
                   src={asset.photoUrl}
                   alt={asset.name}
-                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-[#E5E0D8] bg-[#FAF8F5] shrink-0"
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-border bg-background shrink-0"
                 />
               ) : (
                 <div
                   aria-hidden="true"
-                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-[#F2EFE9] border border-[#E5E0D8] flex flex-col items-center justify-center text-[#1E3A5F] shrink-0"
+                  className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-muted border border-border flex flex-col items-center justify-center text-primary shrink-0"
                 >
                   <AssetIcon className="w-8 h-8" />
                   <span className="text-[11px] font-semibold mt-1">Belum ada foto</span>
@@ -134,8 +134,8 @@ export default function AssetDetailPage() {
                   <span
                     className={`text-xs font-semibold px-2.5 py-1 rounded ${
                       asset.type === "electronics"
-                        ? "bg-[#FEF3C7] text-[#92400E]"
-                        : "bg-[#F2EFE9] text-[#1E3A5F]"
+                        ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"
+                        : "bg-muted text-primary"
                     }`}
                   >
                     {asset.type === "vehicle"
@@ -144,13 +144,13 @@ export default function AssetDetailPage() {
                         ? "Properti"
                         : "Elektronik & Garansi"}
                   </span>
-                  <Link href="/aset" className="text-xs font-semibold text-[#1E3A5F] hover:underline">
+                  <Link href="/aset" className="text-xs font-semibold text-primary hover:underline">
                     Kembali ke Daftar Aset
                   </Link>
                 </div>
 
-                <h2 className="text-lg font-bold text-[#1F2937]">{asset.name}</h2>
-                <div className="text-sm text-[#4B5563] font-mono-code">
+                <h2 className="text-lg font-bold text-foreground">{asset.name}</h2>
+                <div className="text-sm text-muted-foreground font-mono-code">
                   {asset.type === "vehicle"
                     ? `Nomor Polisi: ${asset.plateNumber || "-"} | Tahun: ${asset.year || "-"}`
                     : asset.type === "property"
@@ -158,15 +158,15 @@ export default function AssetDetailPage() {
                       : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
                 </div>
                 {asset.type === "electronics" && (
-                  <div className="text-xs text-[#4B5563] font-mono-code">
+                  <div className="text-xs text-muted-foreground font-mono-code">
                     Beli: {asset.purchaseDate || "-"} | Garansi s.d.: {asset.warrantyExpiryDate || "-"}
                     {asset.nextMaintenanceDate ? ` | Perawatan: ${asset.nextMaintenanceDate}` : ""}
                   </div>
                 )}
-                {asset.notes && <p className="text-xs text-[#4B5563]">{asset.notes}</p>}
+                {asset.notes && <p className="text-xs text-muted-foreground">{asset.notes}</p>}
 
                 <div className="pt-1 flex flex-wrap gap-2">
-                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] cursor-pointer">
+                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 cursor-pointer">
                     <span>{photoBusy ? "Mengunggah..." : asset.photoUrl ? "Ganti Foto (Kamera)" : "Foto Kamera HP"}</span>
                     <input
                       type="file"
@@ -177,7 +177,7 @@ export default function AssetDetailPage() {
                       onChange={(e) => handleUploadPhoto(e.target.files)}
                     />
                   </label>
-                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1F2937] cursor-pointer">
+                  <label className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-border bg-background text-xs font-semibold text-foreground cursor-pointer">
                     <span>Pilih Galeri</span>
                     <input
                       type="file"
@@ -192,7 +192,7 @@ export default function AssetDetailPage() {
                       type="button"
                       disabled={photoBusy}
                       onClick={handleDeletePhoto}
-                      className="min-h-[44px] px-3.5 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                      className="min-h-[44px] px-3.5 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
                     >
                       Hapus Foto
                     </button>
@@ -205,33 +205,33 @@ export default function AssetDetailPage() {
           {asset.type === "vehicle" ? (
             <VehicleLogbookTabs asset={asset} documents={documents} me={me} />
           ) : (
-            <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+            <div className="p-5 bg-card rounded-xl border border-border space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#1F2937]">Dokumen Terkait Aset Ini</h3>
+                <h3 className="text-sm font-bold text-foreground">Dokumen Terkait Aset Ini</h3>
                 <Link
                   href={`/dokumen?assetId=${asset.id}&new=1`}
-                  className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                  className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                 >
                   + Tambah Dokumen Aset
                 </Link>
               </div>
               {documents.length === 0 ? (
-                <p className="text-xs text-[#4B5563]">
+                <p className="text-xs text-muted-foreground">
                   Belum ada dokumen yang ditautkan ke aset ini.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#E5E0D8]">
+                <ul className="divide-y divide-border">
                   {documents.map((doc) => (
                     <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-[#1F2937]">{doc.title}</div>
-                        <div className="text-xs text-[#4B5563] font-mono-code">
+                        <div className="text-sm font-semibold text-foreground">{doc.title}</div>
+                        <div className="text-xs text-muted-foreground font-mono-code">
                           {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                         </div>
                       </div>
                       <Link
                         href={`/dokumen?selected=${doc.id}`}
-                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-primary"
                       >
                         Lihat
                       </Link>

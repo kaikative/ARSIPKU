@@ -2,7 +2,13 @@
 
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BinderIcon } from "@/components/Icons";
+import { ArchiveIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { cn } from "@/lib/utils";
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext) return "/";
@@ -83,182 +89,207 @@ function LoginContent() {
 
   if (initialized === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] p-6">
-        <p className="text-sm text-[#4B5563]">Memeriksa status ruang keluarga...</p>
+      <div className="min-h-screen flex items-center justify-center bg-background p-6">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span className="size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
+          Memeriksa status ruang keluarga...
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border border-[#E5E0D8] rounded-xl p-6 md:p-8 shadow-xs">
-        <div className="flex items-center gap-3 mb-4">
-          <span className="w-10 h-10 rounded-lg bg-[#1E3A5F] text-white flex items-center justify-center">
-            <BinderIcon className="w-5 h-5" />
-          </span>
-          <div>
-            <h1 className="text-xl font-bold text-[#1F2937]">ARSIPKU</h1>
-            <p className="text-xs text-[#4B5563]">Bantex Digital Pribadi Keluarga</p>
-          </div>
-        </div>
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:20px_20px]">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle compact />
+      </div>
 
-        {initialized && (
-          <div className="grid grid-cols-2 gap-2 p-1 bg-[#F2EFE9] rounded-lg mb-5">
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError("");
-              }}
-              className={`min-h-[44px] text-xs font-semibold rounded-md ${
-                mode === "login" ? "bg-white text-[#1E3A5F] shadow-xs" : "text-[#4B5563]"
-              }`}
-            >
-              Masuk Akun
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("invite");
-                setError("");
-              }}
-              className={`min-h-[44px] text-xs font-semibold rounded-md ${
-                mode === "invite" ? "bg-white text-[#1E3A5F] shadow-xs" : "text-[#4B5563]"
-              }`}
-            >
-              Terima Undangan
-            </button>
-          </div>
-        )}
-
-        {mode === "bootstrap" && (
-          <div className="mb-4 p-3 rounded-lg bg-[#F2EFE9] border border-[#E5E0D8] text-xs text-[#1F2937]">
-            Ruang keluarga belum disiapkan. Buat akun <strong>Admin Keluarga pertama</strong> untuk memulai.
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "bootstrap" && (
-            <>
-              <div>
-                <label htmlFor="fullName" className="block text-xs font-semibold text-[#1F2937] mb-1">
-                  Nama Lengkap Admin
-                </label>
-                <input
-                  id="fullName"
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm"
-                />
-              </div>
-              <div>
-                <label htmlFor="relationship" className="block text-xs font-semibold text-[#1F2937] mb-1">
-                  Hubungan di Keluarga
-                </label>
-                <input
-                  id="relationship"
-                  type="text"
-                  required
-                  value={relationship}
-                  onChange={(e) => setRelationship(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm"
-                />
-              </div>
-            </>
-          )}
-
-          {mode === "invite" && (
-            <>
-              <div>
-                <label htmlFor="inviteToken" className="block text-xs font-semibold text-[#1F2937] mb-1">
-                  Token Undangan Privat
-                </label>
-                <input
-                  id="inviteToken"
-                  type="text"
-                  required
-                  value={inviteToken}
-                  onChange={(e) => setInviteToken(e.target.value)}
-                  placeholder="Tempel token undangan dari Admin"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm font-mono-code"
-                />
-              </div>
-              <div>
-                <label htmlFor="inviteName" className="block text-xs font-semibold text-[#1F2937] mb-1">
-                  Nama Tampilan (opsional)
-                </label>
-                <input
-                  id="inviteName"
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Sesuai undangan bila dikosongkan"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm"
-                />
-              </div>
-            </>
-          )}
-
-          {mode !== "invite" && (
+      <Card className="w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-3">
+          <div className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+              <ArchiveIcon className="size-5" />
+            </span>
             <div>
-              <label htmlFor="email" className="block text-xs font-semibold text-[#1F2937] mb-1">
-                Email Keluarga
-              </label>
-              <input
-                id="email"
-                type="email"
+              <CardTitle className="text-xl font-semibold tracking-tight">
+                ARSIPKU
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Bantex Digital Pribadi Keluarga
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-5">
+          {initialized && (
+            <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError("");
+                }}
+                className={cn(
+                  "min-h-[40px] rounded-md text-xs font-medium transition-colors",
+                  mode === "login"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Masuk Akun
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("invite");
+                  setError("");
+                }}
+                className={cn(
+                  "min-h-[40px] rounded-md text-xs font-medium transition-colors",
+                  mode === "invite"
+                    ? "bg-background text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Terima Undangan
+              </button>
+            </div>
+          )}
+
+          {mode === "bootstrap" && (
+            <div className="rounded-lg border bg-muted/50 p-3 text-xs text-foreground">
+              Ruang keluarga belum disiapkan. Buat akun{" "}
+              <strong>Admin Keluarga pertama</strong> untuk memulai.
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === "bootstrap" && (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="fullName" className="text-xs">
+                    Nama Lengkap Admin
+                  </Label>
+                  <Input
+                    id="fullName"
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Contoh: Budi Santoso"
+                    className="min-h-[44px]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="relationship" className="text-xs">
+                    Hubungan di Keluarga
+                  </Label>
+                  <Input
+                    id="relationship"
+                    type="text"
+                    required
+                    value={relationship}
+                    onChange={(e) => setRelationship(e.target.value)}
+                    className="min-h-[44px]"
+                  />
+                </div>
+              </>
+            )}
+
+            {mode === "invite" && (
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="inviteToken" className="text-xs">
+                    Token Undangan Privat
+                  </Label>
+                  <Input
+                    id="inviteToken"
+                    type="text"
+                    required
+                    value={inviteToken}
+                    onChange={(e) => setInviteToken(e.target.value)}
+                    placeholder="Tempel token undangan dari Admin"
+                    className="min-h-[44px] font-mono-code"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="inviteName" className="text-xs">
+                    Nama Tampilan (opsional)
+                  </Label>
+                  <Input
+                    id="inviteName"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Sesuai undangan bila dikosongkan"
+                    className="min-h-[44px]"
+                  />
+                </div>
+              </>
+            )}
+
+            {mode !== "invite" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-xs">
+                  Email Keluarga
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nama@keluarga.id"
+                  className="min-h-[44px]"
+                />
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs">
+                Password {mode !== "login" ? "(minimal 8 karakter)" : ""}
+              </Label>
+              <Input
+                id="password"
+                type="password"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@keluarga.id"
-                className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm"
+                minLength={mode === "login" ? 1 : 8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="min-h-[44px]"
               />
             </div>
-          )}
 
-          <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-[#1F2937] mb-1">
-              Password {mode !== "login" ? "(minimal 8 karakter)" : ""}
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              minLength={mode === "login" ? 1 : 8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#E5E0D8] bg-white text-sm"
-            />
-          </div>
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+              >
+                {error}
+              </div>
+            )}
 
-          {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
-              {error}
-            </div>
-          )}
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="min-h-[44px] w-full text-sm font-medium"
+            >
+              {submitting
+                ? "Memproses..."
+                : mode === "bootstrap"
+                  ? "Siapkan Ruang Keluarga"
+                  : mode === "invite"
+                    ? "Aktifkan Akun Undangan"
+                    : "Masuk ke ARSIPKU"}
+            </Button>
+          </form>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#1E3A5F] text-white text-sm font-semibold hover:bg-[#162C48] disabled:opacity-60"
-          >
-            {submitting
-              ? "Memproses..."
-              : mode === "bootstrap"
-                ? "Buat Ruang Keluarga & Masuk"
-                : mode === "invite"
-                  ? "Aktifkan Undangan & Masuk"
-                  : "Masuk ke ARSIPKU"}
-          </button>
-        </form>
-
-        <p className="mt-5 text-[11px] text-[#4B5563] text-center">
-          Sistem ini bersifat pribadi (invite-only). Tidak ada pendaftaran publik terbuka.
-        </p>
-      </div>
+          <p className="border-t pt-4 text-[11px] leading-relaxed text-muted-foreground">
+            Akses hanya melalui undangan Admin Keluarga. Tidak ada pendaftaran publik.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -267,8 +298,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-sm text-[#4B5563]">
-          Memuat halaman masuk...
+        <div className="min-h-screen flex items-center justify-center bg-background p-6">
+          <p className="text-sm text-muted-foreground">Memuat halaman masuk...</p>
         </div>
       }
     >

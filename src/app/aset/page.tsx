@@ -17,20 +17,20 @@ function renderWarrantyBadge(warrantyExpiryDate?: string | null) {
   const days = diffCalendarDays(warrantyExpiryDate);
   if (days < 0) {
     return (
-      <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-red-100 text-[#B91C1C]">
+      <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-destructive/15 text-destructive">
         Garansi Berakhir ({warrantyExpiryDate})
       </span>
     );
   }
   if (days <= 30) {
     return (
-      <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E]">
+      <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
         Garansi Segera Habis ({warrantyExpiryDate})
       </span>
     );
   }
   return (
-    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">
+    <span className="inline-block text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300">
       Garansi Aktif s.d. {warrantyExpiryDate}
     </span>
   );
@@ -179,7 +179,7 @@ export default function AsetPage() {
   return (
     <AppShell title="Aset, Kendaraan & Garansi">
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat data aset keluarga...</p>
+        <p className="text-sm text-muted-foreground">Memuat data aset keluarga...</p>
       ) : (
         <div className="space-y-4">
           {/* Tab Filter Aset */}
@@ -207,8 +207,8 @@ export default function AsetPage() {
                 onClick={() => setFilterType(tab.id)}
                 className={`min-h-[44px] px-3.5 rounded-lg text-xs font-semibold border transition-colors ${
                   filterType === tab.id
-                    ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                    : "bg-white text-[#1F2937] border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-card text-foreground border-border hover:bg-background"
                 }`}
               >
                 {tab.label}
@@ -219,13 +219,13 @@ export default function AsetPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 space-y-3">
               {error && (
-                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+                <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
                   {error}
                 </div>
               )}
 
               {filteredAssets.length === 0 ? (
-                <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+                <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                   Belum ada aset pada kategori ini. Tambahkan kendaraan, properti, atau elektronik bergaransi di formulir.
                 </div>
               ) : (
@@ -233,19 +233,19 @@ export default function AsetPage() {
                   {filteredAssets.map((asset) => (
                     <div
                       key={asset.id}
-                      className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3"
+                      className="p-4 bg-card rounded-xl border border-border flex flex-wrap items-center justify-between gap-3"
                     >
                       <div className="flex items-start gap-3.5 min-w-0 flex-1">
                         {asset.photoUrl ? (
                           <img
                             src={asset.photoUrl}
                             alt={asset.name}
-                            className="w-20 h-20 rounded-xl object-cover border border-[#E5E0D8] bg-[#FAF8F5] shrink-0"
+                            className="w-20 h-20 rounded-xl object-cover border border-border bg-background shrink-0"
                           />
                         ) : (
                           <div
                             aria-hidden="true"
-                            className="w-20 h-20 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] flex flex-col items-center justify-center text-[#1E3A5F] shrink-0"
+                            className="w-20 h-20 rounded-xl bg-muted border border-border flex flex-col items-center justify-center text-primary shrink-0"
                           >
                             <AssetIcon className="w-6 h-6" />
                             <span className="text-[10px] font-semibold mt-1">
@@ -263,8 +263,8 @@ export default function AsetPage() {
                             <span
                               className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded ${
                                 asset.type === "electronics"
-                                  ? "bg-[#FEF3C7] text-[#92400E]"
-                                  : "bg-[#F2EFE9] text-[#1E3A5F]"
+                                  ? "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"
+                                  : "bg-muted text-primary"
                               }`}
                             >
                               {asset.type === "vehicle"
@@ -275,8 +275,8 @@ export default function AsetPage() {
                             </span>
                             {asset.type === "electronics" && renderWarrantyBadge(asset.warrantyExpiryDate)}
                           </div>
-                          <div className="font-bold text-sm text-[#1F2937]">{asset.name}</div>
-                          <div className="text-xs text-[#4B5563] font-mono-code">
+                          <div className="font-bold text-sm text-foreground">{asset.name}</div>
+                          <div className="text-xs text-muted-foreground font-mono-code">
                             {asset.type === "vehicle"
                               ? `No. Polisi: ${asset.plateNumber || "-"} | Tahun ${asset.year || "-"}`
                               : asset.type === "property"
@@ -284,7 +284,7 @@ export default function AsetPage() {
                                 : `Merk: ${asset.brandModel || "-"} | SN: ${asset.serialNumber || "-"}`}
                           </div>
                           {asset.type === "electronics" && (asset.purchaseDate || asset.nextMaintenanceDate) && (
-                            <div className="text-[11px] text-[#4B5563] font-mono-code">
+                            <div className="text-[11px] text-muted-foreground font-mono-code">
                               {asset.purchaseDate ? `Beli: ${asset.purchaseDate}` : ""}
                               {asset.purchaseDate && asset.nextMaintenanceDate ? " | " : ""}
                               {asset.nextMaintenanceDate
@@ -298,14 +298,14 @@ export default function AsetPage() {
                         {asset.type === "electronics" && (
                           <Link
                             href={`/dokumen?assetId=${asset.id}`}
-                            className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#F2EFE9]"
+                            className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-background border border-border text-xs font-semibold text-primary hover:bg-muted"
                           >
                             Struk & Garansi
                           </Link>
                         )}
                         <Link
                           href={`/aset/${asset.id}`}
-                          className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#FAF8F5]"
+                          className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-background"
                         >
                           Detail & Dokumen
                         </Link>
@@ -313,7 +313,7 @@ export default function AsetPage() {
                           <button
                             type="button"
                             onClick={() => handleDelete(asset.id)}
-                            className="min-h-[44px] px-3 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                            className="min-h-[44px] px-3 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
                           >
                             Hapus
                           </button>
@@ -325,8 +325,8 @@ export default function AsetPage() {
               )}
             </div>
 
-            <form onSubmit={handleCreate} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3 h-fit">
-              <h2 className="text-sm font-bold text-[#1F2937]">Daftarkan Aset Baru</h2>
+            <form onSubmit={handleCreate} className="p-5 bg-card rounded-xl border border-border space-y-3 h-fit">
+              <h2 className="text-sm font-bold text-foreground">Daftarkan Aset Baru</h2>
               <div>
                 <label htmlFor="asset-type" className="block text-xs font-semibold mb-1">
                   Jenis Aset
@@ -335,7 +335,7 @@ export default function AsetPage() {
                   id="asset-type"
                   value={type}
                   onChange={(e) => setType(e.target.value as AssetType)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                 >
                   <option value="vehicle">Kendaraan (Mobil / Motor)</option>
                   <option value="property">Properti (Rumah / Tanah)</option>
@@ -358,7 +358,7 @@ export default function AsetPage() {
                         ? "Contoh: Rumah Utama Bekasi"
                         : "Contoh: AC Kamar Utama / Kulkas 2 Pintu"
                   }
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                 />
               </div>
 
@@ -373,7 +373,7 @@ export default function AsetPage() {
                       value={plateNumber}
                       onChange={(e) => setPlateNumber(e.target.value)}
                       placeholder="B 1234 XYZ"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                     />
                   </div>
                   <div>
@@ -386,7 +386,7 @@ export default function AsetPage() {
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
                       placeholder="2022"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                     />
                   </div>
                 </div>
@@ -400,7 +400,7 @@ export default function AsetPage() {
                       id="asset-addr"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                     />
                   </div>
                   <div>
@@ -411,7 +411,7 @@ export default function AsetPage() {
                       id="asset-nop"
                       value={nopPbb}
                       onChange={(e) => setNopPbb(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                     />
                   </div>
                 </>
@@ -427,7 +427,7 @@ export default function AsetPage() {
                         value={brandModel}
                         onChange={(e) => setBrandModel(e.target.value)}
                         placeholder="Daikin 1 PK"
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                       />
                     </div>
                     <div>
@@ -439,7 +439,7 @@ export default function AsetPage() {
                         value={serialNumber}
                         onChange={(e) => setSerialNumber(e.target.value)}
                         placeholder="SN-88210"
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                       />
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export default function AsetPage() {
                         type="date"
                         value={purchaseDate}
                         onChange={(e) => setPurchaseDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                       />
                     </div>
                     <div>
@@ -465,7 +465,7 @@ export default function AsetPage() {
                         type="date"
                         value={warrantyExpiryDate}
                         onChange={(e) => setWarrantyExpiryDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                       />
                     </div>
                   </div>
@@ -478,7 +478,7 @@ export default function AsetPage() {
                       type="date"
                       value={nextMaintenanceDate}
                       onChange={(e) => setNextMaintenanceDate(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                     />
                   </div>
                 </>
@@ -489,7 +489,7 @@ export default function AsetPage() {
                   Foto Utama Aset (opsional)
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1E3A5F] cursor-pointer">
+                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-background text-xs font-semibold text-primary cursor-pointer">
                     <span>Foto Kamera</span>
                     <input
                       type="file"
@@ -499,7 +499,7 @@ export default function AsetPage() {
                       onChange={(e) => handlePhotoSelect(e.target.files)}
                     />
                   </label>
-                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937] cursor-pointer">
+                  <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-card text-xs font-semibold text-foreground cursor-pointer">
                     <span>Pilih Galeri</span>
                     <input
                       type="file"
@@ -510,16 +510,16 @@ export default function AsetPage() {
                   </label>
                 </div>
                 {photoPreviewUrl && (
-                  <div className="mt-2.5 flex items-center gap-3 p-2 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5]">
+                  <div className="mt-2.5 flex items-center gap-3 p-2 rounded-lg border border-border bg-background">
                     <img
                       src={photoPreviewUrl}
                       alt="Pratinjau foto aset"
-                      className="w-14 h-14 rounded-lg object-cover border border-[#E5E0D8]"
+                      className="w-14 h-14 rounded-lg object-cover border border-border"
                     />
                     <button
                       type="button"
                       onClick={clearSelectedPhoto}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-red-200 bg-white text-xs font-semibold text-[#B91C1C]"
+                      className="min-h-[36px] px-2.5 rounded-lg border border-destructive/30 bg-card text-xs font-semibold text-destructive"
                     >
                       Hapus Pilihan
                     </button>
@@ -537,14 +537,14 @@ export default function AsetPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={type === "electronics" ? "Contoh: Beli di toko resmi, cuci rutin tiap 3 bulan" : ""}
-                  className="w-full px-3 py-2 rounded-lg border border-[#E5E0D8] text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-border text-sm"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+                className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
               >
                 {saving ? "Menyimpan..." : "Simpan Aset"}
               </button>

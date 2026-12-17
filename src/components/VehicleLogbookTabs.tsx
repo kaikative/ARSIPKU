@@ -109,19 +109,19 @@ export function VehicleLogbookTabs({
   return (
     <div className="space-y-5">
       {/* Banner Odometer, Stiker QR & Peringatan Ganda */}
-      <div className="p-4 bg-[#F2EFE9] rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 bg-muted rounded-xl border border-border flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-6 text-xs">
           <div>
-            <span className="text-[#4B5563] block">Odometer Terakhir</span>
-            <span className="font-mono-code font-bold text-sm text-[#1E3A5F]">
+            <span className="text-muted-foreground block">Odometer Terakhir</span>
+            <span className="font-mono-code font-bold text-sm text-primary">
               {summary?.latestOdometerKm != null
                 ? `${summary.latestOdometerKm.toLocaleString("id-ID")} km`
                 : "Belum dicatat"}
             </span>
           </div>
           <div>
-            <span className="text-[#4B5563] block">Rata-rata Konsumsi</span>
-            <span className="font-mono-code font-bold text-sm text-[#1F2937]">
+            <span className="text-muted-foreground block">Rata-rata Konsumsi</span>
+            <span className="font-mono-code font-bold text-sm text-foreground">
               {summary?.averageKmPerLiter != null
                 ? `${summary.averageKmPerLiter} km/L`
                 : "Belum ada data Full Tank"}
@@ -131,21 +131,21 @@ export function VehicleLogbookTabs({
 
         <div className="flex flex-wrap items-center gap-2">
           {urgentAlerts.length > 0 && (
-            <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-[#92400E] border border-amber-300">
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-700 dark:text-amber-400 border border-amber-300 dark:border-amber-800">
               {urgentAlerts.length} Jadwal Servis Mendekati Batas
             </span>
           )}
           <button
             type="button"
             onClick={() => setShowQrModal(true)}
-            className="min-h-[44px] px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+            className="min-h-[44px] px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
           >
             Stiker QR Kendaraan
           </button>
           {qrToken && (
             <Link
               href={`/q/${qrToken}`}
-              className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-[#1E3A5F] bg-white text-[#1E3A5F] text-xs font-semibold hover:bg-[#FAF8F5]"
+              className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-primary bg-card text-primary text-xs font-semibold hover:bg-background"
             >
               Catat Cepat
             </Link>
@@ -169,8 +169,8 @@ export function VehicleLogbookTabs({
             onClick={() => setActiveTab(tab.key as typeof activeTab)}
             className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
               activeTab === tab.key
-                ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                : "bg-white text-[#1F2937] border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-foreground border-border hover:bg-background"
             }`}
           >
             {tab.label}
@@ -179,40 +179,40 @@ export function VehicleLogbookTabs({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+        <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
           {error}
         </div>
       )}
 
       {/* TAB 1: DOKUMEN */}
       {activeTab === "dokumen" && (
-        <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+        <div className="p-5 bg-card rounded-xl border border-border space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#1F2937]">Dokumen Legal Kendaraan</h3>
+            <h3 className="text-sm font-bold text-foreground">Dokumen Legal Kendaraan</h3>
             <Link
               href={`/dokumen?assetId=${asset.id}&new=1`}
-              className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               + Tambah Dokumen
             </Link>
           </div>
           {documents.length === 0 ? (
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-muted-foreground">
               Belum ada dokumen (BPKB, STNK, Faktur, Polis Asuransi) yang ditautkan ke kendaraan ini.
             </p>
           ) : (
-            <ul className="divide-y divide-[#E5E0D8]">
+            <ul className="divide-y divide-border">
               {documents.map((doc) => (
                 <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-[#1F2937]">{doc.title}</div>
-                    <div className="text-xs text-[#4B5563] font-mono-code">
+                    <div className="text-sm font-semibold text-foreground">{doc.title}</div>
+                    <div className="text-xs text-muted-foreground font-mono-code">
                       {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "Lokasi fisik belum diisi"}
                     </div>
                   </div>
                   <Link
                     href={`/dokumen?selected=${doc.id}`}
-                    className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                    className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-primary"
                   >
                     Lihat
                   </Link>
@@ -226,20 +226,20 @@ export function VehicleLogbookTabs({
       {/* TAB 2: SERVIS, OLI & SPAREPART (Mode Cepat + Toggle Rincian) */}
       {activeTab === "servis" && (
         <div className="space-y-4">
-          <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-col sm:flex-row gap-2.5">
+          <div className="p-4 bg-card rounded-xl border border-border flex flex-col sm:flex-row gap-2.5">
             <input
               type="search"
               value={serviceQuery}
               onChange={(e) => setServiceQuery(e.target.value)}
               placeholder="Cari sparepart, oli, aki, kampas rem, atau bengkel..."
               aria-label="Cari riwayat servis dan sparepart"
-              className="flex-1 min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+              className="flex-1 min-h-[44px] px-3 rounded-lg border border-border text-sm"
             />
             <select
               aria-label="Filter kategori servis"
               value={serviceCatFilter}
               onChange={(e) => setServiceCatFilter(e.target.value)}
-              className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+              className="min-h-[44px] px-3 rounded-lg border border-border text-xs bg-card"
             >
               <option value="all">Semua Jenis Servis</option>
               {Object.entries(VEHICLE_SERVICE_CATEGORY_LABELS).map(([k, label]) => (
@@ -251,7 +251,7 @@ export function VehicleLogbookTabs({
             <button
               type="button"
               onClick={() => setShowServiceForm((v) => !v)}
-              className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               {showServiceForm ? "Tutup Form" : "+ Catat Servis / Oli"}
             </button>
@@ -270,35 +270,35 @@ export function VehicleLogbookTabs({
           )}
 
           {loading ? (
-            <p className="text-sm text-[#4B5563]">Memuat riwayat servis...</p>
+            <p className="text-sm text-muted-foreground">Memuat riwayat servis...</p>
           ) : services.length === 0 ? (
-            <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+            <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
               Belum ada catatan servis atau pergantian sparepart untuk kendaraan ini.
             </div>
           ) : (
             <div className="space-y-3">
               {services.map((s) => (
-                <div key={s.id} className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-2.5">
+                <div key={s.id} className="p-4 bg-card rounded-xl border border-border space-y-2.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1E3A5F]">
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-muted text-primary">
                         {VEHICLE_SERVICE_CATEGORY_LABELS[s.category]}
                       </span>
-                      <h4 className="text-sm font-bold text-[#1F2937] mt-1">{s.workshopName}</h4>
-                      <div className="text-xs font-mono-code text-[#4B5563]">
+                      <h4 className="text-sm font-bold text-foreground mt-1">{s.workshopName}</h4>
+                      <div className="text-xs font-mono-code text-muted-foreground">
                         {s.serviceDate} •{" "}
                         {s.odometerKm != null ? `${s.odometerKm.toLocaleString("id-ID")} km` : "KM tidak dicatat"}
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-sm font-bold font-mono-code text-[#1F2937]">
+                      <div className="text-sm font-bold font-mono-code text-foreground">
                         {formatRupiah(s.totalCost)}
                       </div>
                       {isAdmin && (
                         <button
                           type="button"
                           onClick={() => handleDeleteService(s.id)}
-                          className="mt-1 min-h-[44px] px-2.5 text-xs font-semibold text-[#B91C1C]"
+                          className="mt-1 min-h-[44px] px-2.5 text-xs font-semibold text-destructive"
                         >
                           Hapus
                         </button>
@@ -307,13 +307,13 @@ export function VehicleLogbookTabs({
                   </div>
 
                   {s.notes && (
-                    <p className="text-xs text-[#4B5563] bg-[#FAF8F5] px-3 py-2 rounded-lg">
+                    <p className="text-xs text-muted-foreground bg-background px-3 py-2 rounded-lg">
                       {s.notes}
                     </p>
                   )}
 
                   {s.items.length > 0 && (
-                    <ul className="bg-[#FAF8F5] rounded-lg p-3 space-y-1 text-xs">
+                    <ul className="bg-background rounded-lg p-3 space-y-1 text-xs">
                       {s.items.map((item, idx) => (
                         <li key={idx} className="flex justify-between gap-2">
                           <span>{item.name}</span>
@@ -324,7 +324,7 @@ export function VehicleLogbookTabs({
                   )}
 
                   {(s.nextServiceDate || s.nextServiceKm != null) && (
-                    <div className="text-xs text-[#92400E] font-mono-code">
+                    <div className="text-xs text-amber-700 dark:text-amber-400 font-mono-code">
                       Target berikutnya: {s.nextServiceDate || "-"} |{" "}
                       {s.nextServiceKm != null
                         ? `${s.nextServiceKm.toLocaleString("id-ID")} km`
@@ -338,7 +338,7 @@ export function VehicleLogbookTabs({
                         href={s.receiptPreviewUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-primary"
                       >
                         Lihat Foto Nota
                       </a>
@@ -366,32 +366,32 @@ export function VehicleLogbookTabs({
           </div>
 
           <div className="lg:col-span-7 space-y-3">
-            <h3 className="text-sm font-bold text-[#1F2937]">Riwayat Pengisian BBM</h3>
+            <h3 className="text-sm font-bold text-foreground">Riwayat Pengisian BBM</h3>
             {fuelLogs.length === 0 ? (
-              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+              <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                 Belum ada catatan pengisian bensin untuk kendaraan ini.
               </div>
             ) : (
               fuelLogs.map((f) => (
-                <div key={f.id} className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3">
+                <div key={f.id} className="p-4 bg-card rounded-xl border border-border flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-[#1F2937]">{f.stationName}</span>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1E3A5F]">
+                      <span className="text-sm font-bold text-foreground">{f.stationName}</span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-muted text-primary">
                         {f.fuelType}
                       </span>
                       {f.isFullTank && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300">
                           Full Tank
                         </span>
                       )}
                       {f.kmPerLiter != null && (
-                        <span className="text-[11px] font-bold font-mono-code px-2 py-0.5 rounded bg-amber-100 text-[#92400E]">
+                        <span className="text-[11px] font-bold font-mono-code px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:text-amber-400">
                           {f.kmPerLiter} km/L
                         </span>
                       )}
                     </div>
-                    <div className="text-xs font-mono-code text-[#4B5563] mt-1">
+                    <div className="text-xs font-mono-code text-muted-foreground mt-1">
                       {f.fuelDate}
                       {f.liters != null ? ` • ${f.liters} L` : ""}
                       {f.pricePerLiter != null
@@ -401,7 +401,7 @@ export function VehicleLogbookTabs({
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="text-sm font-bold font-mono-code text-[#1F2937]">
+                    <div className="text-sm font-bold font-mono-code text-foreground">
                       {formatRupiah(f.totalCost)}
                     </div>
                     {f.receiptPreviewUrl && (
@@ -409,7 +409,7 @@ export function VehicleLogbookTabs({
                         href={f.receiptPreviewUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                        className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-primary"
                       >
                         Struk
                       </a>
@@ -418,7 +418,7 @@ export function VehicleLogbookTabs({
                       <button
                         type="button"
                         onClick={() => handleDeleteFuel(f.id)}
-                        className="min-h-[44px] px-2.5 text-xs font-semibold text-[#B91C1C]"
+                        className="min-h-[44px] px-2.5 text-xs font-semibold text-destructive"
                       >
                         Hapus
                       </button>
@@ -435,68 +435,68 @@ export function VehicleLogbookTabs({
       {activeTab === "ringkasan" && summary && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-2">
-              <div className="text-xs font-semibold text-[#4B5563]">Bulan Berjalan</div>
-              <div className="text-xs text-[#4B5563]">
+            <div className="p-5 bg-card rounded-xl border border-border space-y-2">
+              <div className="text-xs font-semibold text-muted-foreground">Bulan Berjalan</div>
+              <div className="text-xs text-muted-foreground">
                 Servis & Sparepart:{" "}
-                <span className="font-mono-code font-bold text-[#1F2937]">
+                <span className="font-mono-code font-bold text-foreground">
                   {formatRupiah(summary.monthServiceCost)}
                 </span>
               </div>
-              <div className="text-xs text-[#4B5563]">
+              <div className="text-xs text-muted-foreground">
                 BBM:{" "}
-                <span className="font-mono-code font-bold text-[#1F2937]">
+                <span className="font-mono-code font-bold text-foreground">
                   {formatRupiah(summary.monthFuelCost)}
                 </span>
               </div>
             </div>
 
-            <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-2">
-              <div className="text-xs font-semibold text-[#4B5563]">Tahun Berjalan</div>
-              <div className="text-xs text-[#4B5563]">
+            <div className="p-5 bg-card rounded-xl border border-border space-y-2">
+              <div className="text-xs font-semibold text-muted-foreground">Tahun Berjalan</div>
+              <div className="text-xs text-muted-foreground">
                 Servis & Sparepart:{" "}
-                <span className="font-mono-code font-bold text-[#1F2937]">
+                <span className="font-mono-code font-bold text-foreground">
                   {formatRupiah(summary.yearServiceCost)}
                 </span>
               </div>
-              <div className="text-xs text-[#4B5563]">
+              <div className="text-xs text-muted-foreground">
                 BBM:{" "}
-                <span className="font-mono-code font-bold text-[#1F2937]">
+                <span className="font-mono-code font-bold text-foreground">
                   {formatRupiah(summary.yearFuelCost)}
                 </span>
               </div>
             </div>
 
-            <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-2">
-              <div className="text-xs font-semibold text-[#4B5563]">Sepanjang Waktu</div>
-              <div className="text-xs text-[#4B5563]">
+            <div className="p-5 bg-card rounded-xl border border-border space-y-2">
+              <div className="text-xs font-semibold text-muted-foreground">Sepanjang Waktu</div>
+              <div className="text-xs text-muted-foreground">
                 Servis ({summary.totalServiceVisits}x):{" "}
-                <span className="font-mono-code font-bold text-[#1E3A5F]">
+                <span className="font-mono-code font-bold text-primary">
                   {formatRupiah(summary.allTimeServiceCost)}
                 </span>
               </div>
-              <div className="text-xs text-[#4B5563]">
+              <div className="text-xs text-muted-foreground">
                 BBM ({summary.totalFuelFills}x):{" "}
-                <span className="font-mono-code font-bold text-[#1E3A5F]">
+                <span className="font-mono-code font-bold text-primary">
                   {formatRupiah(summary.allTimeFuelCost)}
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
-            <h3 className="text-sm font-bold text-[#1F2937]">Status Jadwal Servis & Ganti Oli Berikutnya</h3>
+          <div className="p-5 bg-card rounded-xl border border-border space-y-3">
+            <h3 className="text-sm font-bold text-foreground">Status Jadwal Servis & Ganti Oli Berikutnya</h3>
             {alerts.length === 0 ? (
-              <p className="text-xs text-[#4B5563]">
+              <p className="text-xs text-muted-foreground">
                 Belum ada target tanggal atau target kilometer servis berikutnya yang dicatat.
               </p>
             ) : (
-              <ul className="divide-y divide-[#E5E0D8]">
+              <ul className="divide-y divide-border">
                 {alerts.map((a) => (
                   <li key={a.serviceLogId} className="py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div>
-                      <div className="font-bold text-[#1F2937]">{a.categoryLabel}</div>
-                      <div className="text-[#4B5563] font-mono-code">
+                      <div className="font-bold text-foreground">{a.categoryLabel}</div>
+                      <div className="text-muted-foreground font-mono-code">
                         Target Tanggal: {a.nextServiceDate || "-"} • Target KM:{" "}
                         {a.nextServiceKm != null
                           ? `${a.nextServiceKm.toLocaleString("id-ID")} km`
@@ -506,8 +506,8 @@ export function VehicleLogbookTabs({
                     <span
                       className={`px-2.5 py-1 rounded font-semibold ${
                         a.isUrgent
-                          ? "bg-amber-100 text-[#92400E]"
-                          : "bg-[#F2EFE9] text-[#4B5563]"
+                          ? "bg-amber-100 text-amber-700 dark:text-amber-400"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {a.isUrgent ? "Segera / Lewat Jadwal" : "Masih Aman"}

@@ -174,24 +174,24 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
 
   function renderToolbar(isModal: boolean) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#F2EFE9] border-b border-[#E5E0D8]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-muted border-b border-border">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={pageNumber <= 1 || loading}
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-            className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold disabled:opacity-40"
+            className="min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs font-semibold disabled:opacity-40"
           >
             Sebelumnya
           </button>
-          <span className="px-2 text-xs font-mono-code font-semibold text-[#1F2937]">
+          <span className="px-2 text-xs font-mono-code font-semibold text-foreground">
             Hal. {numPages > 0 ? pageNumber : 0} / {numPages}
           </span>
           <button
             type="button"
             disabled={pageNumber >= numPages || loading}
             onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
-            className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold disabled:opacity-40"
+            className="min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs font-semibold disabled:opacity-40"
           >
             Berikutnya
           </button>
@@ -203,14 +203,14 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             aria-label="Perkecil PDF"
             disabled={scale <= 0.75}
             onClick={() => setScale((s) => Math.max(0.75, Number((s - 0.25).toFixed(2))))}
-            className="min-h-[44px] min-w-[44px] rounded-lg border border-[#E5E0D8] bg-white text-xs font-bold disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-xs font-bold disabled:opacity-40"
           >
             -
           </button>
           <button
             type="button"
             onClick={() => setScale(1)}
-            className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-code"
+            className="min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
           >
             {Math.round(scale * 100)}%
           </button>
@@ -219,7 +219,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             aria-label="Perbesar PDF"
             disabled={scale >= 2}
             onClick={() => setScale((s) => Math.min(2, Number((s + 0.25).toFixed(2))))}
-            className="min-h-[44px] min-w-[44px] rounded-lg border border-[#E5E0D8] bg-white text-xs font-bold disabled:opacity-40"
+            className="min-h-[44px] min-w-[44px] rounded-lg border border-border bg-card text-xs font-bold disabled:opacity-40"
           >
             +
           </button>
@@ -227,7 +227,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1E3A5F]"
+            className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-card text-xs font-semibold text-primary"
           >
             Buka di Tab Baru
           </a>
@@ -235,7 +235,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             <button
               type="button"
               onClick={() => setFullscreen(false)}
-              className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              className="min-h-[44px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               Tutup Layar Penuh
             </button>
@@ -243,7 +243,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             <button
               type="button"
               onClick={() => setFullscreen(true)}
-              className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              className="min-h-[44px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               Layar Penuh
             </button>
@@ -254,20 +254,20 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
   }
 
   return (
-    <div className="w-full rounded-lg border border-[#E5E0D8] bg-white overflow-hidden">
+    <div className="w-full rounded-lg border border-border bg-card overflow-hidden">
       {renderToolbar(false)}
 
-      <div className="p-2 bg-[#FAF8F5] overflow-auto max-h-[520px] flex justify-center">
+      <div className="p-2 bg-background overflow-auto max-h-[520px] flex justify-center">
         {loading ? (
-          <div className="py-12 text-xs text-[#4B5563]">Merender dokumen PDF...</div>
+          <div className="py-12 text-xs text-muted-foreground">Merender dokumen PDF...</div>
         ) : error ? (
           <div role="alert" className="p-4 text-center space-y-2">
-            <p className="text-xs font-semibold text-[#B91C1C]">{error}</p>
+            <p className="text-xs font-semibold text-destructive">{error}</p>
             <a
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#1E3A5F] text-xs font-semibold text-[#1E3A5F]"
+              className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-primary text-xs font-semibold text-primary"
             >
               Buka PDF di Tab Baru
             </a>
@@ -276,7 +276,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
           <canvas
             ref={inlineCanvasRef}
             aria-label={`Pratinjau PDF ${title}`}
-            className="block rounded border border-[#E5E0D8] bg-white"
+            className="block rounded border border-border bg-card"
           />
         )}
       </div>
@@ -293,7 +293,7 @@ export function PdfViewer({ url, title }: PdfViewerProps) {
             <canvas
               ref={fullCanvasRef}
               aria-label={`Layar penuh PDF ${title}`}
-              className="block rounded bg-white"
+              className="block rounded bg-card"
             />
           </div>
         </div>

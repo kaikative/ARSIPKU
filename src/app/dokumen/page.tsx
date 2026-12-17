@@ -31,20 +31,20 @@ function formatExpiryBadge(status: DocumentListItem["expiryStatus"], expiryDate:
   if (!expiryDate) return null;
   if (status === "overdue") {
     return (
-      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-red-100 text-[#B91C1C]">
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-destructive/15 text-destructive">
         Lewat Jatuh Tempo ({expiryDate})
       </span>
     );
   }
   if (status === "due_soon") {
     return (
-      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-[#92400E]">
+      <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:text-amber-400">
         Segera Jatuh Tempo ({expiryDate})
       </span>
     );
   }
   return (
-    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#F2EFE9] text-[#4B5563]">
+    <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-muted text-muted-foreground">
       Berlaku s.d. {expiryDate}
     </span>
   );
@@ -520,7 +520,7 @@ function DokumenContent() {
     <AppShell title="Bantex Dokumen Keluarga">
       <div className="space-y-4">
         {/* Baris Pencarian & Filter */}
-        <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+        <div className="p-4 bg-card rounded-xl border border-border space-y-3">
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="flex-1">
               <label htmlFor="doc-search" className="sr-only">
@@ -532,13 +532,13 @@ function DokumenContent() {
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Cari judul, nomor dokumen, tag, atau lokasi Bantex..."
-                className="w-full min-h-[44px] px-3.5 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3.5 rounded-lg border border-border text-sm"
               />
             </div>
             <button
               type="button"
               onClick={openCreateModal}
-              className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] inline-flex items-center justify-center gap-2"
+              className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 inline-flex items-center justify-center gap-2"
             >
               <CameraScanIcon className="w-4 h-4" />
               <span>Scan / Unggah Dokumen</span>
@@ -550,7 +550,7 @@ function DokumenContent() {
               aria-label="Filter Kategori"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
             >
               <option value="">Semua Kategori Bantex</option>
               {categories.map((c) => (
@@ -564,7 +564,7 @@ function DokumenContent() {
               aria-label="Filter Pemilik"
               value={filterOwner}
               onChange={(e) => setFilterOwner(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
             >
               <option value="">Semua Anggota</option>
               {members.map((m) => (
@@ -578,7 +578,7 @@ function DokumenContent() {
               aria-label="Filter Aset"
               value={filterAsset}
               onChange={(e) => setFilterAsset(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
             >
               <option value="">Semua Aset</option>
               {assets.map((a) => (
@@ -592,7 +592,7 @@ function DokumenContent() {
               aria-label="Filter Status Jatuh Tempo"
               value={filterExpiry}
               onChange={(e) => setFilterExpiry(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
             >
               <option value="all">Semua Status Jatuh Tempo</option>
               <option value="upcoming_or_overdue">Perlu Diurus (Lewat & H-30)</option>
@@ -603,7 +603,7 @@ function DokumenContent() {
         </div>
 
         {error && (
-          <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+          <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
             {error}
           </div>
         )}
@@ -612,7 +612,7 @@ function DokumenContent() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5 space-y-2.5">
             {documents.length > 0 && (
-              <div className="p-3 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-2">
+              <div className="p-3 bg-card rounded-xl border border-border flex flex-wrap items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -621,8 +621,8 @@ function DokumenContent() {
                   }}
                   className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
                     selectMode
-                      ? "bg-[#F2EFE9] border-[#1E3A5F] text-[#1E3A5F]"
-                      : "bg-[#FAF8F5] border-[#E5E0D8] text-[#1F2937] hover:bg-[#F2EFE9]"
+                      ? "bg-muted border-primary text-primary"
+                      : "bg-background border-border text-foreground hover:bg-muted"
                   }`}
                 >
                   {selectMode ? "Batal Pilih" : "Pilih & Gabung PDF"}
@@ -632,7 +632,7 @@ function DokumenContent() {
                     type="button"
                     disabled={selectedMergeDocs.length === 0}
                     onClick={() => setShowMergeModal(true)}
-                    className="min-h-[44px] px-3.5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+                    className="min-h-[44px] px-3.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
                   >
                     Gabung ({selectedMergeDocs.length}) jadi 1 PDF
                   </button>
@@ -641,13 +641,13 @@ function DokumenContent() {
             )}
 
             {loading ? (
-              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+              <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                 Memuat dokumen keluarga...
               </div>
             ) : documents.length === 0 ? (
-              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-center space-y-2">
-                <p className="text-sm font-semibold text-[#1F2937]">Belum ada dokumen yang cocok.</p>
-                <p className="text-xs text-[#4B5563]">
+              <div className="p-6 bg-card rounded-xl border border-border text-center space-y-2">
+                <p className="text-sm font-semibold text-foreground">Belum ada dokumen yang cocok.</p>
+                <p className="text-xs text-muted-foreground">
                   Klik tombol Scan / Unggah Dokumen untuk mulai mengisi Bantex Digital keluarga Anda.
                 </p>
               </div>
@@ -663,10 +663,10 @@ function DokumenContent() {
                     onClick={() => (selectMode ? toggleSelectDoc(doc.id) : setSelectedId(doc.id))}
                     className={`w-full text-left p-4 rounded-xl border transition-colors ${
                       selectMode && isPicked
-                        ? "bg-amber-50/50 border-[#B45309] ring-1 ring-[#B45309]"
+                        ? "bg-amber-50/60 dark:bg-amber-950/40 border-amber-500 ring-1 ring-amber-500"
                         : active
-                          ? "bg-white border-[#1E3A5F] ring-1 ring-[#1E3A5F]"
-                          : "bg-white border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                          ? "bg-card border-primary ring-1 ring-primary"
+                          : "bg-card border-border hover:bg-background"
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -675,40 +675,40 @@ function DokumenContent() {
                           <span
                             className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 border ${
                               isPicked
-                                ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                                : "bg-white text-[#4B5563] border-[#E5E0D8]"
+                                ? "bg-primary text-primary-foreground border-primary"
+                                : "bg-card text-muted-foreground border-border"
                             }`}
                           >
                             {isPicked ? pickIndex + 1 : "+"}
                           </span>
                         )}
-                        <div className="font-bold text-sm text-[#1F2937]">{doc.title}</div>
+                        <div className="font-bold text-sm text-foreground">{doc.title}</div>
                       </div>
                       {doc.isVault && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-[#92400E] shrink-0">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700 dark:text-amber-400 shrink-0">
                           BRANKAS
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-xs text-[#4B5563] font-mono-code">
+                    <div className="mt-1 text-xs text-muted-foreground font-mono-code">
                       {doc.documentNumber || "Tanpa nomor"} • {doc.attachmentCount} lampiran
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5 items-center">
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1E3A5F] font-medium">
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-muted text-primary font-medium">
                         {categoryNameById.get(doc.categoryId) || "Kategori"}
                       </span>
-                      <span className="text-[11px] px-2 py-0.5 rounded bg-[#F2EFE9] text-[#1F2937]">
+                      <span className="text-[11px] px-2 py-0.5 rounded bg-muted text-foreground">
                         {memberNameById.get(doc.ownerId) || "Pemilik"}
                       </span>
                       {doc.isEmergencyOffline && (
-                        <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-semibold">
+                        <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300 font-semibold">
                           Darurat Offline
                         </span>
                       )}
                       {formatExpiryBadge(doc.expiryStatus, doc.expiryDate)}
                     </div>
                     {doc.physicalLocation && (
-                      <div className="mt-2 text-[11px] text-[#4B5563]">
+                      <div className="mt-2 text-[11px] text-muted-foreground">
                         Lokasi Fisik: <span className="font-semibold">{doc.physicalLocation}</span>
                       </div>
                     )}
@@ -719,25 +719,25 @@ function DokumenContent() {
           </div>
 
           {/* Panel Pratinjau & Detail Dokumen */}
-          <div className="lg:col-span-7 bg-white rounded-xl border border-[#E5E0D8] p-5">
+          <div className="lg:col-span-7 bg-card rounded-xl border border-border p-5">
             {!selectedId ? (
-              <div className="py-12 text-center text-sm text-[#4B5563]">
+              <div className="py-12 text-center text-sm text-muted-foreground">
                 Pilih salah satu dokumen di daftar untuk melihat pratinjau lampiran, lokasi fisik, dan opsi watermark.
               </div>
             ) : loadingDetail ? (
-              <div className="py-12 text-center text-sm text-[#4B5563]">
+              <div className="py-12 text-center text-sm text-muted-foreground">
                 Memuat pratinjau berkas...
               </div>
             ) : detailError ? (
-              <div role="alert" className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-[#92400E]">
+              <div role="alert" className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-sm text-amber-700 dark:text-amber-400">
                 {detailError}
               </div>
             ) : detailDoc ? (
               <div className="space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E5E0D8] pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                   <div>
-                    <h2 className="text-lg font-bold text-[#1F2937]">{detailDoc.title}</h2>
-                    <p className="text-xs text-[#4B5563] font-mono-code mt-0.5">
+                    <h2 className="text-lg font-bold text-foreground">{detailDoc.title}</h2>
+                    <p className="text-xs text-muted-foreground font-mono-code mt-0.5">
                       No: {detailDoc.documentNumber || "-"} • Fisik: {detailDoc.physicalLocation || "-"}
                     </p>
                   </div>
@@ -746,7 +746,7 @@ function DokumenContent() {
                       <button
                         type="button"
                         onClick={() => openEditModal(detailDoc)}
-                        className="min-h-[44px] px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                        className="min-h-[44px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
                       >
                         Edit Dokumen
                       </button>
@@ -755,7 +755,7 @@ function DokumenContent() {
                       <button
                         type="button"
                         onClick={() => handleToggleEmergency(detailDoc)}
-                        className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1F2937]"
+                        className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold text-foreground"
                       >
                         {detailDoc.isEmergencyOffline ? "Hapus dari Darurat" : "Simpan Darurat Offline"}
                       </button>
@@ -764,7 +764,7 @@ function DokumenContent() {
                       <button
                         type="button"
                         onClick={() => handleRenew(detailDoc.id)}
-                        className="min-h-[44px] px-3 rounded-lg border border-[#1E3A5F] text-xs font-semibold text-[#1E3A5F]"
+                        className="min-h-[44px] px-3 rounded-lg border border-primary text-xs font-semibold text-primary"
                       >
                         Sudah Diperpanjang
                       </button>
@@ -773,7 +773,7 @@ function DokumenContent() {
                       <button
                         type="button"
                         onClick={() => handleDeleteDoc(detailDoc.id)}
-                        className="min-h-[44px] px-3 rounded-lg border border-red-200 text-xs font-semibold text-[#B91C1C]"
+                        className="min-h-[44px] px-3 rounded-lg border border-destructive/30 text-xs font-semibold text-destructive"
                       >
                         Hapus
                       </button>
@@ -783,29 +783,29 @@ function DokumenContent() {
 
                 <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                   <div>
-                    <dt className="text-[#4B5563]">Kategori</dt>
+                    <dt className="text-muted-foreground">Kategori</dt>
                     <dd className="font-semibold">{categoryNameById.get(detailDoc.categoryId) || "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#4B5563]">Pemilik</dt>
+                    <dt className="text-muted-foreground">Pemilik</dt>
                     <dd className="font-semibold">{memberNameById.get(detailDoc.ownerId) || "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#4B5563]">Aset Terkait</dt>
+                    <dt className="text-muted-foreground">Aset Terkait</dt>
                     <dd className="font-semibold">
                       {detailDoc.assetId ? assetNameById.get(detailDoc.assetId) || "-" : "Tidak ada"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4B5563]">Tanggal Terbit</dt>
+                    <dt className="text-muted-foreground">Tanggal Terbit</dt>
                     <dd className="font-mono-code">{detailDoc.issueDate || "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#4B5563]">Jatuh Tempo</dt>
+                    <dt className="text-muted-foreground">Jatuh Tempo</dt>
                     <dd className="font-mono-code">{detailDoc.expiryDate || "-"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#4B5563]">Visibilitas</dt>
+                    <dt className="text-muted-foreground">Visibilitas</dt>
                     <dd className="font-semibold">
                       {detailDoc.isVault
                         ? "Brankas PIN"
@@ -817,7 +817,7 @@ function DokumenContent() {
                 </dl>
 
                 {detailDoc.notes && (
-                  <p className="text-xs text-[#4B5563] bg-[#FAF8F5] p-3 rounded-lg border border-[#E5E0D8]">
+                  <p className="text-xs text-muted-foreground bg-background p-3 rounded-lg border border-border">
                     {detailDoc.notes}
                   </p>
                 )}
@@ -825,10 +825,10 @@ function DokumenContent() {
                 {/* Lampiran & Urutan Halaman */}
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#1F2937]">
+                    <h3 className="text-sm font-bold text-foreground">
                       Lampiran Halaman ({detailAttachments.length})
                     </h3>
-                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F] hover:bg-[#FAF8F5]">
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border text-xs font-semibold text-primary hover:bg-background">
                       <span>+ Tambah Halaman</span>
                       <input
                         type="file"
@@ -841,13 +841,13 @@ function DokumenContent() {
                   </div>
 
                   {detailAttachments.length === 0 ? (
-                    <p className="text-xs text-[#4B5563]">Belum ada file lampiran di dokumen ini.</p>
+                    <p className="text-xs text-muted-foreground">Belum ada file lampiran di dokumen ini.</p>
                   ) : (
                     <div className="space-y-4">
                       {detailAttachments.map((att, idx) => (
-                        <div key={att.id} className="border border-[#E5E0D8] rounded-xl overflow-hidden">
-                          <div className="px-3.5 py-2.5 bg-[#F2EFE9] flex flex-wrap items-center justify-between gap-2">
-                            <div className="text-xs font-semibold text-[#1F2937] truncate">
+                        <div key={att.id} className="border border-border rounded-xl overflow-hidden">
+                          <div className="px-3.5 py-2.5 bg-muted flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-semibold text-foreground truncate">
                               Hal. {idx + 1}: {att.fileName}
                             </div>
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -855,7 +855,7 @@ function DokumenContent() {
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => handleMoveAttachment(idx, -1)}
-                                className="min-h-[44px] px-2.5 rounded border border-[#E5E0D8] bg-white text-xs disabled:opacity-40"
+                                className="min-h-[44px] px-2.5 rounded border border-border bg-card text-xs disabled:opacity-40"
                               >
                                 Naik
                               </button>
@@ -863,7 +863,7 @@ function DokumenContent() {
                                 type="button"
                                 disabled={idx === detailAttachments.length - 1}
                                 onClick={() => handleMoveAttachment(idx, 1)}
-                                className="min-h-[44px] px-2.5 rounded border border-[#E5E0D8] bg-white text-xs disabled:opacity-40"
+                                className="min-h-[44px] px-2.5 rounded border border-border bg-card text-xs disabled:opacity-40"
                               >
                                 Turun
                               </button>
@@ -873,13 +873,13 @@ function DokumenContent() {
                                   setWatermarkPreviewUrl(null);
                                   setWatermarkTargetAtt(att);
                                 }}
-                                className="min-h-[44px] px-3 rounded bg-[#1E3A5F] text-white text-xs font-semibold"
+                                className="min-h-[44px] px-3 rounded bg-primary text-primary-foreground text-xs font-semibold"
                               >
                                 Watermark & Unduh
                               </button>
                               <a
                                 href={att.downloadUrl}
-                                className="min-h-[44px] inline-flex items-center px-3 rounded border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937]"
+                                className="min-h-[44px] inline-flex items-center px-3 rounded border border-border bg-card text-xs font-semibold text-foreground"
                               >
                                 Unduh Asli
                               </a>
@@ -887,21 +887,21 @@ function DokumenContent() {
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteAtt(att)}
-                                  className="min-h-[44px] px-3 rounded border border-red-200 bg-white text-xs font-semibold text-[#B91C1C]"
+                                  className="min-h-[44px] px-3 rounded border border-destructive/30 bg-card text-xs font-semibold text-destructive"
                                 >
                                   Hapus
                                 </button>
                               )}
                             </div>
                           </div>
-                          <div className="bg-[#FAF8F5] p-3 flex justify-center">
+                          <div className="bg-background p-3 flex justify-center">
                             {att.mimeType.startsWith("image/") ? (
                               <img
                                 src={att.previewUrl}
                                 alt={`${detailDoc.title} halaman ${idx + 1}`}
                                 width={800}
                                 height={600}
-                                className="max-h-96 w-auto object-contain rounded border border-[#E5E0D8]"
+                                className="max-h-96 w-auto object-contain rounded border border-border"
                               />
                             ) : (
                               <PdfViewer
@@ -929,15 +929,15 @@ function DokumenContent() {
           aria-labelledby="create-doc-title"
           className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#E5E0D8] px-5 py-4 shrink-0">
-              <h2 id="create-doc-title" className="text-base font-bold text-[#1F2937]">
+          <div className="bg-card rounded-t-2xl sm:rounded-xl border border-border w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between border-b border-border px-5 py-4 shrink-0">
+              <h2 id="create-doc-title" className="text-base font-bold text-foreground">
                 {docModalMode === "edit" ? "Edit Metadata Dokumen" : "Arsipkan Dokumen Baru"}
               </h2>
               <button
                 type="button"
                 onClick={() => setDocModalMode(null)}
-                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold"
               >
                 Tutup
               </button>
@@ -945,13 +945,13 @@ function DokumenContent() {
 
             <form onSubmit={handleDocModalSubmit} className="overflow-y-auto flex-1 p-5 md:p-6 space-y-4">
               {/* Input Kamera HP & Multi-File */}
-              <div className="p-4 rounded-xl bg-[#F2EFE9] border border-[#E5E0D8] space-y-3">
+              <div className="p-4 rounded-xl bg-muted border border-border space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-semibold text-[#1F2937]">
+                  <div className="text-xs font-semibold text-foreground">
                     Lampiran Foto / PDF ({pendingFiles.length} file dipilih)
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold">
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
                       <span>Foto Kamera HP</span>
                       <input
                         type="file"
@@ -961,7 +961,7 @@ function DokumenContent() {
                         onChange={(e) => handleFileSelect(e.target.files)}
                       />
                     </label>
-                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1F2937]">
+                    <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-card text-xs font-semibold text-foreground">
                       <span>Pilih File / PDF</span>
                       <input
                         type="file"
@@ -975,14 +975,14 @@ function DokumenContent() {
                       type="button"
                       onClick={handleAiAutofill}
                       disabled={aiLoading}
-                      className="min-h-[44px] px-3 rounded-lg border border-[#B45309] text-[#92400E] bg-amber-50 text-xs font-semibold"
+                      className="min-h-[44px] px-3 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 text-xs font-semibold"
                     >
                       {aiLoading ? "Membaca..." : "Scan Otomatis AI"}
                     </button>
                   </div>
                 </div>
                 {aiNotice && (
-                  <p className="text-xs text-[#92400E] bg-amber-50 p-2 rounded border border-amber-200">
+                  <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded border border-amber-200 dark:border-amber-900">
                     {aiNotice}
                   </p>
                 )}
@@ -999,7 +999,7 @@ function DokumenContent() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Contoh: STNK Avanza Hitam"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                   />
                 </div>
                 <div>
@@ -1011,7 +1011,7 @@ function DokumenContent() {
                     value={documentNumber}
                     onChange={(e) => setDocumentNumber(e.target.value)}
                     placeholder="NIK / No. Sertifikat / No. Polisi"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                   />
                 </div>
                 <div>
@@ -1023,7 +1023,7 @@ function DokumenContent() {
                     required
                     value={categoryId}
                     onChange={(e) => setCategoryId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1041,7 +1041,7 @@ function DokumenContent() {
                     required
                     value={ownerId}
                     onChange={(e) => setOwnerId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                   >
                     {members.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -1058,7 +1058,7 @@ function DokumenContent() {
                     id="new-asset"
                     value={assetId}
                     onChange={(e) => setAssetId(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                   >
                     <option value="">Tidak ditautkan ke aset</option>
                     {assets.map((a) => (
@@ -1077,7 +1077,7 @@ function DokumenContent() {
                     value={physicalLocation}
                     onChange={(e) => setPhysicalLocation(e.target.value)}
                     placeholder="Contoh: Bantex Biru - Sekat 2"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                   />
                 </div>
                 <div>
@@ -1089,7 +1089,7 @@ function DokumenContent() {
                     type="date"
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                   />
                 </div>
                 <div>
@@ -1101,7 +1101,7 @@ function DokumenContent() {
                     type="date"
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                   />
                 </div>
                 <div>
@@ -1112,7 +1112,7 @@ function DokumenContent() {
                     id="new-cycle"
                     value={renewalCycle}
                     onChange={(e) => setRenewalCycle(e.target.value as RenewalCycle)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
                   >
                     <option value="none">Sekali / Tidak Berulang</option>
                     <option value="annual">Tahunan (STNK, PBB, Asuransi)</option>
@@ -1128,7 +1128,7 @@ function DokumenContent() {
                     value={visibility}
                     onChange={(e) => setVisibility(e.target.value as DocumentVisibility)}
                     disabled={isVault}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm bg-white disabled:opacity-50"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card disabled:opacity-50"
                   >
                     <option value="family_shared">Bisa Dilihat Semua Keluarga</option>
                     <option value="owner_only">Khusus Pemilik & Admin</option>
@@ -1145,7 +1145,7 @@ function DokumenContent() {
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
                   placeholder="pajak, kpr, prioritas"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
                 />
               </div>
 
@@ -1175,7 +1175,7 @@ function DokumenContent() {
               </div>
 
               {formError && (
-                <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+                <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
                   {formError}
                 </div>
               )}
@@ -1184,14 +1184,14 @@ function DokumenContent() {
                 <button
                   type="button"
                   onClick={() => setDocModalMode(null)}
-                  className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                  className="min-h-[44px] px-4 rounded-lg border border-border text-xs font-semibold"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+                  className="min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
                 >
                   {saving
                     ? "Menyimpan..."
@@ -1213,20 +1213,20 @@ function DokumenContent() {
           aria-labelledby="del-att-title"
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-xl border border-[#E5E0D8] w-full max-w-md p-5 space-y-4">
-            <h2 id="del-att-title" className="text-sm font-bold text-[#1F2937]">
+          <div className="bg-card rounded-xl border border-border w-full max-w-md p-5 space-y-4">
+            <h2 id="del-att-title" className="text-sm font-bold text-foreground">
               Hapus Lampiran Halaman?
             </h2>
-            <p className="text-xs text-[#4B5563]">
-              File <span className="font-semibold text-[#1F2937]">{confirmDeleteAtt.fileName}</span> akan dihapus permanen dari dokumen{" "}
-              <span className="font-semibold text-[#1F2937]">{detailDoc.title}</span>. Tindakan ini tidak dapat dibatalkan.
+            <p className="text-xs text-muted-foreground">
+              File <span className="font-semibold text-foreground">{confirmDeleteAtt.fileName}</span> akan dihapus permanen dari dokumen{" "}
+              <span className="font-semibold text-foreground">{detailDoc.title}</span>. Tindakan ini tidak dapat dibatalkan.
             </p>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 disabled={deletingAtt}
                 onClick={() => setConfirmDeleteAtt(null)}
-                className="min-h-[44px] px-4 rounded-lg border border-[#E5E0D8] text-xs font-semibold"
+                className="min-h-[44px] px-4 rounded-lg border border-border text-xs font-semibold"
               >
                 Batal
               </button>
@@ -1234,7 +1234,7 @@ function DokumenContent() {
                 type="button"
                 disabled={deletingAtt}
                 onClick={handleConfirmDeleteAttachment}
-                className="min-h-[44px] px-4 rounded-lg bg-[#B91C1C] text-white text-xs font-semibold"
+                className="min-h-[44px] px-4 rounded-lg bg-destructive text-white text-xs font-semibold"
               >
                 {deletingAtt ? "Menghapus..." : "Ya, Hapus Lampiran"}
               </button>
@@ -1251,15 +1251,15 @@ function DokumenContent() {
           aria-labelledby="wm-modal-title"
           className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E5E0D8] px-5 py-4 shrink-0">
-              <h2 id="wm-modal-title" className="text-sm font-bold text-[#1F2937] truncate">
+          <div className="bg-card rounded-t-2xl sm:rounded-xl border border-border w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4 shrink-0">
+              <h2 id="wm-modal-title" className="text-sm font-bold text-foreground truncate">
                 Watermark Dinamis: {watermarkTargetAtt.fileName}
               </h2>
               <button
                 type="button"
                 onClick={() => setWatermarkTargetAtt(null)}
-                className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold shrink-0"
+                className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold shrink-0"
               >
                 Tutup
               </button>
@@ -1273,14 +1273,14 @@ function DokumenContent() {
                   id="wm-text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={handleGenerateWatermarkPreview}
-                  className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                  className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                 >
                   Buat Pratinjau Watermark
                 </button>
@@ -1288,7 +1288,7 @@ function DokumenContent() {
                   <a
                     href={watermarkPreviewUrl}
                     download={`watermark-${watermarkTargetAtt.fileName}`}
-                    className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+                    className="min-h-[44px] inline-flex items-center px-4 rounded-lg border border-primary text-primary text-xs font-semibold"
                   >
                     Unduh Hasil Watermark
                   </a>
@@ -1318,7 +1318,7 @@ export default function DokumenPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] text-sm text-[#4B5563]">
+        <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
           Memuat Bantex Dokumen...
         </div>
       }

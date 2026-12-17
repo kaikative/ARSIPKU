@@ -99,7 +99,7 @@ export default function CeklisPage() {
       <div className="space-y-5">
         {/* Pilihan 5 Template Indonesia */}
         <section className="space-y-2.5">
-          <h2 className="text-sm font-bold text-[#1F2937]">Pilih Keperluan Administrasi</h2>
+          <h2 className="text-sm font-bold text-foreground">Pilih Keperluan Administrasi</h2>
           <div className="flex gap-2.5 overflow-x-auto pb-2 snap-x md:grid md:grid-cols-5 md:overflow-visible">
             {CHECKLIST_TEMPLATES.map((tpl) => {
               const active = tpl.id === activeTemplate.id;
@@ -110,14 +110,14 @@ export default function CeklisPage() {
                   onClick={() => setSelectedTemplateId(tpl.id)}
                   className={`shrink-0 w-52 md:w-auto snap-start text-left p-3.5 rounded-xl border transition-colors min-h-[76px] ${
                     active
-                      ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                      : "bg-white text-[#1F2937] border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card text-foreground border-border hover:bg-background"
                   }`}
                 >
                   <div className="text-xs font-bold leading-snug">{tpl.title}</div>
                   <div
                     className={`text-[11px] mt-1 ${
-                      active ? "text-white/80" : "text-[#4B5563]"
+                      active ? "text-primary-foreground/80" : "text-muted-foreground"
                     }`}
                   >
                     {tpl.items.length} syarat berkas
@@ -129,23 +129,23 @@ export default function CeklisPage() {
         </section>
 
         {error && (
-          <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+          <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive">
             {error}
           </div>
         )}
 
         {/* Ringkasan Progres & Tombol 1-Klik Gabung PDF */}
-        <section className="bg-white rounded-xl border border-[#E5E0D8] p-4 sm:p-5 space-y-4">
+        <section className="bg-card rounded-xl border border-border p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#1F2937]">{activeTemplate.title}</h2>
-              <p className="text-xs text-[#4B5563] mt-0.5">{activeTemplate.subtitle}</p>
+              <h2 className="text-base font-bold text-foreground">{activeTemplate.title}</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">{activeTemplate.subtitle}</p>
             </div>
             <button
               type="button"
               disabled={readyDocsForMerge.length === 0}
               onClick={() => setShowMergeModal(true)}
-              className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               Gabung {readyDocsForMerge.length} Berkas jadi 1 PDF
             </button>
@@ -153,14 +153,14 @@ export default function CeklisPage() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#1F2937]">
+              <span className="font-semibold text-foreground">
                 Kelengkapan: {completedCount} dari {resolvedItems.length} syarat siap
               </span>
-              <span className="font-mono-code font-bold text-[#1E3A5F]">{progressPct}%</span>
+              <span className="font-mono-code font-bold text-primary">{progressPct}%</span>
             </div>
-            <div className="w-full h-2.5 rounded-full bg-[#F2EFE9] overflow-hidden">
+            <div className="w-full h-2.5 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-[#1E3A5F] transition-all"
+                className="h-full bg-primary text-primary-foreground transition-all"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -169,7 +169,7 @@ export default function CeklisPage() {
 
         {/* Daftar Syarat & Pilihan Dokumen */}
         {loading ? (
-          <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] text-xs text-[#4B5563]">
+          <div className="p-5 bg-card rounded-xl border border-border text-xs text-muted-foreground">
             Memindai kecocokan dokumen di Bantex Digital...
           </div>
         ) : (
@@ -179,22 +179,22 @@ export default function CeklisPage() {
               return (
                 <div
                   key={row.item.id}
-                  className={`p-4 rounded-xl border bg-white space-y-3 ${
-                    isReady ? "border-[#E5E0D8]" : "border-amber-200 bg-amber-50/30"
+                  className={`p-4 rounded-xl border bg-card space-y-3 ${
+                    isReady ? "border-border" : "border-amber-200 dark:border-amber-900 bg-amber-50/40 dark:bg-amber-950/30"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono-code font-bold text-[#4B5563]">
+                        <span className="text-xs font-mono-code font-bold text-muted-foreground">
                           #{idx + 1}
                         </span>
-                        <h3 className="text-sm font-bold text-[#1F2937]">{row.item.label}</h3>
+                        <h3 className="text-sm font-bold text-foreground">{row.item.label}</h3>
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             row.item.required
-                              ? "bg-[#F2EFE9] text-[#1E3A5F]"
-                              : "bg-[#FAF8F5] text-[#4B5563] border border-[#E5E0D8]"
+                              ? "bg-muted text-primary"
+                              : "bg-background text-muted-foreground border border-border"
                           }`}
                         >
                           {row.item.required ? "Wajib" : "Opsional"}
@@ -205,8 +205,8 @@ export default function CeklisPage() {
                     <span
                       className={`text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${
                         isReady
-                          ? "bg-emerald-100 text-emerald-900"
-                          : "bg-[#FEF3C7] text-[#92400E]"
+                          ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300"
+                          : "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"
                       }`}
                     >
                       {isReady ? "Berkas Siap" : "Belum Ada"}
@@ -227,7 +227,7 @@ export default function CeklisPage() {
                             [row.item.id]: e.target.value,
                           }))
                         }
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs bg-white text-[#1F2937]"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs bg-card text-foreground"
                       >
                         <option value="">Tidak ditautkan / Pilih dari arsip...</option>
                         {documents.map((d) => (
@@ -243,14 +243,14 @@ export default function CeklisPage() {
                     {row.chosenDoc ? (
                       <Link
                         href={`/dokumen?selected=${row.chosenDoc.id}`}
-                        className="min-h-[44px] inline-flex items-center justify-center px-3.5 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold text-[#1E3A5F] shrink-0"
+                        className="min-h-[44px] inline-flex items-center justify-center px-3.5 rounded-lg border border-border bg-background text-xs font-semibold text-primary shrink-0"
                       >
                         Lihat Berkas ({row.chosenDoc.attachmentCount} file)
                       </Link>
                     ) : (
                       <Link
                         href="/dokumen?new=1"
-                        className="min-h-[44px] inline-flex items-center justify-center px-3.5 rounded-lg bg-[#B45309] text-white text-xs font-semibold hover:bg-[#92400E] shrink-0"
+                        className="min-h-[44px] inline-flex items-center justify-center px-3.5 rounded-lg bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950 text-xs font-semibold hover:bg-amber-700 dark:hover:bg-amber-400 shrink-0"
                       >
                         + Upload Berkas
                       </Link>

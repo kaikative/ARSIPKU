@@ -467,8 +467,8 @@ export function QuickVehicleLogForm({
               }}
               className={`min-h-[44px] px-3 py-2 rounded-lg text-xs font-semibold border transition-colors ${
                 preset === tab.key
-                  ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                  : "bg-white text-[#1F2937] border-[#E5E0D8] hover:bg-[#FAF8F5]"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card text-foreground border-border hover:bg-background"
               }`}
             >
               {tab.label}
@@ -478,17 +478,17 @@ export function QuickVehicleLogForm({
       )}
 
       {error && (
-        <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+        <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
           {error}
         </div>
       )}
 
       {preset === "fuel" ? (
-        <form onSubmit={handleSaveFuel} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3.5">
+        <form onSubmit={handleSaveFuel} className="p-5 bg-card rounded-xl border border-border space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#1F2937]">Catat Cepat Isi Bensin (SPBU)</h3>
+            <h3 className="text-sm font-bold text-foreground">Catat Cepat Isi Bensin (SPBU)</h3>
             <div className="flex flex-wrap gap-2">
-              <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold">
+              <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-background text-xs font-semibold">
                 <span>{fuelReceipt ? fuelReceipt.name : "Foto Struk"}</span>
                 <input
                   type="file"
@@ -502,7 +502,7 @@ export function QuickVehicleLogForm({
                 type="button"
                 disabled={fuelAiBusy}
                 onClick={() => handleScanReceiptAi("fuel")}
-                className="min-h-[44px] px-3 rounded-lg border border-[#B45309] bg-amber-50 text-[#92400E] text-xs font-semibold"
+                className="min-h-[44px] px-3 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-xs font-semibold"
               >
                 {fuelAiBusy ? "Membaca..." : "Scan Struk AI"}
               </button>
@@ -510,7 +510,7 @@ export function QuickVehicleLogForm({
           </div>
 
           {fuelAiMsg && (
-            <p className="text-xs text-[#92400E] bg-amber-50 p-2 rounded border border-amber-200">
+            <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded border border-amber-200 dark:border-amber-900">
               {fuelAiMsg}
             </p>
           )}
@@ -518,14 +518,14 @@ export function QuickVehicleLogForm({
           {/* 1. Pilih Jenis BBM (1-Tap Chips + Atur Harga) */}
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#1F2937]">1. Pilih Jenis BBM</span>
+              <span className="text-xs font-semibold text-foreground">1. Pilih Jenis BBM</span>
               <button
                 type="button"
                 onClick={() => {
                   setShowFuelManager((v) => !v);
                   setPresetFeedback(null);
                 }}
-                className="min-h-[36px] px-2.5 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-[11px] font-semibold text-[#1E3A5F] hover:bg-[#F2EFE9]"
+                className="min-h-[36px] px-2.5 rounded-lg border border-border bg-background text-[11px] font-semibold text-primary hover:bg-muted"
               >
                 {showFuelManager ? "Tutup Pengaturan BBM" : "Atur Harga BBM"}
               </button>
@@ -540,14 +540,14 @@ export function QuickVehicleLogForm({
                     onClick={() => handleSelectFuelType(p.name)}
                     className={`min-h-[44px] px-3 py-1.5 rounded-xl border text-left transition-colors ${
                       active
-                        ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                        : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8] hover:bg-[#F2EFE9]"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground border-border hover:bg-muted"
                     }`}
                   >
                     <span className="block text-xs font-bold leading-tight">{p.name}</span>
                     <span
                       className={`block text-[11px] font-mono-code ${
-                        active ? "text-white/85" : "text-[#4B5563]"
+                        active ? "text-primary-foreground/85" : "text-muted-foreground"
                       }`}
                     >
                       Rp {p.pricePerLiter.toLocaleString("id-ID")}/L
@@ -558,16 +558,16 @@ export function QuickVehicleLogForm({
             </div>
 
             {showFuelManager && (
-              <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] space-y-3">
-                <div className="text-xs font-bold text-[#1F2937]">
+              <div className="p-3.5 rounded-xl bg-background border border-border space-y-3">
+                <div className="text-xs font-bold text-foreground">
                   Daftar & Harga BBM Keluarga
                 </div>
                 {presetFeedback && (
                   <div
                     className={`p-2 rounded-lg text-[11px] border ${
                       presetFeedback.type === "ok"
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-900"
-                        : "bg-red-50 border-red-200 text-[#B91C1C]"
+                        ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-300"
+                        : "bg-destructive/10 border-destructive/30 text-destructive"
                     }`}
                   >
                     {presetFeedback.text}
@@ -590,7 +590,7 @@ export function QuickVehicleLogForm({
                               [item.id]: { ...edit, name: e.target.value },
                             }))
                           }
-                          className="col-span-5 sm:col-span-5 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs"
+                          className="col-span-5 sm:col-span-5 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs"
                         />
                         <input
                           aria-label={`Harga ${item.name} per liter`}
@@ -603,13 +603,13 @@ export function QuickVehicleLogForm({
                               [item.id]: { ...edit, price: e.target.value },
                             }))
                           }
-                          className="col-span-4 sm:col-span-3 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-code"
+                          className="col-span-4 sm:col-span-3 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
                         />
                         <button
                           type="button"
                           disabled={presetBusy}
                           onClick={() => handleUpdateFuelPreset(item)}
-                          className="col-span-3 sm:col-span-2 min-h-[44px] px-2 rounded-lg bg-[#1E3A5F] text-white text-[11px] font-semibold hover:bg-[#162C48]"
+                          className="col-span-3 sm:col-span-2 min-h-[44px] px-2 rounded-lg bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90"
                         >
                           Simpan
                         </button>
@@ -617,7 +617,7 @@ export function QuickVehicleLogForm({
                           type="button"
                           disabled={presetBusy || fuelPresets.length <= 1}
                           onClick={() => handleDeleteFuelPreset(item)}
-                          className="col-span-12 sm:col-span-2 min-h-[40px] px-2 rounded-lg border border-[#E5E0D8] bg-white text-[11px] font-semibold text-[#B91C1C] disabled:opacity-40"
+                          className="col-span-12 sm:col-span-2 min-h-[40px] px-2 rounded-lg border border-border bg-card text-[11px] font-semibold text-destructive disabled:opacity-40"
                         >
                           Hapus
                         </button>
@@ -626,8 +626,8 @@ export function QuickVehicleLogForm({
                   })}
                 </div>
 
-                <div className="pt-2 border-t border-[#E5E0D8] space-y-1.5">
-                  <div className="text-[11px] font-semibold text-[#4B5563]">
+                <div className="pt-2 border-t border-border space-y-1.5">
+                  <div className="text-[11px] font-semibold text-muted-foreground">
                     Tambah Jenis BBM Baru
                   </div>
                   <div className="grid grid-cols-12 gap-1.5 items-center">
@@ -636,7 +636,7 @@ export function QuickVehicleLogForm({
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
                       placeholder="Misal: Dexlite / Shell Super"
-                      className="col-span-6 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs"
+                      className="col-span-6 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs"
                     />
                     <input
                       aria-label="Harga BBM baru per liter"
@@ -645,13 +645,13 @@ export function QuickVehicleLogForm({
                       value={newPresetPrice}
                       onChange={(e) => setNewPresetPrice(e.target.value)}
                       placeholder="Harga/L (Rp)"
-                      className="col-span-3 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-code"
+                      className="col-span-3 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs font-mono-code"
                     />
                     <button
                       type="button"
                       disabled={presetBusy}
                       onClick={handleAddFuelPreset}
-                      className="col-span-3 min-h-[44px] px-2 rounded-lg border border-[#1E3A5F] bg-white text-[#1E3A5F] text-[11px] font-bold hover:bg-[#F2EFE9]"
+                      className="col-span-3 min-h-[44px] px-2 rounded-lg border border-primary bg-card text-primary text-[11px] font-bold hover:bg-muted"
                     >
                       + Tambah
                     </button>
@@ -663,7 +663,7 @@ export function QuickVehicleLogForm({
 
           {/* 2. Nominal Bayar Cepat + Total Bayar (Rp) */}
           <div className="space-y-2">
-            <label htmlFor="qf-cost" className="block text-xs font-semibold text-[#1F2937]">
+            <label htmlFor="qf-cost" className="block text-xs font-semibold text-foreground">
               2. Total Bayar (Rp)
             </label>
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Nominal Cepat">
@@ -677,8 +677,8 @@ export function QuickVehicleLogForm({
                     onClick={() => handleChangeFuelCost(String(amt))}
                     className={`min-h-[40px] px-3 rounded-lg border text-xs font-mono-code font-semibold transition-colors ${
                       selectedAmt
-                        ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                        : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8] hover:bg-[#F2EFE9]"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-background text-foreground border-border hover:bg-muted"
                     }`}
                   >
                     {label}
@@ -694,7 +694,7 @@ export function QuickVehicleLogForm({
               value={fuelCost}
               onChange={(e) => handleChangeFuelCost(e.target.value)}
               placeholder="Atau ketik nominal, misal 50000"
-              className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+              className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
             />
           </div>
 
@@ -711,7 +711,7 @@ export function QuickVehicleLogForm({
                       setManualLitersOverride(false);
                       setFuelLiters(String(autoLitersPreview));
                     }}
-                    className="text-[11px] font-semibold text-[#1E3A5F] underline"
+                    className="text-[11px] font-semibold text-primary underline"
                   >
                     Hitung ulang ({autoLitersPreview} L)
                   </button>
@@ -729,10 +729,10 @@ export function QuickVehicleLogForm({
                   setManualLitersOverride(val.trim() !== "");
                 }}
                 placeholder={autoLitersPreview != null ? String(autoLitersPreview) : "Otomatis dari Rp"}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
               {selectedFuelPreset && autoLitersPreview != null && !manualLitersOverride && (
-                <p className="text-[11px] font-mono-code text-[#4B5563] mt-1">
+                <p className="text-[11px] font-mono-code text-muted-foreground mt-1">
                   ≈ {autoLitersPreview} L (@ Rp{" "}
                   {selectedFuelPreset.pricePerLiter.toLocaleString("id-ID")}/L)
                 </p>
@@ -749,7 +749,7 @@ export function QuickVehicleLogForm({
                 value={fuelOdometer}
                 onChange={(e) => setFuelOdometer(e.target.value)}
                 placeholder="45400"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
             <div>
@@ -761,7 +761,7 @@ export function QuickVehicleLogForm({
                 value={stationName}
                 onChange={(e) => setStationName(e.target.value)}
                 placeholder="Kosongkan = SPBU"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
             <div>
@@ -774,7 +774,7 @@ export function QuickVehicleLogForm({
                 required
                 value={fuelDate}
                 onChange={(e) => setFuelDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
           </div>
@@ -792,19 +792,19 @@ export function QuickVehicleLogForm({
           <button
             type="submit"
             disabled={savingFuel}
-            className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+            className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
           >
             {savingFuel ? "Menyimpan..." : "Simpan Catatan BBM"}
           </button>
         </form>
       ) : (
-        <form onSubmit={handleSaveService} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
+        <form onSubmit={handleSaveService} className="p-5 bg-card rounded-xl border border-border space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#1F2937]">
+            <h3 className="text-sm font-bold text-foreground">
               Catat Cepat: {VEHICLE_SERVICE_CATEGORY_LABELS[serviceCategory]}
             </h3>
             <div className="flex flex-wrap gap-2">
-              <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-[#E5E0D8] bg-[#FAF8F5] text-xs font-semibold">
+              <label className="min-h-[44px] inline-flex items-center px-3 rounded-lg border border-border bg-background text-xs font-semibold">
                 <span>{serviceReceipt ? serviceReceipt.name : "Foto Nota"}</span>
                 <input
                   type="file"
@@ -818,7 +818,7 @@ export function QuickVehicleLogForm({
                 type="button"
                 disabled={serviceAiBusy}
                 onClick={() => handleScanReceiptAi("service")}
-                className="min-h-[44px] px-3 rounded-lg border border-[#B45309] bg-amber-50 text-[#92400E] text-xs font-semibold"
+                className="min-h-[44px] px-3 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-xs font-semibold"
               >
                 {serviceAiBusy ? "Membaca..." : "Scan Nota AI"}
               </button>
@@ -826,7 +826,7 @@ export function QuickVehicleLogForm({
           </div>
 
           {serviceAiMsg && (
-            <p className="text-xs text-[#92400E] bg-amber-50 p-2 rounded border border-amber-200">
+            <p className="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 p-2 rounded border border-amber-200 dark:border-amber-900">
               {serviceAiMsg}
             </p>
           )}
@@ -844,7 +844,7 @@ export function QuickVehicleLogForm({
                 value={serviceCost}
                 onChange={(e) => setServiceCost(e.target.value)}
                 placeholder={showItemBreakdown ? String(autoItemsSum) : "450000"}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
             <div>
@@ -858,7 +858,7 @@ export function QuickVehicleLogForm({
                 value={serviceOdometer}
                 onChange={(e) => setServiceOdometer(e.target.value)}
                 placeholder="45000"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
             <div>
@@ -871,7 +871,7 @@ export function QuickVehicleLogForm({
                 value={workshopName}
                 onChange={(e) => setWorkshopName(e.target.value)}
                 placeholder="Contoh: Shop&Drive / Bengkel Langganan"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
             <div>
@@ -884,7 +884,7 @@ export function QuickVehicleLogForm({
                 required
                 value={serviceDate}
                 onChange={(e) => setServiceDate(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
           </div>
@@ -898,13 +898,13 @@ export function QuickVehicleLogForm({
               value={serviceNotes}
               onChange={(e) => setServiceNotes(e.target.value)}
               placeholder="Contoh: Ganti oli Shell HX7 4L + filter oli"
-              className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+              className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
             />
           </div>
 
           {/* Chip Pintar Jadwal Berikutnya */}
-          <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] space-y-2.5">
-            <div className="text-xs font-bold text-[#1F2937]">
+          <div className="p-3.5 rounded-xl bg-background border border-border space-y-2.5">
+            <div className="text-xs font-bold text-foreground">
               Hitung Otomatis Jadwal Berikutnya (1 Klik)
             </div>
             <div className="flex flex-wrap gap-2">
@@ -913,7 +913,7 @@ export function QuickVehicleLogForm({
                   key={p.key}
                   type="button"
                   onClick={() => applySmartSchedule(p.key)}
-                  className="min-h-[44px] px-3 rounded-lg border border-[#1E3A5F] bg-white text-[#1E3A5F] text-xs font-semibold hover:bg-[#F2EFE9]"
+                  className="min-h-[44px] px-3 rounded-lg border border-primary bg-card text-primary text-xs font-semibold hover:bg-muted"
                 >
                   {p.label}
                 </button>
@@ -929,7 +929,7 @@ export function QuickVehicleLogForm({
                   type="date"
                   value={nextServiceDate}
                   onChange={(e) => setNextServiceDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs"
                 />
               </div>
               <div>
@@ -943,7 +943,7 @@ export function QuickVehicleLogForm({
                   value={nextServiceKm}
                   onChange={(e) => setNextServiceKm(e.target.value)}
                   placeholder="50000"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-code"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs font-mono-code"
                 />
               </div>
             </div>
@@ -954,7 +954,7 @@ export function QuickVehicleLogForm({
             <button
               type="button"
               onClick={() => setShowItemBreakdown((v) => !v)}
-              className="min-h-[44px] text-xs font-semibold text-[#1E3A5F] underline"
+              className="min-h-[44px] text-xs font-semibold text-primary underline"
             >
               {showItemBreakdown
                 ? "Sembunyikan rincian per item"
@@ -962,7 +962,7 @@ export function QuickVehicleLogForm({
             </button>
 
             {showItemBreakdown && (
-              <div className="mt-2.5 space-y-2 p-3 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8]">
+              <div className="mt-2.5 space-y-2 p-3 rounded-xl bg-background border border-border">
                 {serviceItems.map((item, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 items-center">
                     <input
@@ -976,7 +976,7 @@ export function QuickVehicleLogForm({
                         )
                       }
                       placeholder="Nama oli / sparepart / jasa"
-                      className="col-span-12 sm:col-span-6 min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] bg-white text-xs"
+                      className="col-span-12 sm:col-span-6 min-h-[44px] px-2.5 rounded-lg border border-border bg-card text-xs"
                     />
                     <select
                       aria-label={`Jenis item ${idx + 1}`}
@@ -990,7 +990,7 @@ export function QuickVehicleLogForm({
                           )
                         )
                       }
-                      className="col-span-5 sm:col-span-3 min-h-[44px] px-2 rounded-lg border border-[#E5E0D8] bg-white text-xs"
+                      className="col-span-5 sm:col-span-3 min-h-[44px] px-2 rounded-lg border border-border bg-card text-xs"
                     >
                       <option value="oil">Oli</option>
                       <option value="sparepart">Sparepart</option>
@@ -1010,7 +1010,7 @@ export function QuickVehicleLogForm({
                         )
                       }
                       placeholder="Rp"
-                      className="col-span-5 sm:col-span-2 min-h-[44px] px-2 rounded-lg border border-[#E5E0D8] bg-white text-xs font-mono-code"
+                      className="col-span-5 sm:col-span-2 min-h-[44px] px-2 rounded-lg border border-border bg-card text-xs font-mono-code"
                     />
                     <button
                       type="button"
@@ -1018,7 +1018,7 @@ export function QuickVehicleLogForm({
                       onClick={() =>
                         setServiceItems((prev) => prev.filter((_, rIdx) => rIdx !== idx))
                       }
-                      className="col-span-2 sm:col-span-1 min-h-[44px] rounded-lg border border-[#E5E0D8] bg-white text-xs text-[#B91C1C] disabled:opacity-40"
+                      className="col-span-2 sm:col-span-1 min-h-[44px] rounded-lg border border-border bg-card text-xs text-destructive disabled:opacity-40"
                     >
                       Hapus
                     </button>
@@ -1032,7 +1032,7 @@ export function QuickVehicleLogForm({
                       { name: "", itemType: "sparepart", cost: 0 },
                     ])
                   }
-                  className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold text-[#1E3A5F]"
+                  className="min-h-[44px] px-3 rounded-lg border border-border bg-card text-xs font-semibold text-primary"
                 >
                   + Tambah Baris Item
                 </button>
@@ -1043,7 +1043,7 @@ export function QuickVehicleLogForm({
           <button
             type="submit"
             disabled={savingService}
-            className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+            className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
           >
             {savingService ? "Menyimpan..." : "Simpan Catatan"}
           </button>

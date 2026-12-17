@@ -94,28 +94,28 @@ export default function BrankasPage() {
   return (
     <AppShell title="Brankas PIN Dokumen Sensitif">
       {configured === null ? (
-        <p className="text-sm text-[#4B5563]">Memeriksa status Brankas...</p>
+        <p className="text-sm text-muted-foreground">Memeriksa status Brankas...</p>
       ) : forbidden ? (
-        <div role="alert" className="p-5 bg-white rounded-xl border border-red-200 text-sm text-[#B91C1C]">
+        <div role="alert" className="p-5 bg-card rounded-xl border border-destructive/30 text-sm text-destructive">
           Akses Brankas PIN hanya tersedia untuk Admin Keluarga.
         </div>
       ) : (
         <div className="space-y-6 max-w-3xl">
           {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
             </div>
           )}
           {notice && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-900 dark:text-emerald-300">
               {notice}
             </div>
           )}
 
           {!configured ? (
-            <form onSubmit={handleSetupPin} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
-              <h2 className="text-base font-bold text-[#1F2937]">Atur PIN Brankas (6 Angka)</h2>
-              <p className="text-xs text-[#4B5563]">
+            <form onSubmit={handleSetupPin} className="p-5 bg-card rounded-xl border border-border space-y-4">
+              <h2 className="text-base font-bold text-foreground">Atur PIN Brankas (6 Angka)</h2>
+              <p className="text-xs text-muted-foreground">
                 Gunakan PIN 6 angka untuk mengunci dokumen paling krusial seperti SHM, BPKB, Akta Jual Beli, dan Polis Asuransi Jiwa.
               </p>
               <div>
@@ -131,20 +131,20 @@ export default function BrankasPage() {
                   required
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] font-mono-code text-base tracking-widest"
+                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border font-mono-code text-base tracking-widest"
                 />
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                className="min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
               >
                 Aktifkan PIN Brankas
               </button>
             </form>
           ) : !unlocked ? (
-            <form onSubmit={handleUnlock} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4">
-              <h2 className="text-base font-bold text-[#1F2937]">Brankas Sedang Terkunci</h2>
-              <p className="text-xs text-[#4B5563]">
+            <form onSubmit={handleUnlock} className="p-5 bg-card rounded-xl border border-border space-y-4">
+              <h2 className="text-base font-bold text-foreground">Brankas Sedang Terkunci</h2>
+              <p className="text-xs text-muted-foreground">
                 Masukkan PIN Brankas 6 angka untuk membuka akses sementara selama 10 menit.
               </p>
               <div>
@@ -159,22 +159,22 @@ export default function BrankasPage() {
                   required
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] font-mono-code text-base tracking-widest"
+                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border font-mono-code text-base tracking-widest"
                 />
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-5 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                className="min-h-[44px] px-5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
               >
                 Buka Brankas
               </button>
             </form>
           ) : (
             <div className="space-y-4">
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-wrap items-center justify-between gap-3">
+              <div className="p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-xl flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="text-sm font-bold text-[#92400E]">Brankas Terbuka Sementara</div>
-                  <div className="text-xs text-[#92400E]">
+                  <div className="text-sm font-bold text-amber-700 dark:text-amber-400">Brankas Terbuka Sementara</div>
+                  <div className="text-xs text-amber-700 dark:text-amber-400">
                     Otomatis terkunci pada{" "}
                     <span className="font-mono-code">
                       {expiresAt ? new Date(expiresAt).toLocaleTimeString("id-ID") : "-"}
@@ -184,33 +184,33 @@ export default function BrankasPage() {
                 <button
                   type="button"
                   onClick={handleLock}
-                  className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+                  className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                 >
                   Kunci Brankas Sekarang
                 </button>
               </div>
 
-              <div className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
-                <h2 className="text-sm font-bold text-[#1F2937]">
+              <div className="p-5 bg-card rounded-xl border border-border space-y-3">
+                <h2 className="text-sm font-bold text-foreground">
                   Daftar Dokumen Brankas ({vaultDocs.length})
                 </h2>
                 {vaultDocs.length === 0 ? (
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-xs text-muted-foreground">
                     Belum ada dokumen yang ditandai sebagai Brankas. Centang opsi Brankas saat menambah dokumen.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-[#E5E0D8]">
+                  <ul className="divide-y divide-border">
                     {vaultDocs.map((doc) => (
                       <li key={doc.id} className="py-3 flex items-center justify-between gap-3">
                         <div>
-                          <div className="text-sm font-semibold text-[#1F2937]">{doc.title}</div>
-                          <div className="text-xs text-[#4B5563] font-mono-code">
+                          <div className="text-sm font-semibold text-foreground">{doc.title}</div>
+                          <div className="text-xs text-muted-foreground font-mono-code">
                             {doc.documentNumber || "Tanpa nomor"} • {doc.physicalLocation || "-"}
                           </div>
                         </div>
                         <Link
                           href={`/dokumen?selected=${doc.id}`}
-                          className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                          className="min-h-[44px] inline-flex items-center px-3.5 rounded-lg border border-border text-xs font-semibold text-primary"
                         >
                           Buka Berkas
                         </Link>
@@ -223,8 +223,8 @@ export default function BrankasPage() {
           )}
 
           {configured && (
-            <form onSubmit={handleSetupPin} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
-              <h3 className="text-sm font-bold text-[#1F2937]">Ganti PIN Brankas</h3>
+            <form onSubmit={handleSetupPin} className="p-5 bg-card rounded-xl border border-border space-y-3">
+              <h3 className="text-sm font-bold text-foreground">Ganti PIN Brankas</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="old-pin" className="block text-xs font-semibold mb-1">
@@ -238,7 +238,7 @@ export default function BrankasPage() {
                     required
                     value={currentPin}
                     onChange={(e) => setCurrentPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border font-mono-code"
                   />
                 </div>
                 <div>
@@ -254,13 +254,13 @@ export default function BrankasPage() {
                     required
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] font-mono-code"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border font-mono-code"
                   />
                 </div>
               </div>
               <button
                 type="submit"
-                className="min-h-[44px] px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+                className="min-h-[44px] px-4 rounded-lg border border-primary text-primary text-xs font-semibold"
               >
                 Perbarui PIN Brankas
               </button>

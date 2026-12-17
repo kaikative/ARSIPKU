@@ -133,20 +133,20 @@ export default function KalenderPage() {
   function renderUrgencyBadge(urgency: CalendarEventItem["urgency"]) {
     if (urgency === "overdue") {
       return (
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-[#B91C1C]">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-destructive/15 text-destructive">
           Lewat Tempo
         </span>
       );
     }
     if (urgency === "due_soon") {
       return (
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E]">
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400">
           Segera (H-30)
         </span>
       );
     }
     return (
-      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F2EFE9] text-[#1E3A5F]">
+      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-primary">
         Terjadwal
       </span>
     );
@@ -156,7 +156,7 @@ export default function KalenderPage() {
     <AppShell title="Kalender Jatuh Tempo">
       <div className="space-y-5">
         {/* Toolbar Filter & Ekspor .ics */}
-        <div className="bg-white rounded-xl border border-[#E5E0D8] p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-card rounded-xl border border-border p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
             {(
               [
@@ -172,8 +172,8 @@ export default function KalenderPage() {
                 onClick={() => setSourceFilter(opt.id)}
                 className={`min-h-[44px] px-3.5 rounded-lg text-xs font-semibold border transition-colors ${
                   sourceFilter === opt.id
-                    ? "bg-[#1E3A5F] text-white border-[#1E3A5F]"
-                    : "bg-[#FAF8F5] text-[#1F2937] border-[#E5E0D8] hover:bg-[#F2EFE9]"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-background text-foreground border-border hover:bg-muted"
                 }`}
               >
                 {opt.label}
@@ -184,23 +184,23 @@ export default function KalenderPage() {
           <a
             href={icsHref}
             download="kalender-arsipku.ics"
-            className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-[#B45309] text-white text-xs font-semibold hover:bg-[#92400E]"
+            className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950 text-xs font-semibold hover:bg-amber-700 dark:hover:bg-amber-400"
           >
             Ekspor Kalender (.ics)
           </a>
         </div>
 
         {error && (
-          <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+          <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-xs text-destructive">
             {error}
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Grid Kalender Bulanan */}
-          <section className="lg:col-span-7 bg-white rounded-xl border border-[#E5E0D8] p-4 space-y-4">
+          <section className="lg:col-span-7 bg-card rounded-xl border border-border p-4 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#1F2937]">
+              <h2 className="text-base font-bold text-foreground">
                 {MONTH_NAMES[viewMonth]} {viewYear}
               </h2>
               <div className="flex items-center gap-1.5">
@@ -208,14 +208,14 @@ export default function KalenderPage() {
                   type="button"
                   onClick={() => changeMonth(-1)}
                   aria-label="Bulan sebelumnya"
-                  className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold hover:bg-[#FAF8F5]"
+                  className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-border text-xs font-semibold hover:bg-background"
                 >
                   Prev
                 </button>
                 <button
                   type="button"
                   onClick={jumpToToday}
-                  className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold hover:bg-[#FAF8F5]"
+                  className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold hover:bg-background"
                 >
                   Hari Ini
                 </button>
@@ -223,14 +223,14 @@ export default function KalenderPage() {
                   type="button"
                   onClick={() => changeMonth(1)}
                   aria-label="Bulan berikutnya"
-                  className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold hover:bg-[#FAF8F5]"
+                  className="min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-border text-xs font-semibold hover:bg-background"
                 >
                   Next
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#4B5563]">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-muted-foreground">
               {WEEKDAYS.map((day) => (
                 <div key={day} className="py-1">
                   {day}
@@ -241,7 +241,7 @@ export default function KalenderPage() {
             <div className="grid grid-cols-7 gap-1">
               {monthCells.map((isoDate, idx) => {
                 if (!isoDate) {
-                  return <div key={`empty-${idx}`} className="min-h-[52px] rounded-lg bg-[#FAF8F5]/60" />;
+                  return <div key={`empty-${idx}`} className="min-h-[52px] rounded-lg bg-background/60" />;
                 }
                 const dayEvents = eventsByDate.get(isoDate) || [];
                 const isSelected = selectedDate === isoDate;
@@ -256,10 +256,10 @@ export default function KalenderPage() {
                     onClick={() => setSelectedDate(isSelected ? null : isoDate)}
                     className={`min-h-[52px] rounded-xl p-1.5 border flex flex-col items-center justify-between transition-colors ${
                       isSelected
-                        ? "border-[#1E3A5F] bg-[#1E3A5F] text-white"
+                        ? "border-primary bg-primary text-primary-foreground"
                         : isToday
-                          ? "border-[#B45309] bg-[#FEF3C7]/40 text-[#1F2937]"
-                          : "border-[#E5E0D8] bg-white text-[#1F2937] hover:bg-[#FAF8F5]"
+                          ? "border-amber-500 bg-amber-100/50 dark:bg-amber-950/50 text-foreground"
+                          : "border-border bg-card text-foreground hover:bg-background"
                     }`}
                   >
                     <span className="text-xs font-bold font-mono-code">
@@ -270,12 +270,12 @@ export default function KalenderPage() {
                         <span
                           className={`w-2 h-2 rounded-full ${
                             isSelected
-                              ? "bg-white"
+                              ? "bg-card"
                               : hasOverdue
-                                ? "bg-[#B91C1C]"
+                                ? "bg-destructive"
                                 : hasDueSoon
-                                  ? "bg-[#B45309]"
-                                  : "bg-[#1E3A5F]"
+                                  ? "bg-amber-600 dark:bg-amber-500"
+                                  : "bg-primary text-primary-foreground"
                           }`}
                         />
                         {dayEvents.length > 1 && (
@@ -292,10 +292,10 @@ export default function KalenderPage() {
           </section>
 
           {/* Daftar Agenda Bulan / Tanggal Terpilih */}
-          <section className="lg:col-span-5 bg-white rounded-xl border border-[#E5E0D8] p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 border-b border-[#E5E0D8] pb-3">
+          <section className="lg:col-span-5 bg-card rounded-xl border border-border p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h2 className="text-sm font-bold text-[#1F2937]">
+                <h2 className="text-sm font-bold text-foreground">
                   {selectedDate
                     ? `Agenda Tanggal ${selectedDate}`
                     : showingFallbackUpcoming
@@ -303,7 +303,7 @@ export default function KalenderPage() {
                       : `Agenda ${MONTH_NAMES[viewMonth]} ${viewYear}`}
                 </h2>
                 {showingFallbackUpcoming && (
-                  <p className="text-[11px] text-[#4B5563]">
+                  <p className="text-[11px] text-muted-foreground">
                     Tidak ada agenda di bulan ini; menampilkan jadwal terdekat lainnya.
                   </p>
                 )}
@@ -312,7 +312,7 @@ export default function KalenderPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(null)}
-                  className="min-h-[36px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs font-semibold text-[#1E3A5F]"
+                  className="min-h-[36px] px-2.5 rounded-lg border border-border text-xs font-semibold text-primary"
                 >
                   Semua Bulan
                 </button>
@@ -320,9 +320,9 @@ export default function KalenderPage() {
             </div>
 
             {loading ? (
-              <p className="text-xs text-[#4B5563] py-4">Memuat agenda kalender...</p>
+              <p className="text-xs text-muted-foreground py-4">Memuat agenda kalender...</p>
             ) : displayedEvents.length === 0 ? (
-              <p className="text-xs text-[#4B5563] py-4">
+              <p className="text-xs text-muted-foreground py-4">
                 Belum ada jatuh tempo dokumen atau jadwal servis kendaraan yang tercatat.
               </p>
             ) : (
@@ -330,23 +330,23 @@ export default function KalenderPage() {
                 {displayedEvents.map((ev) => (
                   <li
                     key={ev.id}
-                    className="p-3 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] space-y-1.5"
+                    className="p-3 rounded-xl border border-border bg-background space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-mono-code font-bold text-[#1E3A5F]">
+                      <span className="text-xs font-mono-code font-bold text-primary">
                         {ev.date}
                       </span>
                       {renderUrgencyBadge(ev.urgency)}
                     </div>
                     <Link
                       href={ev.href}
-                      className="block text-sm font-bold text-[#1F2937] hover:underline"
+                      className="block text-sm font-bold text-foreground hover:underline"
                     >
                       {ev.title}
                     </Link>
-                    <div className="text-xs text-[#4B5563]">{ev.subtitle}</div>
+                    <div className="text-xs text-muted-foreground">{ev.subtitle}</div>
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-[11px] font-medium text-[#4B5563]">
+                      <span className="text-[11px] font-medium text-muted-foreground">
                         {ev.source === "document_expiry"
                           ? "Jatuh Tempo Dokumen"
                           : ev.source === "vehicle_service"
@@ -355,7 +355,7 @@ export default function KalenderPage() {
                       </span>
                       <Link
                         href={ev.href}
-                        className="text-xs font-semibold text-[#1E3A5F] hover:underline min-h-[32px] inline-flex items-center"
+                        className="text-xs font-semibold text-primary hover:underline min-h-[32px] inline-flex items-center"
                       >
                         Buka Detail
                       </Link>

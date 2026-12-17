@@ -106,12 +106,12 @@ export default function DaruratPage() {
   return (
     <AppShell title="Dokumen Darurat (Mode Offline)">
       <div className="space-y-5">
-        <div className="p-4 bg-white rounded-xl border border-[#E5E0D8] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 bg-card rounded-xl border border-border flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-sm font-bold text-[#1F2937]">
+            <div className="text-sm font-bold text-foreground">
               {offlineMode ? "Mode Offline Aktif" : "Dokumen Siap Offline (KTP, KK, SIM, STNK)"}
             </div>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-muted-foreground">
               {offlineMode
                 ? "Menampilkan salinan tercache dari perangkat Anda tanpa koneksi internet."
                 : syncMessage || "Tandai dokumen sebagai Darurat Offline di halaman Bantex Dokumen."}
@@ -121,13 +121,13 @@ export default function DaruratPage() {
             <button
               type="button"
               onClick={syncEmergencyDocs}
-              className="min-h-[44px] px-4 rounded-lg border border-[#1E3A5F] text-[#1E3A5F] text-xs font-semibold"
+              className="min-h-[44px] px-4 rounded-lg border border-primary text-primary text-xs font-semibold"
             >
               Sinkronkan Sekarang
             </button>
             <Link
               href="/dokumen"
-              className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold"
+              className="min-h-[44px] inline-flex items-center px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               Kelola Dokumen
             </Link>
@@ -135,36 +135,36 @@ export default function DaruratPage() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-[#4B5563]">Memuat dokumen darurat...</p>
+          <p className="text-sm text-muted-foreground">Memuat dokumen darurat...</p>
         ) : docs.length === 0 ? (
-          <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+          <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
             Belum ada dokumen yang ditandai sebagai Dokumen Darurat Offline.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {docs.map((doc) => (
-              <div key={doc.id} className="p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-3">
+              <div key={doc.id} className="p-5 bg-card rounded-xl border border-border space-y-3">
                 <div>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300">
                     {doc.categoryName}
                   </span>
-                  <h2 className="text-base font-bold text-[#1F2937] mt-1.5">{doc.title}</h2>
-                  <div className="text-xs font-mono-code text-[#4B5563]">
+                  <h2 className="text-base font-bold text-foreground mt-1.5">{doc.title}</h2>
+                  <div className="text-xs font-mono-code text-muted-foreground">
                     No: {doc.documentNumber || "-"} • Pemilik: {doc.ownerName}
                   </div>
                   {doc.expiryDate && (
-                    <div className="text-xs font-mono-code text-[#92400E] mt-0.5">
+                    <div className="text-xs font-mono-code text-amber-700 dark:text-amber-400 mt-0.5">
                       Jatuh tempo: {doc.expiryDate}
                     </div>
                   )}
                 </div>
 
                 {doc.attachments.length === 0 ? (
-                  <p className="text-xs text-[#4B5563]">Tidak ada lampiran visual.</p>
+                  <p className="text-xs text-muted-foreground">Tidak ada lampiran visual.</p>
                 ) : (
                   <div className="space-y-2">
                     {doc.attachments.map((att) => (
-                      <div key={att.id} className="border border-[#E5E0D8] rounded-lg p-2 bg-[#FAF8F5]">
+                      <div key={att.id} className="border border-border rounded-lg p-2 bg-background">
                         {att.mimeType.startsWith("image/") ? (
                           <img
                             src={att.dataUrl}
@@ -177,7 +177,7 @@ export default function DaruratPage() {
                           <a
                             href={att.dataUrl}
                             download={att.fileName}
-                            className="min-h-[44px] inline-flex items-center px-3 text-xs font-semibold text-[#1E3A5F] underline"
+                            className="min-h-[44px] inline-flex items-center px-3 text-xs font-semibold text-primary underline"
                           >
                             Buka / Unduh {att.fileName}
                           </a>

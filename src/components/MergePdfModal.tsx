@@ -143,20 +143,20 @@ export function MergePdfModal({
       aria-labelledby="merge-pdf-title"
       className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
-      <div className="bg-white rounded-t-2xl sm:rounded-xl border border-[#E5E0D8] w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-[#E5E0D8] px-5 py-4 shrink-0">
+      <div className="bg-card rounded-t-2xl sm:rounded-xl border border-border w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 shrink-0">
           <div className="min-w-0">
-            <h2 id="merge-pdf-title" className="text-base font-bold text-[#1F2937] truncate">
+            <h2 id="merge-pdf-title" className="text-base font-bold text-foreground truncate">
               Gabung Dokumen jadi 1 PDF
             </h2>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-muted-foreground">
               Atur urutan berkas, tambahkan watermark opsional, lalu pratinjau atau unduh.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-semibold shrink-0"
+            className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold shrink-0"
           >
             Tutup
           </button>
@@ -164,18 +164,18 @@ export function MergePdfModal({
 
         <div className="overflow-y-auto flex-1 p-5 space-y-4">
           {error && (
-            <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+            <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
             </div>
           )}
 
           {/* Daftar Urutan Dokumen */}
           <div className="space-y-2">
-            <div className="text-xs font-bold text-[#1F2937]">
+            <div className="text-xs font-bold text-foreground">
               Urutan Dokumen ({orderedDocs.length} berkas)
             </div>
             {orderedDocs.length === 0 ? (
-              <div className="p-4 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] text-xs text-[#4B5563]">
+              <div className="p-4 rounded-xl border border-border bg-background text-xs text-muted-foreground">
                 Belum ada dokumen terpilih. Tutup modal ini lalu pilih dokumen terlebih dahulu.
               </div>
             ) : (
@@ -183,15 +183,15 @@ export function MergePdfModal({
                 {orderedDocs.map((doc, idx) => (
                   <li
                     key={doc.id}
-                    className="p-3 rounded-xl border border-[#E5E0D8] bg-[#FAF8F5] flex items-center justify-between gap-2"
+                    className="p-3 rounded-xl border border-border bg-background flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0 flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-full bg-[#1E3A5F] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-bold text-[#1F2937] truncate">{doc.title}</div>
-                        <div className="text-[11px] font-mono-code text-[#4B5563] truncate">
+                        <div className="text-xs font-bold text-foreground truncate">{doc.title}</div>
+                        <div className="text-[11px] font-mono-code text-muted-foreground truncate">
                           {doc.documentNumber || "Tanpa nomor"}
                           {typeof doc.attachmentCount === "number" ? ` | ${doc.attachmentCount} file` : ""}
                         </div>
@@ -203,7 +203,7 @@ export function MergePdfModal({
                         aria-label={`Naikkan ${doc.title}`}
                         disabled={idx === 0}
                         onClick={() => moveDoc(idx, -1)}
-                        className="min-h-[44px] min-w-[44px] px-2 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold disabled:opacity-40"
+                        className="min-h-[44px] min-w-[44px] px-2 rounded-lg border border-border bg-card text-xs font-semibold disabled:opacity-40"
                       >
                         Naik
                       </button>
@@ -212,7 +212,7 @@ export function MergePdfModal({
                         aria-label={`Turunkan ${doc.title}`}
                         disabled={idx === orderedDocs.length - 1}
                         onClick={() => moveDoc(idx, 1)}
-                        className="min-h-[44px] min-w-[44px] px-2 rounded-lg border border-[#E5E0D8] bg-white text-xs font-semibold disabled:opacity-40"
+                        className="min-h-[44px] min-w-[44px] px-2 rounded-lg border border-border bg-card text-xs font-semibold disabled:opacity-40"
                       >
                         Turun
                       </button>
@@ -220,7 +220,7 @@ export function MergePdfModal({
                         type="button"
                         aria-label={`Hapus ${doc.title} dari daftar`}
                         onClick={() => removeDoc(doc.id)}
-                        className="min-h-[44px] px-2.5 rounded-lg border border-red-200 bg-white text-xs font-semibold text-[#B91C1C]"
+                        className="min-h-[44px] px-2.5 rounded-lg border border-destructive/30 bg-card text-xs font-semibold text-destructive"
                       >
                         Hapus
                       </button>
@@ -234,7 +234,7 @@ export function MergePdfModal({
           {/* Opsi Watermark & Nama File */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="merge-wm" className="block text-xs font-semibold mb-1 text-[#1F2937]">
+              <label htmlFor="merge-wm" className="block text-xs font-semibold mb-1 text-foreground">
                 Watermark Dinamis (opsional)
               </label>
               <input
@@ -243,11 +243,11 @@ export function MergePdfModal({
                 onChange={(e) => setWatermarkText(e.target.value)}
                 placeholder="Kosongkan bila tanpa watermark"
                 maxLength={120}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
             <div>
-              <label htmlFor="merge-filename" className="block text-xs font-semibold mb-1 text-[#1F2937]">
+              <label htmlFor="merge-filename" className="block text-xs font-semibold mb-1 text-foreground">
                 Nama File Output (.pdf)
               </label>
               <input
@@ -256,7 +256,7 @@ export function MergePdfModal({
                 onChange={(e) => setFileName(e.target.value)}
                 placeholder="gabungan-arsipku"
                 maxLength={80}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm font-mono-code"
               />
             </div>
           </div>
@@ -266,7 +266,7 @@ export function MergePdfModal({
               type="button"
               disabled={submitting !== null || orderedDocs.length === 0}
               onClick={() => requestMergedPdf("preview")}
-              className="min-h-[44px] px-4 rounded-lg border border-[#1E3A5F] bg-white text-[#1E3A5F] text-xs font-semibold hover:bg-[#FAF8F5] disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-lg border border-primary bg-card text-primary text-xs font-semibold hover:bg-background disabled:opacity-50"
             >
               {submitting === "preview" ? "Menyusun Pratinjau..." : "Pratinjau PDF"}
             </button>
@@ -274,15 +274,15 @@ export function MergePdfModal({
               type="button"
               disabled={submitting !== null || orderedDocs.length === 0}
               onClick={() => requestMergedPdf("download")}
-              className="min-h-[44px] px-4 rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48] disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {submitting === "download" ? "Menyiapkan Unduhan..." : "Unduh 1 File PDF"}
             </button>
           </div>
 
           {previewUrl && (
-            <div className="space-y-2 pt-2 border-t border-[#E5E0D8]">
-              <div className="text-xs font-semibold text-[#1E3A5F]">
+            <div className="space-y-2 pt-2 border-t border-border">
+              <div className="text-xs font-semibold text-primary">
                 Pratinjau Hasil Gabungan
                 {previewPageCount ? ` (${previewPageCount} halaman A4)` : ""}
               </div>

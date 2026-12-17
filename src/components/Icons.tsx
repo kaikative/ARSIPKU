@@ -326,35 +326,35 @@ export interface CategoryVisualSpec {
 
 const CATEGORY_VISUAL_MAP: Record<string, CategoryVisualSpec> = {
   "identitas-kependudukan": {
-    boxClass: "bg-blue-50 text-blue-700",
+    boxClass: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
     Icon: IdCardIcon,
   },
   kendaraan: {
-    boxClass: "bg-emerald-50 text-emerald-700",
+    boxClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
     Icon: CarIcon,
   },
   "properti-hunian": {
-    boxClass: "bg-amber-50 text-[#92400E]",
+    boxClass: "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
     Icon: AssetIcon,
   },
   pendidikan: {
-    boxClass: "bg-violet-50 text-violet-700",
+    boxClass: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
     Icon: GraduationCapIcon,
   },
   "pekerjaan-usaha": {
-    boxClass: "bg-slate-100 text-[#1E3A5F]",
+    boxClass: "bg-muted text-foreground",
     Icon: BriefcaseIcon,
   },
   "keuangan-asuransi": {
-    boxClass: "bg-cyan-50 text-cyan-800",
+    boxClass: "bg-cyan-50 text-cyan-800 dark:bg-cyan-950/60 dark:text-cyan-300",
     Icon: WalletIcon,
   },
   kesehatan: {
-    boxClass: "bg-rose-50 text-rose-700",
+    boxClass: "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
     Icon: HeartPulseIcon,
   },
   "rumah-tangga-lainnya": {
-    boxClass: "bg-lime-50 text-lime-800",
+    boxClass: "bg-lime-50 text-lime-800 dark:bg-lime-950/60 dark:text-lime-300",
     Icon: GridMenuIcon,
   },
 };
@@ -362,7 +362,7 @@ const CATEGORY_VISUAL_MAP: Record<string, CategoryVisualSpec> = {
 export function getCategoryVisual(slug: string): CategoryVisualSpec {
   return (
     CATEGORY_VISUAL_MAP[slug] || {
-      boxClass: "bg-slate-100 text-[#1E3A5F]",
+      boxClass: "bg-muted text-foreground",
       Icon: BinderIcon,
     }
   );

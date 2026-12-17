@@ -98,13 +98,13 @@ export default function BerbagiPage() {
   return (
     <AppShell title="Paket Berkas & Share Link Sementara">
       {loading ? (
-        <p className="text-sm text-[#4B5563]">Memuat daftar paket berkas...</p>
+        <p className="text-sm text-muted-foreground">Memuat daftar paket berkas...</p>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onSubmit={handleCreateBundle} className="lg:col-span-5 p-5 bg-white rounded-xl border border-[#E5E0D8] space-y-4 h-fit">
-            <h2 className="text-sm font-bold text-[#1F2937]">Buat Paket Berkas Baru</h2>
+          <form onSubmit={handleCreateBundle} className="lg:col-span-5 p-5 bg-card rounded-xl border border-border space-y-4 h-fit">
+            <h2 className="text-sm font-bold text-foreground">Buat Paket Berkas Baru</h2>
             {error && (
-              <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#B91C1C]">
+              <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
                 {error}
               </div>
             )}
@@ -118,7 +118,7 @@ export default function BerbagiPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Paket Pengajuan KPR Bank"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
 
@@ -126,14 +126,14 @@ export default function BerbagiPage() {
               <span className="block text-xs font-semibold mb-1">
                 Pilih Dokumen ({selectedDocIds.length} dipilih)
               </span>
-              <div className="max-h-48 overflow-y-auto border border-[#E5E0D8] rounded-lg divide-y divide-[#E5E0D8]">
+              <div className="max-h-48 overflow-y-auto border border-border rounded-lg divide-y divide-border">
                 {docs.length === 0 ? (
-                  <p className="p-3 text-xs text-[#4B5563]">Belum ada dokumen tersedia.</p>
+                  <p className="p-3 text-xs text-muted-foreground">Belum ada dokumen tersedia.</p>
                 ) : (
                   docs.map((doc) => (
                     <label
                       key={doc.id}
-                      className="flex items-center gap-2.5 p-2.5 text-xs hover:bg-[#FAF8F5] min-h-[44px]"
+                      className="flex items-center gap-2.5 p-2.5 text-xs hover:bg-background min-h-[44px]"
                     >
                       <input
                         type="checkbox"
@@ -141,7 +141,7 @@ export default function BerbagiPage() {
                         onChange={() => toggleDoc(doc.id)}
                         className="w-4 h-4"
                       />
-                      <span className="font-medium text-[#1F2937]">{doc.title}</span>
+                      <span className="font-medium text-foreground">{doc.title}</span>
                     </label>
                   ))
                 )}
@@ -157,7 +157,7 @@ export default function BerbagiPage() {
                 required
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs font-mono-code"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs font-mono-code"
               />
             </div>
 
@@ -172,7 +172,7 @@ export default function BerbagiPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Kosongkan jika bebas"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-[#E5E0D8] text-xs"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs"
                 />
               </div>
               <div>
@@ -183,7 +183,7 @@ export default function BerbagiPage() {
                   id="bundle-exp"
                   value={expiresInHours}
                   onChange={(e) => setExpiresInHours(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-2.5 rounded-lg border border-[#E5E0D8] text-xs bg-white"
+                  className="w-full min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
                 >
                   <option value={24}>24 Jam</option>
                   <option value={72}>3 Hari (72 Jam)</option>
@@ -194,16 +194,16 @@ export default function BerbagiPage() {
 
             <button
               type="submit"
-              className="w-full min-h-[44px] rounded-lg bg-[#1E3A5F] text-white text-xs font-semibold hover:bg-[#162C48]"
+              className="w-full min-h-[44px] rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90"
             >
               Terbitkan Share Link Sementara
             </button>
           </form>
 
           <div className="lg:col-span-7 space-y-3">
-            <h2 className="text-sm font-bold text-[#1F2937]">Daftar Tautan Berbagi ({bundles.length})</h2>
+            <h2 className="text-sm font-bold text-foreground">Daftar Tautan Berbagi ({bundles.length})</h2>
             {bundles.length === 0 ? (
-              <div className="p-6 bg-white rounded-xl border border-[#E5E0D8] text-sm text-[#4B5563]">
+              <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
                 Belum ada Paket Berkas yang dibuat.
               </div>
             ) : (
@@ -215,36 +215,36 @@ export default function BerbagiPage() {
                     ? `${window.location.origin}${b.sharePath}`
                     : b.sharePath;
                 return (
-                  <div key={b.id} className="p-4 bg-white rounded-xl border border-[#E5E0D8] space-y-2">
+                  <div key={b.id} className="p-4 bg-card rounded-xl border border-border space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <div className="font-bold text-sm text-[#1F2937]">{b.title}</div>
-                        <div className="text-xs text-[#4B5563]">
+                        <div className="font-bold text-sm text-foreground">{b.title}</div>
+                        <div className="text-xs text-muted-foreground">
                           {b.documentIds.length} dokumen • {b.passwordProtected ? "Dilindungi Password" : "Tanpa Password"}
                         </div>
                       </div>
                       <span
                         className={`text-[11px] font-semibold px-2.5 py-1 rounded ${
                           b.revokedAt
-                            ? "bg-red-100 text-[#B91C1C]"
+                            ? "bg-destructive/15 text-destructive"
                             : isExpired
-                              ? "bg-gray-100 text-[#4B5563]"
-                              : "bg-emerald-100 text-emerald-900"
+                              ? "bg-gray-100 text-muted-foreground"
+                              : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300"
                         }`}
                       >
                         {b.revokedAt ? "Dicabut" : isExpired ? "Kedaluwarsa" : "Aktif"}
                       </span>
                     </div>
-                    <div className="text-xs font-mono-code bg-[#FAF8F5] p-2 rounded border border-[#E5E0D8] break-all">
+                    <div className="text-xs font-mono-code bg-background p-2 rounded border border-border break-all">
                       {fullUrl}
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                       <span>Berlaku s.d. {new Date(b.expiresAt).toLocaleString("id-ID")}</span>
                       {active && (
                         <button
                           type="button"
                           onClick={() => handleRevoke(b.id)}
-                          className="min-h-[44px] px-3 rounded-lg border border-red-200 text-[#B91C1C] font-semibold"
+                          className="min-h-[44px] px-3 rounded-lg border border-destructive/30 text-destructive font-semibold"
                         >
                           Cabut Akses Sekarang
                         </button>

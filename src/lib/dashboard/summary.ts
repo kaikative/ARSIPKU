@@ -5,6 +5,20 @@ import { computeVehicleMaintenanceAlerts } from "@/lib/vehicles/logbook";
 
 const DEFAULT_STORAGE_QUOTA_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB
 
+export interface CategoryDistributionItem {
+  categoryId: string;
+  name: string;
+  count: number;
+}
+
+export interface MonthlyVehicleSpendItem {
+  monthKey: string;
+  label: string;
+  serviceCost: number;
+  fuelCost: number;
+  totalCost: number;
+}
+
 export interface DashboardSummaryPayload {
   storageUsedBytes: number;
   storageQuotaBytes: number;
@@ -12,6 +26,63 @@ export interface DashboardSummaryPayload {
   newDocumentsLast30Days: number;
   urgentAlertCount: number;
   recentActivities: ActivityLogEntry[];
+  categoryDistribution: CategoryDistributionItem[];
+  monthlyVehicleSpend: MonthlyVehicleSpendItem[];
+}
+
+const MONTH_SHORT_ID = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
+function buildMonthlyVehicleSpend(db: DatabaseState, now: Date): MonthlyVehicleSpendItem[] {
+  const buckets = new Map<string, MonthlyVehicleSpendItem>();
+  const orderedKeys: string[] = [];
+
+  for (let offset = 5; offset >= 0; offset--) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - offset, 1));
+    const y = d.getUTCFullYear();
+    const m = d.getUTCMonth();
+    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+    orderedKeys.push(key);
+    buckets.set(key, {
+      monthKey: key,
+      label: MONTH_SHORT_ID[m],
+      serviceCost: 0,
+      fuelCost: 0,
+      totalCost: 0,
+    });
+  }
+
+  for (const s of db.vehicleServiceLogs) {
+    const key = (s.serviceDate || "").slice(0, 7);
+    const entry = buckets.get(key);
+    if (entry) {
+      entry.serviceCost += Number(s.totalCost) || 0;
+      entry.totalCost = entry.serviceCost + entry.fuelCost;
+    }
+  }
+
+  for (const f of db.vehicleFuelLogs) {
+    const key = (f.fuelDate || "").slice(0, 7);
+    const entry = buckets.get(key);
+    if (entry) {
+      entry.fuelCost += Number(f.totalCost) || 0;
+      entry.totalCost = entry.serviceCost + entry.fuelCost;
+    }
+  }
+
+  return orderedKeys.map((k) => buckets.get(k)!);
 }
 
 export function getStorageQuotaBytes(): number {
@@ -108,6 +179,20 @@ export function buildDashboardSummary(params: {
       ? allLogs
       : allLogs.filter((entry) => isActivitySafeForMember(entry, db, actor));
 
+  const countByCat = new Map<string, number>();
+  for (const doc of visibleDocs) {
+    countByCat.set(doc.categoryId, (countByCat.get(doc.categoryId) || 0) + 1);
+  }
+  const categoryDistribution: CategoryDistributionItem[] = [...db.categories]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((cat) => ({
+      categoryId: cat.id,
+      name: cat.name,
+      count: countByCat.get(cat.id) || 0,
+    }));
+
+  const monthlyVehicleSpend = buildMonthlyVehicleSpend(db, now);
+
   return {
     storageUsedBytes,
     storageQuotaBytes,
@@ -115,5 +200,7 @@ export function buildDashboardSummary(params: {
     newDocumentsLast30Days,
     urgentAlertCount: docAlerts + vehicleUrgentAlerts,
     recentActivities: safeLogs.slice(0, 5),
+    categoryDistribution,
+    monthlyVehicleSpend,
   };
 }
