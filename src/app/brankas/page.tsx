@@ -3,6 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { PasswordInput } from "@/components/PasswordInput";
 import type { DocumentRecord } from "@/lib/types";
 
 export default function BrankasPage() {
@@ -93,9 +96,14 @@ export default function BrankasPage() {
 
   return (
     <AppShell title="Brankas PIN Dokumen Sensitif">
-      {configured === null ? (
-        <p className="text-sm text-muted-foreground">Memeriksa status Brankas...</p>
-      ) : forbidden ? (
+      <div className="space-y-5">
+        <PageHeader
+          title="Brankas PIN"
+          description="Kunci dokumen paling krusial keluarga dengan PIN 6 angka."
+        />
+        {configured === null ? (
+          <PageSkeleton variant="form" />
+        ) : forbidden ? (
         <div role="alert" className="p-5 bg-card rounded-xl border border-destructive/30 text-sm text-destructive">
           Akses Brankas PIN hanya tersedia untuk Admin Keluarga.
         </div>
@@ -122,16 +130,17 @@ export default function BrankasPage() {
                 <label htmlFor="setup-pin" className="block text-xs font-semibold mb-1">
                   PIN Baru (6 angka)
                 </label>
-                <input
+                <PasswordInput
                   id="setup-pin"
-                  type="password"
                   inputMode="numeric"
+                  autoComplete="new-password"
                   pattern="\d{6}"
                   maxLength={6}
                   required
                   value={newPin}
                   onChange={(e) => setNewPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border tabular-nums text-base tracking-widest"
+                  className="max-w-xs tabular-nums tracking-widest"
+                  showToggleLabel={{ show: "Tampilkan PIN", hide: "Sembunyikan PIN" }}
                 />
               </div>
               <button
@@ -151,15 +160,16 @@ export default function BrankasPage() {
                 <label htmlFor="unlock-pin" className="block text-xs font-semibold mb-1">
                   PIN Brankas
                 </label>
-                <input
+                <PasswordInput
                   id="unlock-pin"
-                  type="password"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
                   maxLength={6}
                   required
                   value={pin}
                   onChange={(e) => setPin(e.target.value)}
-                  className="w-full max-w-xs min-h-[44px] px-3 rounded-lg border border-border tabular-nums text-base tracking-widest"
+                  className="max-w-xs tabular-nums tracking-widest"
+                  showToggleLabel={{ show: "Tampilkan PIN", hide: "Sembunyikan PIN" }}
                 />
               </div>
               <button
@@ -230,31 +240,33 @@ export default function BrankasPage() {
                   <label htmlFor="old-pin" className="block text-xs font-semibold mb-1">
                     PIN Lama
                   </label>
-                  <input
+                  <PasswordInput
                     id="old-pin"
-                    type="password"
                     inputMode="numeric"
+                    autoComplete="current-password"
                     maxLength={6}
                     required
                     value={currentPin}
                     onChange={(e) => setCurrentPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border tabular-nums"
+                    className="tabular-nums tracking-widest"
+                    showToggleLabel={{ show: "Tampilkan PIN lama", hide: "Sembunyikan PIN lama" }}
                   />
                 </div>
                 <div>
                   <label htmlFor="new-pin-change" className="block text-xs font-semibold mb-1">
                     PIN Baru (6 angka)
                   </label>
-                  <input
+                  <PasswordInput
                     id="new-pin-change"
-                    type="password"
                     inputMode="numeric"
+                    autoComplete="new-password"
                     pattern="\d{6}"
                     maxLength={6}
                     required
                     value={newPin}
                     onChange={(e) => setNewPin(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border tabular-nums"
+                    className="tabular-nums tracking-widest"
+                    showToggleLabel={{ show: "Tampilkan PIN baru", hide: "Sembunyikan PIN baru" }}
                   />
                 </div>
               </div>
@@ -268,6 +280,7 @@ export default function BrankasPage() {
           )}
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

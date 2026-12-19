@@ -11,16 +11,16 @@ import {
   CarFrontIcon,
   CheckCircle2Icon,
   ChevronRightIcon,
-  FilePlus2Icon,
+  CompassIcon,
   FolderKanbanIcon,
   HardDriveIcon,
   HistoryIcon,
   LockKeyholeIcon,
   SearchIcon,
   ShieldAlertIcon,
-  ZapIcon,
 } from "lucide-react";
 import { AppShell, LUCIDE_NAV_ICONS } from "@/components/AppShell";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { getCategoryVisual } from "@/components/Icons";
 import { PwaInstallBanner } from "@/components/PwaInstallBanner";
 import { Badge } from "@/components/ui/badge";
@@ -169,12 +169,7 @@ export default function DashboardPage() {
   return (
     <AppShell title="Dasbor" hideMobileHeader>
       {loading ? (
-        <div className="p-4 md:p-0">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
-            Memuat ringkasan arsip keluarga...
-          </div>
-        </div>
+        <PageSkeleton variant="dashboard" />
       ) : error ? (
         <div className="p-4 md:p-0">
           <div
@@ -186,7 +181,7 @@ export default function DashboardPage() {
         </div>
       ) : (
         <>
-          {/* Mobile Native Launcher View (< 768px) — Nexora Light/Dark Styled */}
+          {/* Mobile Native Launcher View (< 768px): Nexora Light/Dark Styled */}
           <div className="pb-4 md:hidden">
             <section className="rounded-b-[28px] bg-primary px-4 pt-5 pb-12 text-primary-foreground shadow-sm">
               <div className="flex items-center justify-between gap-3">
@@ -198,9 +193,9 @@ export default function DashboardPage() {
                     <p className="text-[11px] font-medium opacity-80">
                       Halo, {me?.fullName || "Keluarga"}
                     </p>
-                    <h1 className="truncate text-base font-bold tracking-tight">
+                    <p className="truncate text-base font-bold tracking-tight">
                       ARSIPKU Keluarga
-                    </h1>
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -212,15 +207,15 @@ export default function DashboardPage() {
               </div>
 
               <form onSubmit={handleQuickSearchSubmit} className="mt-4 flex items-center gap-2">
-                <div className="flex min-h-[44px] flex-1 items-center gap-2 rounded-2xl bg-background px-3 text-foreground shadow-sm">
-                  <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
+                <div className="flex min-h-[44px] flex-1 items-center gap-2 rounded-2xl bg-background px-3 text-foreground shadow-sm focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1">
+                  <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <input
                     type="search"
                     value={quickSearch}
                     onChange={(e) => setQuickSearch(e.target.value)}
                     aria-label="Cari dokumen keluarga"
                     placeholder="Cari KK, STNK, akta, map..."
-                    className="min-h-[44px] w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                    className="min-h-[44px] w-full bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none md:text-sm"
                   />
                 </div>
                 <button
@@ -425,7 +420,7 @@ export default function DashboardPage() {
                 <h2 className="text-sm font-semibold text-foreground">Map Kategori Bantex</h2>
                 <Link
                   href="/kategori"
-                  className="inline-flex min-h-[32px] items-center text-xs font-medium text-foreground hover:underline"
+                  className="inline-flex min-h-[44px] items-center px-1 text-xs font-medium text-foreground hover:underline"
                 >
                   Kelola
                 </Link>
@@ -452,7 +447,7 @@ export default function DashboardPage() {
             </section>
           </div>
 
-          {/* Desktop Dashboard View (>= 768px) — Authentic Nexora Layout + Real Analytics */}
+          {/* Desktop Dashboard View (>= 768px): Nexora Layout + Real Analytics */}
           <div className="hidden space-y-5 md:block">
             {/* Nexora Page Header */}
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -470,12 +465,8 @@ export default function DashboardPage() {
                   render={<Link href="/kalender" />}
                   className="gap-1.5"
                 >
-                  <CalendarClockIcon className="size-4" />
+                  <CalendarClockIcon className="size-4" aria-hidden="true" />
                   <span>Kalender</span>
-                </Button>
-                <Button render={<Link href="/dokumen?new=1" />} className="gap-1.5">
-                  <FilePlus2Icon className="size-4" />
-                  <span>Tambah Dokumen</span>
                 </Button>
               </div>
             </div>
@@ -483,15 +474,13 @@ export default function DashboardPage() {
             {/* 4 Nexora KPI Cards */}
             <section aria-label="Ringkasan statistik utama" className="grid grid-cols-12 gap-4">
               <Link href="/dokumen" className="col-span-12 sm:col-span-6 xl:col-span-3">
-                <Card className="relative h-full overflow-hidden bg-card/80 backdrop-blur-sm bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px] transition-colors hover:border-foreground/30">
+                <Card className="relative h-full overflow-hidden bg-card transition-colors hover:border-foreground/30">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
                       Total Dokumen
                     </CardTitle>
-                    <div className="flex size-10 items-center justify-center rounded-lg border p-0.5 shadow-xs">
-                      <div className="flex size-full items-center justify-center rounded-md bg-gradient-to-br from-cyan-500 to-blue-600 text-white">
-                        <ArchiveIcon className="size-5" />
-                      </div>
+                    <div className="flex size-9 items-center justify-center rounded-lg border bg-muted text-foreground">
+                      <ArchiveIcon className="size-4" aria-hidden="true" />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -514,15 +503,13 @@ export default function DashboardPage() {
               </Link>
 
               <Link href="/aset" className="col-span-12 sm:col-span-6 xl:col-span-3">
-                <Card className="relative h-full overflow-hidden bg-card/80 backdrop-blur-sm bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px] transition-colors hover:border-foreground/30">
+                <Card className="relative h-full overflow-hidden bg-card transition-colors hover:border-foreground/30">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
                       Aset Terdaftar
                     </CardTitle>
-                    <div className="flex size-10 items-center justify-center rounded-lg border p-0.5 shadow-xs">
-                      <div className="flex size-full items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-purple-600 text-white">
-                        <CarFrontIcon className="size-5" />
-                      </div>
+                    <div className="flex size-9 items-center justify-center rounded-lg border bg-muted text-foreground">
+                      <CarFrontIcon className="size-4" aria-hidden="true" />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -537,15 +524,20 @@ export default function DashboardPage() {
               </Link>
 
               <Link href="/kalender" className="col-span-12 sm:col-span-6 xl:col-span-3">
-                <Card className="relative h-full overflow-hidden bg-card/80 backdrop-blur-sm bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px] transition-colors hover:border-foreground/30">
+                <Card className="relative h-full overflow-hidden bg-card transition-colors hover:border-foreground/30">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
                       Perlu Perhatian
                     </CardTitle>
-                    <div className="flex size-10 items-center justify-center rounded-lg border p-0.5 shadow-xs">
-                      <div className="flex size-full items-center justify-center rounded-md bg-gradient-to-br from-amber-500 to-orange-600 text-white">
-                        <CalendarClockIcon className="size-5" />
-                      </div>
+                    <div
+                      className={cn(
+                        "flex size-9 items-center justify-center rounded-lg border",
+                        totalAlerts > 0
+                          ? "border-amber-200 bg-amber-100 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                          : "bg-muted text-foreground"
+                      )}
+                    >
+                      <CalendarClockIcon className="size-4" aria-hidden="true" />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -573,15 +565,13 @@ export default function DashboardPage() {
               </Link>
 
               <div className="col-span-12 sm:col-span-6 xl:col-span-3">
-                <Card className="relative h-full overflow-hidden bg-card/80 backdrop-blur-sm bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px]">
+                <Card className="relative h-full overflow-hidden bg-card">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
                       Kapasitas Storage
                     </CardTitle>
-                    <div className="flex size-10 items-center justify-center rounded-lg border p-0.5 shadow-xs">
-                      <div className="flex size-full items-center justify-center rounded-md bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                        <HardDriveIcon className="size-5" />
-                      </div>
+                    <div className="flex size-9 items-center justify-center rounded-lg border bg-muted text-foreground">
+                      <HardDriveIcon className="size-4" aria-hidden="true" />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -662,7 +652,7 @@ export default function DashboardPage() {
               <Card className="col-span-12 xl:col-span-3">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2">
-                    <ZapIcon className="size-4 text-muted-foreground" />
+                    <CompassIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                     <CardTitle className="text-base font-medium">Akses Cepat</CardTitle>
                   </div>
                 </CardHeader>

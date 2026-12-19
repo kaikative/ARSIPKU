@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import type { CalendarEventItem, CalendarEventSource } from "@/lib/calendar/events";
 
 const MONTH_NAMES = [
@@ -155,6 +157,10 @@ export default function KalenderPage() {
   return (
     <AppShell title="Kalender Jatuh Tempo">
       <div className="space-y-5">
+        <PageHeader
+          title="Kalender Jatuh Tempo"
+          description="Pantau tenggat dokumen, jadwal servis kendaraan, dan garansi elektronik."
+        />
         {/* Toolbar Filter & Ekspor .ics */}
         <div className="bg-card rounded-xl border border-border p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2">
@@ -312,7 +318,7 @@ export default function KalenderPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedDate(null)}
-                  className="min-h-[36px] px-2.5 rounded-lg border border-border text-xs font-semibold text-primary"
+                  className="min-h-[44px] px-3 rounded-lg border border-border text-xs font-semibold text-primary"
                 >
                   Semua Bulan
                 </button>
@@ -320,7 +326,7 @@ export default function KalenderPage() {
             </div>
 
             {loading ? (
-              <p className="text-xs text-muted-foreground py-4">Memuat agenda kalender...</p>
+              <PageSkeleton variant="list" />
             ) : displayedEvents.length === 0 ? (
               <p className="text-xs text-muted-foreground py-4">
                 Belum ada jatuh tempo dokumen atau jadwal servis kendaraan yang tercatat.

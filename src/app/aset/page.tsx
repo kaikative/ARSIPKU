@@ -2,8 +2,10 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { CarFrontIcon } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { AssetIcon } from "@/components/Icons";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import { diffCalendarDays } from "@/lib/documents/query";
 import { resolveVehicleCategory } from "@/lib/vehicles/logbook";
@@ -181,10 +183,15 @@ export default function AsetPage() {
 
   return (
     <AppShell title="Aset, Kendaraan & Garansi">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat data aset keluarga...</p>
-      ) : (
-        <div className="space-y-4">
+      <div className="space-y-5">
+        <PageHeader
+          title="Aset & Kendaraan"
+          description="Kelola kendaraan, properti, dan elektronik beserta riwayat servis dan BBM."
+        />
+        {loading ? (
+          <PageSkeleton variant="split" />
+        ) : (
+          <div className="space-y-4">
           {/* Tab Filter Aset */}
           <div className="flex flex-wrap gap-2">
             {(
@@ -243,6 +250,9 @@ export default function AsetPage() {
                           <img
                             src={asset.photoUrl}
                             alt={asset.name}
+                            width={80}
+                            height={80}
+                            loading="lazy"
                             className="w-20 h-20 rounded-xl object-cover border border-border bg-background shrink-0"
                           />
                         ) : (
@@ -250,7 +260,7 @@ export default function AsetPage() {
                             aria-hidden="true"
                             className="w-20 h-20 rounded-xl bg-muted border border-border flex flex-col items-center justify-center text-primary shrink-0"
                           >
-                            <AssetIcon className="w-6 h-6" />
+                            <CarFrontIcon className="w-6 h-6" aria-hidden="true" />
                             <span className="text-[10px] font-semibold mt-1">
                               {asset.type === "vehicle"
                                 ? "Motor/Mobil"
@@ -338,7 +348,7 @@ export default function AsetPage() {
                   id="asset-type"
                   value={type}
                   onChange={(e) => setType(e.target.value as AssetType)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card"
                 >
                   <option value="vehicle">Kendaraan (Mobil / Motor)</option>
                   <option value="property">Properti (Rumah / Tanah)</option>
@@ -354,7 +364,7 @@ export default function AsetPage() {
                     id="asset-vehicle-cat"
                     value={vehicleCategory}
                     onChange={(e) => setVehicleCategory(e.target.value as VehicleCategory)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card"
                   >
                     <option value="motorcycle">Motor (nominal cepat maks Rp. 50.000)</option>
                     <option value="car">Mobil (nominal cepat Rp. 50.000 - 300.000)</option>
@@ -377,7 +387,7 @@ export default function AsetPage() {
                         ? "Contoh: Rumah Utama Bekasi"
                         : "Contoh: AC Kamar Utama / Kulkas 2 Pintu"
                   }
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                 />
               </div>
 
@@ -392,7 +402,7 @@ export default function AsetPage() {
                       value={plateNumber}
                       onChange={(e) => setPlateNumber(e.target.value)}
                       placeholder="B 1234 XYZ"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                     />
                   </div>
                   <div>
@@ -405,7 +415,7 @@ export default function AsetPage() {
                       value={year}
                       onChange={(e) => setYear(e.target.value)}
                       placeholder="2022"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                     />
                   </div>
                 </div>
@@ -419,7 +429,7 @@ export default function AsetPage() {
                       id="asset-addr"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -430,7 +440,7 @@ export default function AsetPage() {
                       id="asset-nop"
                       value={nopPbb}
                       onChange={(e) => setNopPbb(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                     />
                   </div>
                 </>
@@ -446,7 +456,7 @@ export default function AsetPage() {
                         value={brandModel}
                         onChange={(e) => setBrandModel(e.target.value)}
                         placeholder="Daikin 1 PK"
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                       />
                     </div>
                     <div>
@@ -458,7 +468,7 @@ export default function AsetPage() {
                         value={serialNumber}
                         onChange={(e) => setSerialNumber(e.target.value)}
                         placeholder="SN-88210"
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                       />
                     </div>
                   </div>
@@ -472,7 +482,7 @@ export default function AsetPage() {
                         type="date"
                         value={purchaseDate}
                         onChange={(e) => setPurchaseDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                       />
                     </div>
                     <div>
@@ -484,7 +494,7 @@ export default function AsetPage() {
                         type="date"
                         value={warrantyExpiryDate}
                         onChange={(e) => setWarrantyExpiryDate(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                       />
                     </div>
                   </div>
@@ -497,7 +507,7 @@ export default function AsetPage() {
                       type="date"
                       value={nextMaintenanceDate}
                       onChange={(e) => setNextMaintenanceDate(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                     />
                   </div>
                 </>
@@ -533,12 +543,14 @@ export default function AsetPage() {
                     <img
                       src={photoPreviewUrl}
                       alt="Pratinjau foto aset"
+                      width={56}
+                      height={56}
                       className="w-14 h-14 rounded-lg object-cover border border-border"
                     />
                     <button
                       type="button"
                       onClick={clearSelectedPhoto}
-                      className="min-h-[36px] px-2.5 rounded-lg border border-destructive/30 bg-card text-xs font-semibold text-destructive"
+                      className="min-h-[44px] px-3 rounded-lg border border-destructive/30 bg-card text-xs font-semibold text-destructive"
                     >
                       Hapus Pilihan
                     </button>
@@ -556,7 +568,7 @@ export default function AsetPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder={type === "electronics" ? "Contoh: Beli di toko resmi, cuci rutin tiap 3 bulan" : ""}
-                  className="w-full px-3 py-2 rounded-lg border border-border text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-border text-base md:text-sm"
                 />
               </div>
 
@@ -571,6 +583,7 @@ export default function AsetPage() {
           </div>
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

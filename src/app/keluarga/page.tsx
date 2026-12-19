@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import type { DocumentRecord, PublicFamilyMember } from "@/lib/types";
 
 export default function KeluargaPage() {
@@ -127,9 +129,14 @@ export default function KeluargaPage() {
 
   return (
     <AppShell title="Anggota Keluarga">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat data anggota keluarga...</p>
-      ) : error ? (
+      <div className="space-y-5">
+        <PageHeader
+          title="Anggota Keluarga"
+          description="Kelola profil keluarga, akun masuk, dan tautan dokumen per anggota."
+        />
+        {loading ? (
+          <PageSkeleton variant="split" />
+        ) : error ? (
         <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-sm text-destructive">
           {error}
         </div>
@@ -263,7 +270,7 @@ export default function KeluargaPage() {
                       value={profileName}
                       onChange={(e) => setProfileName(e.target.value)}
                       placeholder="Contoh: Raka Pratama"
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -275,7 +282,7 @@ export default function KeluargaPage() {
                       required
                       value={profileRel}
                       onChange={(e) => setProfileRel(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -287,7 +294,7 @@ export default function KeluargaPage() {
                       type="date"
                       value={profileBirth}
                       onChange={(e) => setProfileBirth(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <button
@@ -310,7 +317,7 @@ export default function KeluargaPage() {
                       required
                       value={inviteEmail}
                       onChange={(e) => setInviteEmail(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <div>
@@ -322,7 +329,7 @@ export default function KeluargaPage() {
                       required
                       value={inviteName}
                       onChange={(e) => setInviteName(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
@@ -335,7 +342,7 @@ export default function KeluargaPage() {
                         required
                         value={inviteRel}
                         onChange={(e) => setInviteRel(e.target.value)}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                       />
                     </div>
                     <div>
@@ -346,7 +353,7 @@ export default function KeluargaPage() {
                         id="inv-role"
                         value={inviteRole}
                         onChange={(e) => setInviteRole(e.target.value as "admin" | "member")}
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card"
                       >
                         <option value="member">Anggota</option>
                         <option value="admin">Admin Keluarga</option>
@@ -365,6 +372,7 @@ export default function KeluargaPage() {
           </div>
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { BinderIcon } from "@/components/Icons";
+import { ArchiveIcon } from "lucide-react";
+import { PageSkeleton } from "@/components/PageSkeleton";
+import { PasswordInput } from "@/components/PasswordInput";
 
 interface SharedBundleView {
   title: string;
@@ -66,11 +68,11 @@ export default function PublicSharePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-4 md:p-8">
+    <div className="min-h-dvh bg-background text-foreground p-4 md:p-8">
       <div className="max-w-3xl mx-auto space-y-5">
         <header className="flex items-center gap-3 pb-4 border-b border-border">
           <span className="w-9 h-9 rounded-lg bg-primary text-primary-foreground flex items-center justify-center">
-            <BinderIcon className="w-5 h-5" />
+            <ArchiveIcon className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
             <h1 className="text-base font-bold text-primary">ARSIPKU | Paket Berkas Berbagi</h1>
@@ -79,9 +81,7 @@ export default function PublicSharePage() {
         </header>
 
         {loading ? (
-          <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
-            Memuat paket berkas...
-          </div>
+          <PageSkeleton variant="list" />
         ) : error && !requiresPassword ? (
           <div role="alert" className="p-6 bg-card rounded-xl border border-destructive/30 text-sm text-destructive">
             {error}
@@ -96,13 +96,12 @@ export default function PublicSharePage() {
               <label htmlFor="share-pass" className="block text-xs font-semibold mb-1">
                 Password Paket Berkas
               </label>
-              <input
+              <PasswordInput
                 id="share-pass"
-                type="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
               />
             </div>
             {error && (

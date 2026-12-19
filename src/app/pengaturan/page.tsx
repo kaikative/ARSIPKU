@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { ACTIVITY_ACTION_LABELS } from "@/lib/audit/activityLog";
 import type { ActivityLogEntry } from "@/lib/types";
 
@@ -210,9 +212,14 @@ export default function PengaturanPage() {
 
   return (
     <AppShell title="Pengaturan & Backup Keluarga">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat pengaturan...</p>
-      ) : forbidden ? (
+      <div className="space-y-5">
+        <PageHeader
+          title="Pengaturan Sistem"
+          description="Kelola pengingat otomatis, notifikasi perangkat, log aktivitas, dan backup data."
+        />
+        {loading ? (
+          <PageSkeleton variant="form" />
+        ) : forbidden ? (
         <div role="alert" className="p-4 bg-card rounded-xl border border-destructive/30 text-sm text-destructive">
           Hanya Admin Keluarga yang dapat mengakses pengaturan notifikasi, audit log, dan backup penuh.
         </div>
@@ -253,7 +260,7 @@ export default function PengaturanPage() {
                 value={emailRecipientsText}
                 onChange={(e) => setEmailRecipientsText(e.target.value)}
                 placeholder="ayah@keluarga.id, ibu@keluarga.id"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
               />
             </div>
 
@@ -276,7 +283,7 @@ export default function PengaturanPage() {
                 value={telegramChatId}
                 onChange={(e) => setTelegramChatId(e.target.value)}
                 placeholder="Contoh: -1001234567890"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
               />
             </div>
 
@@ -444,6 +451,7 @@ export default function PengaturanPage() {
           </section>
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

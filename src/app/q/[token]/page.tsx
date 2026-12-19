@@ -3,8 +3,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { ArchiveIcon, CarFrontIcon, SearchIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { AssetIcon, BinderIcon, SearchIcon } from "@/components/Icons";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { EditFuelLogDialog } from "@/components/EditFuelLogDialog";
 import { PdfViewer } from "@/components/PdfViewer";
 import { QuickVehicleLogForm } from "@/components/QuickVehicleLogForm";
@@ -157,15 +158,17 @@ export default function VehicleQuickLogPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-6">
-        <p className="text-sm text-muted-foreground">Membuka Catat Cepat ARSIPKU...</p>
+      <div className="min-h-dvh bg-background p-4 md:p-6">
+        <div className="max-w-xl mx-auto">
+          <PageSkeleton variant="list" />
+        </div>
       </div>
     );
   }
 
   if (notFoundError || !data) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="min-h-dvh bg-background flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-card rounded-xl border border-border p-6 space-y-4">
           <h1 className="text-base font-bold text-destructive">Stiker QR Tidak Berlaku</h1>
           <p className="text-sm text-muted-foreground">
@@ -185,11 +188,11 @@ export default function VehicleQuickLogPage() {
   const urgentAlerts = data.alerts.filter((a) => a.isUrgent);
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-10">
+    <div className="min-h-dvh bg-background text-foreground pb-10">
       <header className="bg-primary text-primary-foreground px-4 py-3.5">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <BinderIcon className="w-5 h-5 shrink-0" />
+            <ArchiveIcon className="w-5 h-5 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
               <div className="text-xs opacity-80">ARSIPKU | QR Kendaraan</div>
               <h1 className="text-base font-bold truncate">{data.asset.name}</h1>
@@ -214,6 +217,8 @@ export default function VehicleQuickLogPage() {
             <img
               src={data.asset.photoUrl}
               alt={data.asset.name}
+              width={80}
+              height={80}
               className="w-20 h-20 rounded-xl object-cover border border-border bg-background shrink-0"
             />
           ) : (
@@ -221,7 +226,7 @@ export default function VehicleQuickLogPage() {
               aria-hidden="true"
               className="w-20 h-20 rounded-xl bg-muted border border-border flex items-center justify-center text-primary shrink-0"
             >
-              <AssetIcon className="w-7 h-7" />
+              <CarFrontIcon className="w-7 h-7" aria-hidden="true" />
             </div>
           )}
 
@@ -340,15 +345,15 @@ export default function VehicleQuickLogPage() {
           <div className="space-y-4">
             {/* Pencarian & Sub-Filter Riwayat */}
             <div className="p-3.5 bg-card rounded-xl border border-border space-y-2.5">
-              <div className="flex items-center gap-2 px-3 rounded-lg border border-border bg-background min-h-[44px]">
-                <SearchIcon className="w-4 h-4 text-muted-foreground shrink-0" />
+              <div className="flex items-center gap-2 px-3 rounded-lg border border-border bg-background min-h-[44px] focus-within:ring-2 focus-within:ring-ring">
+                <SearchIcon className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
                 <input
                   type="search"
                   value={searchQ}
                   onChange={(e) => setSearchQ(e.target.value)}
                   aria-label="Cari riwayat sparepart, bengkel, BBM, atau dokumen"
                   placeholder="Cari vanbelt, kampas, bengkel, SPBU, STNK..."
-                  className="w-full bg-transparent text-xs text-foreground focus:outline-none min-h-[44px]"
+                  className="w-full bg-transparent text-base md:text-sm text-foreground focus:outline-none min-h-[44px]"
                 />
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -364,7 +369,7 @@ export default function VehicleQuickLogPage() {
                     key={pill.id}
                     type="button"
                     onClick={() => setHistoryFilter(pill.id)}
-                    className={`min-h-[40px] px-2 rounded-lg text-[11px] font-semibold border transition-colors truncate ${
+                    className={`min-h-[44px] px-2 rounded-lg text-[11px] font-semibold border transition-colors truncate ${
                       historyFilter === pill.id
                         ? "bg-primary text-primary-foreground border-primary"
                         : "bg-background text-foreground border-border"

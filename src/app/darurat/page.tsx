@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import {
   loadEmergencyDocsOffline,
   saveEmergencyDocsOffline,
@@ -106,6 +108,10 @@ export default function DaruratPage() {
   return (
     <AppShell title="Dokumen Darurat (Mode Offline)">
       <div className="space-y-5">
+        <PageHeader
+          title="Akses Darurat"
+          description="Salinan dokumen penting yang tetap bisa dibuka saat perangkat sedang offline."
+        />
         <div className="p-4 bg-card rounded-xl border border-border flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-sm font-bold text-foreground">
@@ -135,7 +141,7 @@ export default function DaruratPage() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-muted-foreground">Memuat dokumen darurat...</p>
+          <PageSkeleton variant="grid" />
         ) : docs.length === 0 ? (
           <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
             Belum ada dokumen yang ditandai sebagai Dokumen Darurat Offline.

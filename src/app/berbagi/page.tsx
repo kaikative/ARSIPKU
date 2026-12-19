@@ -2,6 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import type { DocumentRecord } from "@/lib/types";
 
 interface BundleItemSummary {
@@ -97,9 +99,14 @@ export default function BerbagiPage() {
 
   return (
     <AppShell title="Paket Berkas & Share Link Sementara">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat daftar paket berkas...</p>
-      ) : (
+      <div className="space-y-5">
+        <PageHeader
+          title="Berbagi Tautan"
+          description="Buat tautan baca sementara dengan watermark keamanan untuk pihak luar."
+        />
+        {loading ? (
+          <PageSkeleton variant="split" />
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form onSubmit={handleCreateBundle} className="lg:col-span-5 p-5 bg-card rounded-xl border border-border space-y-4 h-fit">
             <h2 className="text-sm font-bold text-foreground">Buat Paket Berkas Baru</h2>
@@ -118,7 +125,7 @@ export default function BerbagiPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Contoh: Paket Pengajuan KPR Bank"
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
               />
             </div>
 
@@ -157,7 +164,7 @@ export default function BerbagiPage() {
                 required
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs tabular-nums"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base tabular-nums md:text-sm"
               />
             </div>
 
@@ -172,7 +179,7 @@ export default function BerbagiPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Kosongkan jika bebas"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                 />
               </div>
               <div>
@@ -183,7 +190,7 @@ export default function BerbagiPage() {
                   id="bundle-exp"
                   value={expiresInHours}
                   onChange={(e) => setExpiresInHours(Number(e.target.value))}
-                  className="w-full min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
+                  className="w-full min-h-[44px] px-2.5 rounded-lg border border-border text-base bg-card md:text-sm"
                 >
                   <option value={24}>24 Jam</option>
                   <option value={72}>3 Hari (72 Jam)</option>
@@ -228,7 +235,7 @@ export default function BerbagiPage() {
                           b.revokedAt
                             ? "bg-destructive/15 text-destructive"
                             : isExpired
-                              ? "bg-gray-100 text-muted-foreground"
+                              ? "bg-muted text-muted-foreground"
                               : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-300"
                         }`}
                       >
@@ -257,6 +264,7 @@ export default function BerbagiPage() {
           </div>
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

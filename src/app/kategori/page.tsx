@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import type { Category, PublicFamilyMember } from "@/lib/types";
 
 export default function KategoriPage() {
@@ -107,10 +109,15 @@ export default function KategoriPage() {
 
   return (
     <AppShell title="Kategori Bantex Indonesia">
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat kategori Bantex...</p>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-5">
+        <PageHeader
+          title="Kategori Bantex"
+          description="Atur map kategori dokumen sesuai kebutuhan administrasi keluarga."
+        />
+        {loading ? (
+          <PageSkeleton variant="grid" />
+        ) : (
+          <div className="space-y-6">
           {error && (
             <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
@@ -129,7 +136,7 @@ export default function KategoriPage() {
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Tambah kategori kustom (misal: Haji & Umrah, Koleksi)"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                 />
               </div>
               <button
@@ -141,6 +148,18 @@ export default function KategoriPage() {
             </form>
           )}
 
+          {categories.length === 0 ? (
+            <div className="rounded-xl border border-border bg-card p-6 text-center space-y-1.5">
+              <p className="text-sm font-semibold text-foreground">
+                Belum ada kategori Bantex.
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isAdmin
+                  ? "Gunakan formulir di atas untuk menambahkan kategori map pertama keluarga."
+                  : "Hubungi Admin Keluarga untuk menambahkan kategori map dokumen."}
+              </p>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {categories.map((cat, idx) => (
               <div
@@ -154,7 +173,7 @@ export default function KategoriPage() {
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         aria-label="Ubah nama kategori"
-                        className="flex-1 min-h-[44px] px-2.5 rounded-lg border border-border text-sm"
+                        className="flex-1 min-h-[44px] px-2.5 rounded-lg border border-border text-base md:text-sm"
                       />
                       <button
                         type="button"
@@ -223,8 +242,10 @@ export default function KategoriPage() {
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
+      </div>
     </AppShell>
   );
 }

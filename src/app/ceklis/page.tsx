@@ -3,6 +3,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { MergePdfModal, type MergeCandidateDoc } from "@/components/MergePdfModal";
 import { CHECKLIST_TEMPLATES, matchChecklistDocuments } from "@/lib/checklist/templates";
 import type { Category, DocumentRecord } from "@/lib/types";
@@ -97,6 +99,10 @@ export default function CeklisPage() {
   return (
     <AppShell title="Ceklis Administrasi">
       <div className="space-y-5">
+        <PageHeader
+          title="Ceklis Administrasi"
+          description="Periksa kelengkapan berkas untuk berbagai keperluan dan gabungkan ke satu PDF."
+        />
         {/* Pilihan 5 Template Indonesia */}
         <section className="space-y-2.5">
           <h2 className="text-sm font-bold text-foreground">Pilih Keperluan Administrasi</h2>
@@ -169,9 +175,7 @@ export default function CeklisPage() {
 
         {/* Daftar Syarat & Pilihan Dokumen */}
         {loading ? (
-          <div className="p-5 bg-card rounded-xl border border-border text-xs text-muted-foreground">
-            Memindai kecocokan dokumen di Bantex Digital...
-          </div>
+          <PageSkeleton variant="list" />
         ) : (
           <div className="space-y-3">
             {resolvedItems.map((row, idx) => {
@@ -227,7 +231,7 @@ export default function CeklisPage() {
                             [row.item.id]: e.target.value,
                           }))
                         }
-                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-xs bg-card text-foreground"
+                        className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card text-foreground"
                       >
                         <option value="">Tidak ditautkan / Pilih dari arsip...</option>
                         {documents.map((d) => (

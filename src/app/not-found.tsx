@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
+    <div className="flex min-h-dvh items-center justify-center bg-background p-6 text-foreground">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
           <CardTitle className="text-lg">Halaman Tidak Ditemukan</CardTitle>

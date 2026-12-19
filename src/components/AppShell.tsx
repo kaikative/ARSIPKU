@@ -14,7 +14,6 @@ import {
   FilePlus2Icon,
   FileTextIcon,
   FolderKanbanIcon,
-  HelpCircleIcon,
   LayoutDashboardIcon,
   LayoutGridIcon,
   LockKeyholeIcon,
@@ -31,6 +30,15 @@ import {
 } from "lucide-react";
 import type { PublicFamilyMember } from "@/lib/types";
 import { clearOfflineEmergencyCache } from "@/lib/client/offlineCache";
+import {
+  clearSessionCache,
+  getCachedAlertCount,
+  getCachedSession,
+  isAlertCountFresh,
+  setCachedAlertCount,
+  setCachedSession,
+  type SessionState,
+} from "@/lib/client/sessionCache";
 import {
   buildDocumentSearchUrl,
   getDesktopNavGroups,
@@ -61,6 +69,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -79,18 +92,11 @@ import {
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/utils";
 
-interface SessionState {
-  initialized: boolean;
-  authenticated: boolean;
-  member: PublicFamilyMember | null;
-  vaultConfigured: boolean;
-  vaultUnlocked: boolean;
-}
-
 interface AppShellProps {
   children: React.ReactNode;
   title?: string;
   hideMobileHeader?: boolean;
+  backHref?: string;
 }
 
 export const LUCIDE_NAV_ICONS: Record<NavIconKey, LucideIcon> = {
@@ -117,7 +123,7 @@ const SHEET_TONE_CLASSES: Record<NavTone, string> = {
 };
 
 const MENU_BUTTON_COLLAPSED_CLASSES =
-  "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center";
+  "group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-0! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0";
 
 const NAV_ITEM_CLASSES = [
   "border border-transparent",
@@ -161,7 +167,7 @@ function SidebarFooterUser({
             render={
               <SidebarMenuButton
                 size="lg"
-                className="border border-border bg-background hover:bg-muted group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:!p-0"
+                className="border border-border bg-background hover:bg-muted group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center"
               />
             }
           >
@@ -170,13 +176,13 @@ function SidebarFooterUser({
                 {initial}
               </AvatarFallback>
             </Avatar>
-            <div className="grid flex-1 text-left text-sm leading-tight">
+            <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
               <span className="truncate font-medium">{member.fullName}</span>
               <span className="truncate text-xs text-muted-foreground">
                 {isAdmin ? "Admin Keluarga" : "Anggota Keluarga"}
               </span>
             </div>
-            <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
+            <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent
@@ -244,16 +250,21 @@ function SidebarFooterUser({
   );
 }
 
-export function AppShell({ children, title, hideMobileHeader = false }: AppShellProps) {
+export function AppShell({
+  children,
+  title,
+  hideMobileHeader = false,
+  backHref = "/",
+}: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [session, setSession] = useState<SessionState | null>(null);
+  const [session, setSession] = useState<SessionState | null>(() => getCachedSession());
   const [loggingOut, setLoggingOut] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
-  const [urgentAlertCount, setUrgentAlertCount] = useState(0);
+  const [urgentAlertCount, setUrgentAlertCount] = useState(() => getCachedAlertCount() ?? 0);
 
   useEffect(() => {
     let active = true;
@@ -261,19 +272,24 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
       .then((res) => res.json())
       .then((data: SessionState) => {
         if (!active) return;
+        setCachedSession(data);
         setSession(data);
         if (!data.authenticated) {
+          clearSessionCache();
           router.replace("/login");
           return;
         }
-        fetch("/api/dashboard/summary", { cache: "no-store" })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((summary) => {
-            if (active && summary && typeof summary.urgentAlertCount === "number") {
-              setUrgentAlertCount(summary.urgentAlertCount);
-            }
-          })
-          .catch(() => {});
+        if (!isAlertCountFresh()) {
+          fetch("/api/dashboard/summary", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((summary) => {
+              if (active && summary && typeof summary.urgentAlertCount === "number") {
+                setCachedAlertCount(summary.urgentAlertCount);
+                setUrgentAlertCount(summary.urgentAlertCount);
+              }
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => {
         if (!active) return;
@@ -299,8 +315,6 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setCmdOpen((prev) => !prev);
-      } else if (event.key === "Escape") {
-        setMoreOpen(false);
       }
     }
     window.addEventListener("keydown", handleGlobalKeyDown);
@@ -311,6 +325,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
     setLoggingOut(true);
     try {
       await clearOfflineEmergencyCache();
+      clearSessionCache();
       await fetch("/api/auth/logout", { method: "POST" });
       router.replace("/login");
     } finally {
@@ -320,7 +335,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-6">
+      <div className="min-h-dvh flex items-center justify-center bg-background p-6">
         <div className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
           <span className="size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           Memuat ruang keluarga ARSIPKU...
@@ -353,7 +368,13 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
   }
 
   return (
-    <SidebarProvider className="min-h-svh md:h-svh md:overflow-hidden">
+    <SidebarProvider className="min-h-dvh md:h-dvh md:overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
       {/* Desktop Collapsible Inset Sidebar (Nexora) */}
       <Sidebar variant="inset" collapsible="icon" className="hidden md:flex">
         <SidebarHeader>
@@ -361,13 +382,13 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
             <SidebarMenuItem>
               <SidebarMenuButton
                 size="lg"
-                render={<Link href="/" />}
-                className="hover:bg-accent"
+                render={<Link href="/" aria-label="ARSIPKU Dasbor" />}
+                className="hover:bg-accent group-data-[collapsible=icon]:justify-center"
               >
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                  <ArchiveIcon className="size-4" />
+                  <ArchiveIcon className="size-4" aria-hidden="true" />
                 </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
+                <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                   <span className="truncate font-semibold">ARSIPKU</span>
                   <span className="truncate text-xs text-muted-foreground">
                     Bantex Digital Keluarga
@@ -392,13 +413,21 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
                     return (
                       <SidebarMenuItem key={item.id}>
                         <SidebarMenuButton
-                          render={<Link href={item.href} />}
+                          render={
+                            <Link
+                              href={item.href}
+                              aria-label={item.label}
+                              aria-current={active ? "page" : undefined}
+                            />
+                          }
                           isActive={active}
                           tooltip={item.label}
                           className={cn(NAV_ITEM_CLASSES, MENU_BUTTON_COLLAPSED_CLASSES)}
                         >
-                          <Icon className="size-4 shrink-0" />
-                          <span>{item.label}</span>
+                          <Icon className="size-4 shrink-0" aria-hidden="true" />
+                          <span className="truncate group-data-[collapsible=icon]:hidden">
+                            {item.label}
+                          </span>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
                     );
@@ -435,24 +464,24 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
             <div className="flex w-full items-center justify-between gap-2 px-3 md:hidden">
               <div className="flex min-w-0 items-center gap-2">
                 <Link
-                  href="/"
-                  aria-label="Kembali ke Beranda"
-                  className="inline-flex size-10 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border bg-card text-foreground hover:bg-muted"
+                  href={backHref}
+                  aria-label="Kembali"
+                  className="inline-flex size-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border bg-card text-foreground hover:bg-muted"
                 >
-                  <ArrowLeftIcon className="size-4" />
+                  <ArrowLeftIcon className="size-4" aria-hidden="true" />
                 </Link>
-                <h1 className="truncate text-sm font-semibold text-foreground">
+                <span className="truncate text-sm font-semibold text-foreground">
                   {title || "ARSIPKU"}
-                </h1>
+                </span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setCmdOpen(true)}
                   aria-label="Cari cepat"
-                  className="flex size-9 items-center justify-center rounded-full border bg-card hover:bg-muted"
+                  className="flex size-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border bg-card hover:bg-muted"
                 >
-                  <SearchIcon className="size-4" />
+                  <SearchIcon className="size-4" aria-hidden="true" />
                 </button>
                 <ThemeToggle compact />
               </div>
@@ -464,9 +493,9 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
             <SidebarTrigger className="size-8 shrink-0" />
             <div className="h-5 w-px bg-border" />
             <div className="flex min-w-0 items-center gap-2">
-              <h1 className="truncate text-sm font-medium text-foreground">
+              <span className="truncate text-sm font-medium text-foreground">
                 {title || "Dasbor"}
-              </h1>
+              </span>
               {isAdmin && session.vaultUnlocked && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
                   <ShieldCheckIcon className="size-3" />
@@ -512,7 +541,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
                 title="Ceklis Administrasi"
                 className="inline-flex size-8 items-center justify-center rounded-lg border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <HelpCircleIcon className="size-4" />
+                <CheckSquareIcon className="size-4" aria-hidden="true" />
               </Link>
 
               <ThemeToggle compact />
@@ -547,11 +576,14 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
 
         {/* Main Content */}
         <main
+          id="main-content"
+          tabIndex={-1}
           className={cn(
-            "min-h-0 flex-1 overflow-y-auto pb-24 md:p-6 md:pb-8",
+            "min-h-0 flex-1 overflow-y-auto pb-24 outline-none md:p-6 md:pb-8",
             hideMobileHeader ? "px-0 pt-0" : "p-4"
           )}
         >
+          <h1 className="sr-only">{title || "Dasbor"}</h1>
           <div className="mx-auto w-full max-w-[1600px]">{children}</div>
         </main>
       </SidebarInset>
@@ -604,110 +636,103 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
         </Command>
       </CommandDialog>
 
-      {/* Mobile "Lainnya" Bottom Sheet (Nexora Light/Dark tokens) */}
-      {moreOpen && (
-        <div
+      {/* Mobile "Lainnya" Bottom Sheet (Base UI Sheet with focus trap & return focus) */}
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+        <SheetContent
           id="mobile-more-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu lainnya"
-          className="fixed inset-0 z-40 flex flex-col justify-end md:hidden"
+          side="bottom"
+          showCloseButton={false}
+          className="max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t bg-card px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-card-foreground shadow-2xl md:hidden"
         >
-          <button
-            type="button"
-            aria-label="Tutup menu lainnya"
-            onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 bg-black/45 backdrop-blur-[1px]"
-          />
-          <div className="relative max-h-[82vh] overflow-y-auto rounded-t-3xl border-t bg-card px-4 pt-3 pb-6 text-card-foreground shadow-2xl">
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
+          <SheetTitle className="sr-only">Menu lainnya</SheetTitle>
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-border" />
 
-            <div className="mb-4 flex items-center justify-between gap-3 border-b pb-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  {session.member.fullName}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {isAdmin ? "Admin Keluarga" : "Anggota Keluarga"}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {isAdmin && (
-                  <Link
-                    href="/brankas"
-                    onClick={() => setMoreOpen(false)}
-                    className={cn(
-                      "inline-flex min-h-[36px] items-center rounded-full border px-3 py-1.5 text-xs font-medium",
-                      session.vaultUnlocked
-                        ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
-                        : "bg-muted text-muted-foreground"
-                    )}
-                  >
-                    {session.vaultUnlocked ? "Brankas Terbuka" : "Brankas Terkunci"}
-                  </Link>
-                )}
-              </div>
+          <div className="mb-4 flex items-center justify-between gap-3 border-b pb-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-foreground">
+                {session.member.fullName}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {isAdmin ? "Admin Keluarga" : "Anggota Keluarga"}
+              </p>
             </div>
-
-            <div className="mb-4 rounded-xl border bg-muted/40 p-1">
-              <ThemeToggle />
-            </div>
-
-            <div className="mb-5 grid grid-cols-3 gap-2.5">
-              {moreSheetItems.map((item) => {
-                const Icon = LUCIDE_NAV_ICONS[item.icon];
-                const active = isPathActive(item.href);
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setMoreOpen(false)}
-                    className={cn(
-                      "flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-center transition-colors",
-                      active
-                        ? "border-primary bg-accent"
-                        : "border-border bg-muted/30 hover:bg-muted"
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-10 items-center justify-center rounded-xl",
-                        SHEET_TONE_CLASSES[item.tone]
-                      )}
-                    >
-                      <Icon className="size-5" />
-                    </span>
-                    <span className="text-xs font-medium leading-tight text-foreground">
-                      {item.shortLabel}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={handleLogout}
-                disabled={loggingOut}
-                className="min-h-[44px] flex-1 rounded-xl"
-              >
-                <LogOutIcon className="size-4" />
-                {loggingOut ? "Keluar..." : "Keluar dari Akun"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setMoreOpen(false)}
-                className="min-h-[44px] rounded-xl px-4"
-              >
-                Tutup
-              </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              {isAdmin && (
+                <Link
+                  href="/brankas"
+                  onClick={() => setMoreOpen(false)}
+                  className={cn(
+                    "inline-flex min-h-[44px] items-center rounded-full border px-3.5 py-2 text-xs font-medium",
+                    session.vaultUnlocked
+                      ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                      : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {session.vaultUnlocked ? "Brankas Terbuka" : "Brankas Terkunci"}
+                </Link>
+              )}
             </div>
           </div>
-        </div>
-      )}
+
+          <div className="mb-4 rounded-xl border bg-muted/40 p-1">
+            <ThemeToggle />
+          </div>
+
+          <div className="mb-5 grid grid-cols-3 gap-2.5">
+            {moreSheetItems.map((item) => {
+              const Icon = LUCIDE_NAV_ICONS[item.icon];
+              const active = isPathActive(item.href);
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMoreOpen(false)}
+                  className={cn(
+                    "flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl border p-3 text-center transition-colors",
+                    active
+                      ? "border-primary bg-accent"
+                      : "border-border bg-muted/30 hover:bg-muted"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "flex size-10 items-center justify-center rounded-xl",
+                      SHEET_TONE_CLASSES[item.tone]
+                    )}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <span className="text-xs font-medium leading-tight text-foreground">
+                    {item.shortLabel}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="min-h-[44px] flex-1 rounded-xl"
+            >
+              <LogOutIcon className="size-4" aria-hidden="true" />
+              {loggingOut ? "Keluar..." : "Keluar dari Akun"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setMoreOpen(false)}
+              className="min-h-[44px] rounded-xl px-4"
+            >
+              Tutup
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       {/* Mobile Bottom Navigation Bar (Native ergonomics + Nexora tokens) */}
       <nav
@@ -716,6 +741,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
       >
         <Link
           href="/"
+          aria-current={isPathActive("/") ? "page" : undefined}
           className={cn(
             "flex min-h-[58px] flex-col items-center justify-center py-2 text-[11px]",
             isPathActive("/")
@@ -723,12 +749,13 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
               : "font-medium text-muted-foreground"
           )}
         >
-          <LayoutDashboardIcon className="mb-0.5 size-5" />
+          <LayoutDashboardIcon className="mb-0.5 size-5" aria-hidden="true" />
           <span>Beranda</span>
         </Link>
 
         <Link
           href="/dokumen"
+          aria-current={isPathActive("/dokumen") ? "page" : undefined}
           className={cn(
             "flex min-h-[58px] flex-col items-center justify-center py-2 text-[11px]",
             isPathActive("/dokumen")
@@ -736,7 +763,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
               : "font-medium text-muted-foreground"
           )}
         >
-          <FileTextIcon className="mb-0.5 size-5" />
+          <FileTextIcon className="mb-0.5 size-5" aria-hidden="true" />
           <span>Dokumen</span>
         </Link>
 
@@ -746,13 +773,14 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
           className="flex min-h-[58px] flex-col items-center justify-end pb-1.5 text-[11px] font-semibold text-foreground"
         >
           <span className="-mt-4 mb-0.5 flex size-12 items-center justify-center rounded-full border-4 border-background bg-primary text-primary-foreground shadow-md">
-            <PlusIcon className="size-5" />
+            <PlusIcon className="size-5" aria-hidden="true" />
           </span>
           <span>Tambah</span>
         </Link>
 
         <Link
           href="/aset"
+          aria-current={isPathActive("/aset") ? "page" : undefined}
           className={cn(
             "flex min-h-[58px] flex-col items-center justify-center py-2 text-[11px]",
             isPathActive("/aset")
@@ -760,7 +788,7 @@ export function AppShell({ children, title, hideMobileHeader = false }: AppShell
               : "font-medium text-muted-foreground"
           )}
         >
-          <CarFrontIcon className="mb-0.5 size-5" />
+          <CarFrontIcon className="mb-0.5 size-5" aria-hidden="true" />
           <span>Aset</span>
         </Link>
 

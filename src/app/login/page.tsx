@@ -3,11 +3,13 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArchiveIcon } from "lucide-react";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { clearSessionCache } from "@/lib/client/sessionCache";
 import { cn } from "@/lib/utils";
 
 function getSafeNextPath(rawNext: string | null): string {
@@ -79,6 +81,7 @@ function LoginContent() {
         setError(data.error || "Gagal memproses permintaan.");
         return;
       }
+      clearSessionCache();
       router.replace(safeNext);
     } catch {
       setError("Koneksi ke server gagal. Coba lagi.");
@@ -89,7 +92,7 @@ function LoginContent() {
 
   if (initialized === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background p-6">
+      <div className="min-h-dvh flex items-center justify-center bg-background p-6">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span className="size-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-foreground" />
           Memeriksa status ruang keluarga...
@@ -99,7 +102,7 @@ function LoginContent() {
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-4 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:20px_20px]">
+    <div className="relative min-h-dvh flex flex-col items-center justify-center bg-background p-4">
       <div className="absolute right-4 top-4">
         <ThemeToggle compact />
       </div>
@@ -112,7 +115,7 @@ function LoginContent() {
             </span>
             <div>
               <CardTitle className="text-xl font-semibold tracking-tight">
-                ARSIPKU
+                <h1>ARSIPKU</h1>
               </CardTitle>
               <CardDescription className="text-xs">
                 Bantex Digital Pribadi Keluarga
@@ -175,10 +178,11 @@ function LoginContent() {
                     id="fullName"
                     type="text"
                     required
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Contoh: Budi Santoso"
-                    className="min-h-[44px]"
+                    className="min-h-[44px] text-base md:text-sm"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -238,10 +242,11 @@ function LoginContent() {
                   id="email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@keluarga.id"
-                  className="min-h-[44px]"
+                  className="min-h-[44px] text-base md:text-sm"
                 />
               </div>
             )}
@@ -250,14 +255,13 @@ function LoginContent() {
               <Label htmlFor="password" className="text-xs">
                 Password {mode !== "login" ? "(minimal 8 karakter)" : ""}
               </Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 required
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
                 minLength={mode === "login" ? 1 : 8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="min-h-[44px]"
               />
             </div>
 
@@ -298,7 +302,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-background p-6">
+        <div className="min-h-dvh flex items-center justify-center bg-background p-6">
           <p className="text-sm text-muted-foreground">Memuat halaman masuk...</p>
         </div>
       }

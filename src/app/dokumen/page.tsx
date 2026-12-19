@@ -3,6 +3,8 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { CameraScanIcon } from "@/components/Icons";
 import { MergePdfModal, type MergeCandidateDoc } from "@/components/MergePdfModal";
 import { PdfViewer } from "@/components/PdfViewer";
@@ -621,6 +623,10 @@ function DokumenContent() {
   return (
     <AppShell title="Bantex Dokumen Keluarga">
       <div className="space-y-4">
+        <PageHeader
+          title="Semua Dokumen"
+          description="Cari, pratinjau, gabungkan PDF, dan kelola seluruh Bantex digital keluarga."
+        />
         {/* Baris Pencarian & Filter */}
         <div className="p-4 bg-card rounded-xl border border-border space-y-3">
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -634,7 +640,7 @@ function DokumenContent() {
                 value={searchQ}
                 onChange={(e) => setSearchQ(e.target.value)}
                 placeholder="Cari judul, nomor dokumen, tag, atau lokasi Bantex..."
-                className="w-full min-h-[44px] px-3.5 rounded-lg border border-border text-sm"
+                className="w-full min-h-[44px] px-3.5 rounded-lg border border-border text-base md:text-sm"
               />
             </div>
             <button
@@ -652,7 +658,7 @@ function DokumenContent() {
               aria-label="Filter Kategori"
               value={filterCategory}
               onChange={(e) => setFilterCategory(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-base md:text-xs bg-card"
             >
               <option value="">Semua Kategori Bantex</option>
               {categories.map((c) => (
@@ -666,7 +672,7 @@ function DokumenContent() {
               aria-label="Filter Pemilik"
               value={filterOwner}
               onChange={(e) => setFilterOwner(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-base md:text-xs bg-card"
             >
               <option value="">Semua Anggota</option>
               {members.map((m) => (
@@ -680,7 +686,7 @@ function DokumenContent() {
               aria-label="Filter Aset"
               value={filterAsset}
               onChange={(e) => setFilterAsset(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-base md:text-xs bg-card"
             >
               <option value="">Semua Aset</option>
               {assets.map((a) => (
@@ -694,7 +700,7 @@ function DokumenContent() {
               aria-label="Filter Status Jatuh Tempo"
               value={filterExpiry}
               onChange={(e) => setFilterExpiry(e.target.value)}
-              className="min-h-[44px] px-2.5 rounded-lg border border-border text-xs bg-card"
+              className="min-h-[44px] px-2.5 rounded-lg border border-border text-base md:text-xs bg-card"
             >
               <option value="all">Semua Status Jatuh Tempo</option>
               <option value="upcoming_or_overdue">Perlu Diurus (Lewat & H-30)</option>
@@ -743,9 +749,7 @@ function DokumenContent() {
             )}
 
             {loading ? (
-              <div className="p-6 bg-card rounded-xl border border-border text-sm text-muted-foreground">
-                Memuat dokumen keluarga...
-              </div>
+              <PageSkeleton variant="list" />
             ) : documents.length === 0 ? (
               <div className="p-6 bg-card rounded-xl border border-border text-center space-y-2">
                 <p className="text-sm font-semibold text-foreground">Belum ada dokumen yang cocok.</p>
@@ -1101,7 +1105,7 @@ function DokumenContent() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Contoh: STNK Avanza Hitam"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -1113,7 +1117,7 @@ function DokumenContent() {
                     value={documentNumber}
                     onChange={(e) => setDocumentNumber(e.target.value)}
                     placeholder="NIK / No. Sertifikat / No. Polisi"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                   />
                 </div>
                 <div>
@@ -1199,7 +1203,7 @@ function DokumenContent() {
                     value={physicalLocation}
                     onChange={(e) => setPhysicalLocation(e.target.value)}
                     placeholder="Contoh: Bantex Biru - Sekat 2"
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -1211,7 +1215,7 @@ function DokumenContent() {
                     type="date"
                     value={issueDate}
                     onChange={(e) => setIssueDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -1223,7 +1227,7 @@ function DokumenContent() {
                     type="date"
                     value={expiryDate}
                     onChange={(e) => setExpiryDate(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -1234,7 +1238,7 @@ function DokumenContent() {
                     id="new-cycle"
                     value={renewalCycle}
                     onChange={(e) => setRenewalCycle(e.target.value as RenewalCycle)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card"
                   >
                     <option value="none">Sekali / Tidak Berulang</option>
                     <option value="annual">Tahunan (STNK, PBB, Asuransi)</option>
@@ -1250,7 +1254,7 @@ function DokumenContent() {
                     value={visibility}
                     onChange={(e) => setVisibility(e.target.value as DocumentVisibility)}
                     disabled={isVault}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm bg-card disabled:opacity-50"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm bg-card disabled:opacity-50"
                   >
                     <option value="family_shared">Bisa Dilihat Semua Keluarga</option>
                     <option value="owner_only">Khusus Pemilik & Admin</option>
@@ -1267,7 +1271,7 @@ function DokumenContent() {
                   value={tagsText}
                   onChange={(e) => setTagsText(e.target.value)}
                   placeholder="pajak, kpr, prioritas"
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm"
                 />
               </div>
 
@@ -1395,7 +1399,7 @@ function DokumenContent() {
                   id="wm-text"
                   value={watermarkText}
                   onChange={(e) => setWatermarkText(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border text-base md:text-sm tabular-nums"
                 />
               </div>
               <div className="flex flex-wrap gap-2">
@@ -1494,7 +1498,7 @@ function DokumenContent() {
               <select
                 value={newAssetType}
                 onChange={(e) => setNewAssetType(e.target.value as AssetType)}
-                className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-sm"
+                className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-base md:text-sm"
               >
                 <option value="vehicle">Kendaraan</option>
                 <option value="property">Properti</option>
@@ -1507,7 +1511,7 @@ function DokumenContent() {
                 <select
                   value={newAssetVehicleCat}
                   onChange={(e) => setNewAssetVehicleCat(e.target.value as VehicleCategory)}
-                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-sm"
+                  className="w-full min-h-[44px] px-3 rounded-lg border border-border bg-card text-base md:text-sm"
                 >
                   <option value="motorcycle">Motor</option>
                   <option value="car">Mobil</option>
@@ -1561,7 +1565,7 @@ export default function DokumenPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-background text-sm text-muted-foreground">
+        <div className="min-h-dvh flex items-center justify-center bg-background text-sm text-muted-foreground">
           Memuat Bantex Dokumen...
         </div>
       }

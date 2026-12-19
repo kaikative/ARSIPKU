@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { CarFrontIcon } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { AssetIcon } from "@/components/Icons";
+import { PageHeader } from "@/components/PageHeader";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { VehicleLogbookTabs } from "@/components/VehicleLogbookTabs";
 import { compressImageIfNeeded } from "@/lib/client/compressImage";
 import type { Asset, DocumentRecord, PublicFamilyMember } from "@/lib/types";
@@ -91,15 +93,24 @@ export default function AssetDetailPage() {
   }
 
   return (
-    <AppShell title={asset ? asset.name : "Detail Aset"}>
+    <AppShell title={asset ? asset.name : "Detail Aset"} backHref="/aset">
       {loading ? (
-        <p className="text-sm text-muted-foreground">Memuat detail aset...</p>
+        <PageSkeleton variant="list" />
       ) : error && !asset ? (
         <div role="alert" className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-sm text-destructive">
           {error || "Aset tidak ditemukan."}
         </div>
       ) : asset ? (
         <div className="space-y-6">
+          <PageHeader
+            breadcrumbs={[
+              { label: "Dasbor", href: "/" },
+              { label: "Aset & Kendaraan", href: "/aset" },
+              { label: asset.name },
+            ]}
+            title={asset.name}
+            description="Ringkasan aset, dokumen terkait, dan logbook perawatan."
+          />
           {error && (
             <div role="alert" className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-xs text-destructive">
               {error}
@@ -117,6 +128,8 @@ export default function AssetDetailPage() {
                 <img
                   src={asset.photoUrl}
                   alt={asset.name}
+                  width={128}
+                  height={128}
                   className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-border bg-background shrink-0"
                 />
               ) : (
@@ -124,7 +137,7 @@ export default function AssetDetailPage() {
                   aria-hidden="true"
                   className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-muted border border-border flex flex-col items-center justify-center text-primary shrink-0"
                 >
-                  <AssetIcon className="w-8 h-8" />
+                  <CarFrontIcon className="w-8 h-8" aria-hidden="true" />
                   <span className="text-[11px] font-semibold mt-1">Belum ada foto</span>
                 </div>
               )}
